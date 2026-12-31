@@ -37,7 +37,7 @@ theorem ZeroErrorAchievable.le {r : ℝ} (h : ZeroErrorAchievable r) : r ≤ 0.6
   obtain ⟨f,g,ht,he⟩ := hcode
   let _ : NeZero a := ⟨ha.ne'⟩
   let _ : NeZero b := ⟨hb.ne'⟩
-  simpa [Fintype.card_fin] using blackwell_zero_error_converse ht he
+  simpa only [Fintype.card_fin] using Perfect.sum_rate ht he
 
 theorem zeroErrorCapacity_le : zeroErrorCapacity ≤ 0.623 :=
   csSup_le ⟨0,ZeroErrorAchievable.zero⟩ (fun _ hr ↦ ZeroErrorAchievable.le hr)

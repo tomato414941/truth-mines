@@ -6,8 +6,7 @@ public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDef
 # Statement: Strict separation of fixed-length zero error from vanishing error
 
 Specification for `blackwell_zero_error_converse`, `zeroErrorCapacity_le`,
-`zeroErrorCapacity_gap`, and `zeroErrorCapacity_lt_symmetricCapacity`, along with
-`ZeroErrorAchievable` and `zeroErrorCapacity`.
+`zeroErrorCapacity_gap`, and `zeroErrorCapacity_lt_symmetricCapacity`, using Core zero-error capacity.
 -/
 
 @[expose] public section

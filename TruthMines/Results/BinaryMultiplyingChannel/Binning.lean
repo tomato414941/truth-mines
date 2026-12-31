@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Rates
+public import TruthMines.Results.BinaryMultiplyingChannel.Statement
 public import TruthMines.Results.BinaryMultiplyingChannel.Average
 
 /-!

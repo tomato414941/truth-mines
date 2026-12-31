@@ -26,9 +26,6 @@ open TruthMines.Core.InformationTheory.UniformAverage
 theorem mass_pos (Ω : Type) [Fintype Ω] [Nonempty Ω] : 0 < mass Ω :=
   Nat.cast_pos.mpr Fintype.card_pos
 
-theorem mass_avg {Ω : Type} [Fintype Ω] (f : Ω → ℝ) : mass Ω * avg f = ∑ w, f w := by
-  exact Fintype.card_mul_expect f
-
 @[simp] theorem mass_prod (X Y : Type) [Fintype X] [Fintype Y] :
     mass (X × Y) = mass X * mass Y := by simp [mass]
 
@@ -39,22 +36,6 @@ theorem mass_equiv {Ω Γ : Type} [Fintype Ω] [Fintype Γ] (e : Ω ≃ Γ) : ma
   congrArg _ (Fintype.card_congr e)
 
 theorem ln2_pos : 0 < log 2 := log_pos (by norm_num)
-
-theorem TimeBound.trivial : TimeBound 2 := by
-  intro ε hε
-  filter_upwards with m
-  refine ⟨m + m, ?_, fun _ b ↦ b, fun a _ ↦ a, ?_, ?_⟩
-  · push_cast
-    nlinarith [(show (0 : ℝ) ≤ m by positivity)]
-  · simpa [Exact, two_mul] using Exact.bits m
-  · simpa [error, ind] using hε.le
-
-theorem TimeBound.nonneg {r : ℝ} (h : TimeBound r) : 0 ≤ r := by
-  by_contra! hr
-  obtain ⟨n, hn, k, hk, _⟩ := ((eventually_gt_atTop 0).and
-    (h (-r / 2) (by linarith))).exists
-  exact (not_lt.mpr (Nat.cast_nonneg k)) (hk.trans_lt
-    (mul_neg_of_pos_of_neg (Nat.cast_pos.mpr hn) (by linarith)))
 
 /-- A uniform finite-block sum-rate ceiling bounds the common symmetric rate. -/
 theorem SymmetricRate.le_of_sum_bound {P : ℝ → ℕ → ℕ → ℕ → Prop} {r c : ℝ}
@@ -110,8 +91,6 @@ theorem NoFeedback.protocol [Nonempty A] [Nonempty B]
     fun a b ↦ Function.leftInverse_invFun (h.2 b) a
   simpa only [hf,hg] using (show Talk n (fun a b ↦ f a (output (u a) (v b)))
     (fun a b ↦ g b (output (u a) (v b))) from (talk_word n u v).post f g)
-
-def silent (w : Word Bool n) := univ.filter (fun i ↦ w i = false)
 
 theorem cancel {x y z : Word Bool n} (e : silent y \ silent x = silent z \ silent x) :
     output x y = output x z := by

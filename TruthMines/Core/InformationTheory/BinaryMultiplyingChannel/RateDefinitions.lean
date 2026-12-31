@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
-open Filter Real
+open Finset Filter Real
 open scoped Classical
 
 abbrev mass (Ω : Type) [Fintype Ω] : ℝ := Fintype.card Ω
@@ -26,15 +26,6 @@ structure Labels where
   inhabited : Nonempty type
 
 attribute [instance] Labels.finite Labels.inhabited
-
-/-- Both senders have `m` independent uniform message bits. -/
-def Code (m k : ℕ) (ε : ℝ) : Prop :=
-  ∃ p q : Word Bool m → Word Bool m → Word Bool m, Talk k p q ∧ error p q ≤ ε
-
-/-- An asymptotic upper bound in channel uses per message bit per terminal. -/
-def TimeBound (r : ℝ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ᶠ m : ℕ in atTop,
-    ∃ k : ℕ, (k : ℝ) ≤ m * (r + ε) ∧ Code m k ε
 
 /-- The common bit-rate quantifier, with a mode-specific code witness. -/
 def SymmetricRate (P : ℝ → ℕ → ℕ → ℕ → Prop) (r : ℝ) : Prop :=
@@ -57,11 +48,20 @@ def ZeroErrorAchievable (r : ℝ) : Prop :=
 
 def zeroErrorCapacity : ℝ := sSup {r | ZeroErrorAchievable r}
 
+/-- Closure of fixed-length zero-error rate pairs, with downward closure. -/
+def ZeroErrorPair (r s : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ n a b : ℕ, 0 < n ∧ 0 < a ∧ 0 < b ∧
+    n * (r-ε) ≤ log a ∧ n * (s-ε) ≤ log b ∧
+    ∃ (f : Fin a → Fin b → Fin b) (g : Fin a → Fin b → Fin a),
+      Talk n f g ∧ ∀ i j, f i j = j ∧ g i j = i
+
 namespace Feedback
 
 variable {A B : Type} {n : ℕ}
 
 def output (a b : Word Bool n) : Word Bool n := fun i ↦ a i && b i
+
+def silent (w : Word Bool n) := univ.filter (fun i ↦ w i = false)
 
 def NoFeedback (u : A → Word Bool n) (v : B → Word Bool n) : Prop :=
   (∀ a, Function.Injective (fun b ↦ output (u a) (v b))) ∧

@@ -7,7 +7,7 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 /-!
 # Statement: Feedback gain near a one-way corner of Blackwell's binary multiplying channel
 
-Specification for `corner_lower`, along with `size` and the operational `Rates` predicate.
+Specification for `corner_lower` using the shared Core operational `Rates` predicate.
 -/
 
 @[expose] public section

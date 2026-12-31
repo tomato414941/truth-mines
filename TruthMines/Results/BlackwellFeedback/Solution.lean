@@ -9,8 +9,6 @@ import TruthMines.Results.BlackwellFeedback.Separation
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Feedback
-
 namespace TruthMines.Results.BlackwellFeedback
 
 public theorem feedback_achievable : Claim.feedback_achievable :=

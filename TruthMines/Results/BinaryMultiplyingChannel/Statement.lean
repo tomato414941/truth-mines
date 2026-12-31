@@ -6,16 +6,27 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 /-!
 # Statement: Sending 0.631837 bits each way on Blackwell's binary multiplying channel
 
-Specification for `symmetric_rate` using the shared Core operational definitions.
+Specification for `symmetric_rate` and its bit-message `Code` predicate,
+using the shared Core channel protocol and error.
 -/
 
 @[expose] public section
 
 noncomputable section
 
+namespace TruthMines.BMC
+
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+
+/-- Both senders have `m` independent uniform message bits. -/
+def Code (m k : ℕ) (ε : ℝ) : Prop :=
+  ∃ p q : Word Bool m → Word Bool m → Word Bool m, Talk k p q ∧ error p q ≤ ε
+
+end TruthMines.BMC
+
 namespace TruthMines.Results.BinaryMultiplyingChannel
 
-open Filter TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+open Filter TruthMines.BMC
 
 /-- At least 0.631837 bits per channel use in each direction on Blackwell's
 binary multiplying channel, with arbitrarily small joint average error. -/

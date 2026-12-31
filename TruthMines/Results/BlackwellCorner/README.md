@@ -16,7 +16,7 @@ More precisely, `TruthMines.Results.BlackwellCorner.corner_lower` gives achievab
 rate pairs for every sufficiently small positive $d$ and every fixed
 coefficient strictly below this one. The Lean statement uses natural
 logarithms, so the coefficient there is $1/8$.
-[Core operational rates](../../Core/InformationTheory/BinaryMultiplyingChannel/Rates.lean) uses independent uniform messages, vanishing
+[Core operational rates](../../Core/InformationTheory/BinaryMultiplyingChannel/RateDefinitions.lean) uses independent uniform messages, vanishing
 joint error and fixed lengths. Its `Rates a b t` asks for all large
 block sizes $n$, at least $n(a-\varepsilon)$ and $n(b-\varepsilon)$
 nats of messages and at most $n(t+\varepsilon)$ channel uses for

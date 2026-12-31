@@ -22,6 +22,27 @@ open Finset Filter Real Topology
 open TruthMines.Core.InformationTheory.UniformAverage
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
+/-- An asymptotic upper bound in channel uses per message bit per terminal. -/
+def TimeBound (r : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∀ᶠ m : ℕ in atTop,
+    ∃ k : ℕ, (k : ℝ) ≤ m * (r + ε) ∧ Code m k ε
+
+theorem TimeBound.trivial : TimeBound 2 := by
+  intro ε hε
+  filter_upwards with m
+  refine ⟨m + m, ?_, fun _ b ↦ b, fun a _ ↦ a, ?_, ?_⟩
+  · push_cast
+    nlinarith [(show (0 : ℝ) ≤ m by positivity)]
+  · simpa [Exact, two_mul] using Exact.bits m
+  · simpa [error, ind] using hε.le
+
+theorem TimeBound.nonneg {r : ℝ} (h : TimeBound r) : 0 ≤ r := by
+  by_contra! hr
+  obtain ⟨n, hn, k, hk, _⟩ := ((eventually_gt_atTop 0).and
+    (h (-r / 2) (by linarith))).exists
+  exact (not_lt.mpr (Nat.cast_nonneg k)) (hk.trans_lt
+    (mul_neg_of_pos_of_neg (Nat.cast_pos.mpr hn) (by linarith)))
+
 def price : ℝ := sInf {r | TimeBound r} / log 2
 
 private theorem price_mul : price * log 2 = sInf {r | TimeBound r} :=

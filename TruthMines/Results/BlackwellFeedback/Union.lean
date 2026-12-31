@@ -80,7 +80,7 @@ theorem construct {C : Type} [Fintype C] [Nonempty C] [NeZero (3*m)]
     (hd : ∀ i, i + k ≤ 2*m →
       Fintype.card (Source m) * (m.choose i)^(L+1) < Fintype.card C ^ L) :
     Exact (Source m) (3*m+(k+4*t)) := by
-  choose f g ht he using fun w : Word Bool (3*m) ↦ finish hc hr hv hd (zeros w)
+  choose f g ht he using fun w : Word Bool (3*m) ↦ finish hc hr hv hd (silent w)
   exact Exact.of_on ⟨_,_,Talk.cascade silence silence f g ht,
     fun a b _ ↦ he _ a b (zeros_output a b).symm⟩
 

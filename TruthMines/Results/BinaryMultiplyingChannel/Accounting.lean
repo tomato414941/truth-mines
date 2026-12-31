@@ -27,7 +27,7 @@ variable {Ω J X Y : Type} [Fintype Ω]
 
 
 theorem mass_portion (P : Ω → Prop) : mass Ω * portion P = mass {w // P w} := by
-  rw [portion, mass_avg, mass, Fintype.card_subtype, ← sum_boole]
+  rw [portion, Fintype.card_mul_expect, mass, Fintype.card_subtype, ← sum_boole]
   apply sum_congr rfl
   intro w _
   by_cases h : P w <;> simp [h]
@@ -52,7 +52,7 @@ theorem total_swap (x : Ω → X) (y : Ω → Y) : total x y = total y x := by
 
 theorem total_eq (x : Ω → X) (y : Ω → Y) :
     total x y = price * ((∑ w, logCount x w) + ∑ w, logCount y w) - mass Ω * cost x y := by
-  rw [total, credit, mul_sub, mul_left_comm, mul_add, mass_avg, mass_avg]
+  rw [total, credit, mul_sub, mul_left_comm, mul_add, Fintype.card_mul_expect, Fintype.card_mul_expect]
 
 theorem sum_logCount [Fintype J] (f : Ω → J) (x : Ω → X) :
     (∑ j, ∑ w, logCount (piece f j x) w) = (∑ w, logCount x w) - info f x := by

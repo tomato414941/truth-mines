@@ -6,8 +6,7 @@ public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDef
 # Statement: Feedback strictly helps zero-error exchange on Blackwell's channel
 
 Specification for `feedback_achievable`, `feedback_lower`, `noFeedback_protocol`,
-`no_feedback_bound`, `noFeedbackCapacity_le`, and `feedback_gain`, along with
-`NoFeedback`, `NoFeedbackAchievable`, and `noFeedbackCapacity`.
+`no_feedback_bound`, `noFeedbackCapacity_le`, and `feedback_gain` using the shared Core feedback rate definitions.
 -/
 
 @[expose] public section

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.BlackwellPulse.Matrix
-public import TruthMines.Results.BlackwellShannon.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 
 /-!
 # Finite operating points
