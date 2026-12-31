@@ -218,6 +218,14 @@ private lemma simplex1ToPath_δ_two_eq {X : TopCat.{0}} (τ : SingularSimplex X 
   exact congrArg (fun f : C(StdSimplex ℝ (Fin 2), X) ↦ f (StdSimplex.homeomorphI.symm t))
     (simplexEquiv_δ 2 τ)
 
+private lemma spanningLoop_eq_of_eq {X : TopCat.{0}} [PathConnectedSpace X] (x₀ : X)
+    {a b a' b' : X} (ha : a = a') (hb : b = b')
+    (q : Path a b) (q' : Path a' b') (hqq : ∀ u, q u = q' u) :
+    ((spanningPath X x₀ a).trans q).trans (spanningPath X x₀ b).symm =
+      ((spanningPath X x₀ a').trans q').trans (spanningPath X x₀ b').symm := by
+  subst ha; subst hb
+  rw [Path.ext (funext hqq)]
+
 private lemma chainToAb_boundary₂_single (X : TopCat.{0}) [PathConnectedSpace X] (x₀ : X)
     (τ : SingularSimplex X 2) :
     chainToAb X x₀ (boundary₂ X (Finsupp.single τ 1)) = 0 := by
@@ -232,7 +240,6 @@ private lemma chainToAb_boundary₂_single (X : TopCat.{0}) [PathConnectedSpace 
   let p2 : Path x₀ (F (.single 2)) := spanningPath X x₀ (F (.single 2))
   have hloop0 : loopOfSimplex X x₀ ((TopCat.toSSet.obj X).δ 0 τ) =
       (p1.trans e0).trans p2.symm := by
-    ext t
     have hs : simplex1Source ((TopCat.toSSet.obj X).δ 0 τ) = F (.single 1) := by
       simp only [simplex1Source, simplex1Equiv_apply, simplexEquiv_δ, ContinuousMap.comp_apply,
         stdSimplexFace_apply, StdSimplex.homeomorphI_symm_zero, StdSimplex.map_single, F]
@@ -241,21 +248,9 @@ private lemma chainToAb_boundary₂_single (X : TopCat.{0}) [PathConnectedSpace 
       simp only [simplex1Target, simplex1Equiv_apply, simplexEquiv_δ, ContinuousMap.comp_apply,
         stdSimplexFace_apply, StdSimplex.homeomorphI_symm_one, StdSimplex.map_single, F]
       rfl
-    have h0 := simplex1ToPath_δ_zero_eq τ
-    have hpath : ∀ {a b a' b' : X} (ha : a = a') (hb : b = b')
-        (q : Path a b) (q' : Path a' b'),
-        (∀ u, q u = q' u) →
-        (((spanningPath X x₀ a).trans q).trans (spanningPath X x₀ b).symm) t =
-        (((spanningPath X x₀ a').trans q').trans (spanningPath X x₀ b').symm) t := by
-      rintro a b _ _ rfl rfl q q' hqq
-      have : q = q' := Path.ext (funext hqq)
-      rw [this]
-    exact hpath hs ht _ _ (fun u ↦ by
-      rw [h0]
-      rfl)
+    exact spanningLoop_eq_of_eq x₀ hs ht _ _ (fun u ↦ by rw [simplex1ToPath_δ_zero_eq τ]; rfl)
   have hloop1 : loopOfSimplex X x₀ ((TopCat.toSSet.obj X).δ 1 τ) =
       (p0.trans e1).trans p2.symm := by
-    ext t
     have hs : simplex1Source ((TopCat.toSSet.obj X).δ 1 τ) = F (.single 0) := by
       simp only [simplex1Source, simplex1Equiv_apply, simplexEquiv_δ, ContinuousMap.comp_apply,
         stdSimplexFace_apply, StdSimplex.homeomorphI_symm_zero, StdSimplex.map_single, F]
@@ -264,21 +259,9 @@ private lemma chainToAb_boundary₂_single (X : TopCat.{0}) [PathConnectedSpace 
       simp only [simplex1Target, simplex1Equiv_apply, simplexEquiv_δ, ContinuousMap.comp_apply,
         stdSimplexFace_apply, StdSimplex.homeomorphI_symm_one, StdSimplex.map_single, F]
       rfl
-    have h1 := simplex1ToPath_δ_one_eq τ
-    have hpath : ∀ {a b a' b' : X} (ha : a = a') (hb : b = b')
-        (q : Path a b) (q' : Path a' b'),
-        (∀ u, q u = q' u) →
-        (((spanningPath X x₀ a).trans q).trans (spanningPath X x₀ b).symm) t =
-        (((spanningPath X x₀ a').trans q').trans (spanningPath X x₀ b').symm) t := by
-      rintro a b _ _ rfl rfl q q' hqq
-      have : q = q' := Path.ext (funext hqq)
-      rw [this]
-    exact hpath hs ht _ _ (fun u ↦ by
-      rw [h1]
-      rfl)
+    exact spanningLoop_eq_of_eq x₀ hs ht _ _ (fun u ↦ by rw [simplex1ToPath_δ_one_eq τ]; rfl)
   have hloop2 : loopOfSimplex X x₀ ((TopCat.toSSet.obj X).δ 2 τ) =
       (p0.trans e2).trans p1.symm := by
-    ext t
     have hs : simplex1Source ((TopCat.toSSet.obj X).δ 2 τ) = F (.single 0) := by
       simp only [simplex1Source, simplex1Equiv_apply, simplexEquiv_δ, ContinuousMap.comp_apply,
         stdSimplexFace_apply, StdSimplex.homeomorphI_symm_zero, StdSimplex.map_single, F]
@@ -287,18 +270,7 @@ private lemma chainToAb_boundary₂_single (X : TopCat.{0}) [PathConnectedSpace 
       simp only [simplex1Target, simplex1Equiv_apply, simplexEquiv_δ, ContinuousMap.comp_apply,
         stdSimplexFace_apply, StdSimplex.homeomorphI_symm_one, StdSimplex.map_single, F]
       rfl
-    have h2 := simplex1ToPath_δ_two_eq τ
-    have hpath : ∀ {a b a' b' : X} (ha : a = a') (hb : b = b')
-        (q : Path a b) (q' : Path a' b'),
-        (∀ u, q u = q' u) →
-        (((spanningPath X x₀ a).trans q).trans (spanningPath X x₀ b).symm) t =
-        (((spanningPath X x₀ a').trans q').trans (spanningPath X x₀ b').symm) t := by
-      rintro a b _ _ rfl rfl q q' hqq
-      have : q = q' := Path.ext (funext hqq)
-      rw [this]
-    exact hpath hs ht _ _ (fun u ↦ by
-      rw [h2]
-      rfl)
+    exact spanningLoop_eq_of_eq x₀ hs ht _ _ (fun u ↦ by rw [simplex1ToPath_δ_two_eq τ]; rfl)
   rw [hloop0, hloop1, hloop2]
   have hedge : (e2.trans e0).Homotopic e1 := by
     have hmap := stdEdge2_trans_stdEdge0_homotopic.map F
@@ -398,16 +370,10 @@ private lemma hurewiczInv_hurewiczAbHom (X : TopCat.{0}) [PathConnectedSpace X] 
     apply Quotient.sound
     have hloop : loopOfSimplex X x₀ (pathToSimplex p) =
         ((Path.refl x₀).trans p).trans (Path.refl x₀).symm := by
-      ext t
       have hs : simplex1Source (pathToSimplex p) = x₀ := simplex1Source_pathToSimplex p
       have ht : simplex1Target (pathToSimplex p) = x₀ := simplex1Target_pathToSimplex p
-      have hpath : ∀ {a b : X} (ha : a = x₀) (hb : b = x₀) (q : Path a b),
-          (∀ u, q u = p u) →
-          (((spanningPath X x₀ a).trans q).trans (spanningPath X x₀ b).symm) t =
-          (((Path.refl x₀).trans p).trans (Path.refl x₀).symm) t := by
-        rintro _ _ rfl rfl q hq
-        rw [spanningPath_self, Path.ext (funext hq)]
-      exact hpath hs ht _ (fun u ↦ by simp)
+      simpa [loopOfSimplex, spanningPath_self] using
+        spanningLoop_eq_of_eq x₀ hs ht _ p (fun u ↦ by simp)
     rw [hloop]
     have h1 : (((Path.refl x₀).trans p).trans (Path.refl x₀).symm).Homotopic
         ((Path.refl x₀).trans p) := by

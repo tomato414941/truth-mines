@@ -17,11 +17,16 @@ fundamental groups and simple connectedness (`FundamentalGroup`, `FundamentalGro
 fundamental group of the additive circle (`AddCircle.windingNumberIso`,
 `AddCircle.homeomorphCircle`).
 
-All of these Mathlib definitions and theorems are reused directly without duplication — in
-particular, every statement in this package is formulated directly on Mathlib's native
+All of these Mathlib definitions and theorems (along with `TopCat.toSSetObj₀Equiv`,
+`TopCat.toSSetObj₁Equiv`, and `StdSimplex.continuous_weights_apply`) are reused directly without
+duplication — in particular, every statement in this package is formulated in `TopCat.{0}` directly
+on Mathlib's native
 `((AlgebraicTopology.singularHomologyFunctor AddCommGrpCat.{0} 1).obj (AddCommGrpCat.of ℤ)).obj X`,
 `FundamentalGroup X x₀`, and `Abelianization (FundamentalGroup X x₀)` with zero custom homology or
-`π₁` definitions and zero global orphan instances. For the sphere application, this package also
+`π₁` definitions and zero global orphan instances. (By contrast,
+`TruthMines/Core/NumberTheory/Transcendence/Geo/Betti/{Path,Chain}.lean` develops specialized
+1-chain/path integration infrastructure for complex Betti periods rather than general Mathlib
+singular homology.) For the sphere application, this package also
 reuses the pure-MIT `TruthMines.Core.AlgebraicTopology.SeifertVanKampen.SphereSimplyConnected`
 module (`simplyConnectedSpace_sphere`, `simplyConnectedSpace_unitSphere_euclidean`).
 
@@ -43,9 +48,10 @@ This package adds the general-purpose Hurewicz layer missing from Mathlib v4.35.
   factorization `hurewiczAbHom` / `hurewiczAbMorph`.
 - **Hurewicz's First Theorem and applications** (`HurewiczTheorem.lean`):
   for any `[PathConnectedSpace X]` and `x₀ : X`, constructs a spanning tree of paths from `x₀`,
-  defines the inverse map `C₁(X) →+ Additive (Abelianization (FundamentalGroup X x₀))`, proves
-  it vanishes on `im ∂₂` using the convex path homotopy `d₂τ * d₀τ ≃ d₁τ` inside `|Δ²|`, and
-  proves that `hurewiczAbHom` is a natural isomorphism (`hurewiczAddEquiv`, `hurewiczIso`).
+  defines the chain-level homomorphism `chainToAb : C₁(X) →+ Additive (Abelianization (FundamentalGroup X x₀))`,
+  proves it vanishes on `im ∂₂` using the convex path homotopy `d₂τ * d₀τ ≃ d₁τ` inside `|Δ²|`,
+  descends it to the homology inverse `hurewiczInv : H₁(X; ℤ) →+ Additive (Abelianization (FundamentalGroup X x₀))`,
+  and proves that `hurewiczAbHom` is a natural isomorphism (`hurewiczAddEquiv`, `hurewiczIso`).
   Deduces surjectivity of `hurewiczHom`, the exact kernel `ker(hurewiczHom) = commutator (π₁(X, x₀))`,
   vanishing of `H₁(X; ℤ)` for simply connected spaces (`Subsingleton` and `Limits.IsZero`),
   `H₁(Sⁿ; ℤ) = 0` for `n ≥ 2` (for both arbitrary spheres in real inner product spaces of dimension

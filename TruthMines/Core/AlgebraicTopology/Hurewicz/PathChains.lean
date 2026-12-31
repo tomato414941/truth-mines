@@ -5,6 +5,8 @@ public import Mathlib.Algebra.BigOperators.Finsupp.Basic
 public import Mathlib.Algebra.Homology.ShortComplex.Ab
 public import Mathlib.AlgebraicTopology.SingularHomology.Basic
 public import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
+public import Mathlib.Geometry.Convex.ConvexSpace.Topology
+public import Mathlib.Topology.Homotopy.TopCat.ZerothHomotopy
 
 /-!
 # Concrete Singular Chains and First Singular Homology
@@ -17,9 +19,9 @@ free abelian groups (`Finsupp` into `ℤ`) on singular simplices in degrees `0`,
 
 * `singularChainIso`: canonical isomorphism in `AddCommGrpCat` identifying the degree-`n`
   singular chain group with `SingularSimplex X n →₀ ℤ`.
-* `simplex0Equiv`, `simplex1Equiv`, `bary2`: concrete geometric descriptions of singular
-  `0`-simplices (points of `X`), singular `1`-simplices (continuous maps `I → X` via
-  `Convexity.StdSimplex.homeomorphI`), and barycentric coordinates on the standard `2`-simplex.
+* `simplex1Equiv`, `bary2`: concrete geometric descriptions of singular `1`-simplices
+  (continuous maps `I → X` via `Convexity.StdSimplex.homeomorphI`) and barycentric coordinates on
+  the standard `2`-simplex, reusing Mathlib's `TopCat.toSSetObj₀Equiv` for `0`-simplices.
 * `boundary₁`, `boundary₂`: explicit boundary formulas `∂₁(s) = s(1) - s(0)` and
   `∂₂(τ) = d₀τ - d₁τ + d₂τ`.
 * `singularHomology₁Iso`, `singularHomology₁AddEquiv`: explicit isomorphism and additive
@@ -92,26 +94,6 @@ lemma simplexEquiv_δ {X : TopCat.{0}} {n : ℕ} (i : Fin (n + 2))
   ext w
   rfl
 
-/-- Singular `0`-simplices of `X` correspond bijectively to points of `X`. -/
-def simplex0Equiv (X : TopCat.{0}) : SingularSimplex X 0 ≃ X where
-  toFun s := simplexEquiv X 0 s (.single 0)
-  invFun x := (simplexEquiv X 0).symm (ContinuousMap.const _ x)
-  left_inv s := by
-    apply (simplexEquiv X 0).injective
-    ext w
-    have hw : w = .single 0 := @Subsingleton.elim (StdSimplex ℝ (Fin 1)) inferInstance w (.single 0)
-    simp [hw]
-  right_inv x := by simp
-
-@[simp]
-lemma simplex0Equiv_apply (X : TopCat.{0}) (s : SingularSimplex X 0) :
-    simplex0Equiv X s = simplexEquiv X 0 s (.single 0) := rfl
-
-@[simp]
-lemma simplex0Equiv_map {X Y : TopCat.{0}} (f : X ⟶ Y) (s : SingularSimplex X 0) :
-    simplex0Equiv Y ((TopCat.toSSet.map f).app (.op ⦋0⦌) s) = f (simplex0Equiv X s) := by
-  simp [simplex0Equiv_apply, simplexEquiv_map]
-
 /-- Singular `1`-simplices of `X` correspond bijectively to continuous maps `I → X`, via
 Mathlib's homeomorphism `StdSimplex.homeomorphI : StdSimplex ℝ (Fin 2) ≃ₜ I`. -/
 def simplex1Equiv (X : TopCat.{0}) : SingularSimplex X 1 ≃ C(I, X) :=
@@ -150,23 +132,15 @@ lemma simplex1Target_map {X Y : TopCat.{0}} (f : X ⟶ Y) (s : SingularSimplex X
     simplex1Target ((TopCat.toSSet.map f).app (.op ⦋1⦌) s) = f (simplex1Target s) := by
   simp [simplex1Target, simplex1Equiv_map]
 
-lemma simplex0Equiv_δ_zero {X : TopCat.{0}} (s : SingularSimplex X 1) :
-    simplex0Equiv X ((TopCat.toSSet.obj X).δ 0 s) = simplex1Target s := by
-  simp only [simplex0Equiv_apply, simplexEquiv_δ, ContinuousMap.comp_apply, stdSimplexFace_apply,
-    StdSimplex.map_single, simplex1Target, simplex1Equiv_apply, StdSimplex.homeomorphI_symm_one]
+lemma toSSetObj₀Equiv_δ_zero {X : TopCat.{0}} (s : SingularSimplex X 1) :
+    TopCat.toSSetObj₀Equiv ((TopCat.toSSet.obj X).δ 0 s) = simplex1Target s := by
+  rw [← TopCat.toSSetObj₁Equiv_apply_one s]
   rfl
 
-lemma simplex0Equiv_δ_one {X : TopCat.{0}} (s : SingularSimplex X 1) :
-    simplex0Equiv X ((TopCat.toSSet.obj X).δ 1 s) = simplex1Source s := by
-  simp only [simplex0Equiv_apply, simplexEquiv_δ, ContinuousMap.comp_apply, stdSimplexFace_apply,
-    StdSimplex.map_single, simplex1Source, simplex1Equiv_apply, StdSimplex.homeomorphI_symm_zero]
+lemma toSSetObj₀Equiv_δ_one {X : TopCat.{0}} (s : SingularSimplex X 1) :
+    TopCat.toSSetObj₀Equiv ((TopCat.toSSet.obj X).δ 1 s) = simplex1Source s := by
+  rw [← TopCat.toSSetObj₁Equiv_apply_zero s]
   rfl
-
-/-- Coordinate projection `w ↦ w.weights i` on `StdSimplex ℝ (Fin (n + 1))` is continuous. -/
-@[fun_prop]
-lemma continuous_weights_fin {n : ℕ} (i : Fin (n + 1)) :
-    Continuous (fun w : StdSimplex ℝ (Fin (n + 1)) ↦ w.weights i) :=
-  (continuous_apply i).comp (StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin (n + 1))).continuous
 
 /-- The three barycentric weights on `StdSimplex ℝ (Fin 3)` sum to `1`. -/
 lemma weights_sum_fin3 (w : StdSimplex ℝ (Fin 3)) :
@@ -196,24 +170,6 @@ lemma bary2_weights_one (a b c : ℝ) (ha hb hc habc) :
 @[simp]
 lemma bary2_weights_two (a b c : ℝ) (ha hb hc habc) :
     (bary2 a b c ha hb hc habc).weights 2 = c := rfl
-
-lemma bary2_single_zero :
-    bary2 1 0 0 zero_le_one le_rfl le_rfl (by norm_num) = StdSimplex.single 0 := by
-  rw [← StdSimplex.weights_inj]
-  ext i
-  fin_cases i <;> simp
-
-lemma bary2_single_one :
-    bary2 0 1 0 le_rfl zero_le_one le_rfl (by norm_num) = StdSimplex.single 1 := by
-  rw [← StdSimplex.weights_inj]
-  ext i
-  fin_cases i <;> simp
-
-lemma bary2_single_two :
-    bary2 0 0 1 le_rfl le_rfl zero_le_one (by norm_num) = StdSimplex.single 2 := by
-  rw [← StdSimplex.weights_inj]
-  ext i
-  fin_cases i <;> simp
 
 lemma homeomorphI_symm_weights_one (t : I) :
     (StdSimplex.homeomorphI.symm t).weights 1 = (t : ℝ) :=
@@ -416,10 +372,10 @@ lemma d_comp_singularChainIso_hom (X : TopCat.{0}) (n : ℕ) :
 
 /-- Concrete degree-`0` chain isomorphism identifying `(singularChainComplex X).X 0` with
 `X →₀ ℤ`. -/
-def singularChain0Iso (X : TopCat.{0}) :
+noncomputable def singularChain0Iso (X : TopCat.{0}) :
     (singularChainComplex X).X 0 ≅ AddCommGrpCat.of (X →₀ ℤ) :=
   singularChainIso X 0 ≪≫
-    (Finsupp.domCongr (simplex0Equiv X)).toAddCommGrpIso
+    (Finsupp.domCongr ((TopCat.toSSetObj₀Equiv (X := X)))).toAddCommGrpIso
 
 /-- Explicit degree-`1` boundary map `∂₁ : C₁(X) →+ (X →₀ ℤ)` sending a `1`-simplex `s` to
 `s(1) - s(0)`. -/
@@ -447,7 +403,7 @@ lemma boundary₂_single_one (X : TopCat.{0}) (τ : SingularSimplex X 2) :
   simp [sub_eq_add_neg]
 
 lemma domCongr_comp_boundary_zero (X : TopCat.{0}) :
-    (Finsupp.domCongr (simplex0Equiv X)).toAddMonoidHom.comp (boundary X 0) = boundary₁ X := by
+    (Finsupp.domCongr ((TopCat.toSSetObj₀Equiv (X := X)))).toAddMonoidHom.comp (boundary X 0) = boundary₁ X := by
   apply Finsupp.addHom_ext
   intro s k
   simp only [AddMonoidHom.coe_comp, Function.comp_apply, boundary, boundary₁,
@@ -456,10 +412,10 @@ lemma domCongr_comp_boundary_zero (X : TopCat.{0}) :
   rw [Fin.sum_univ_two]
   simp only [Fin.val_zero, pow_zero, one_zsmul, Fin.val_one, pow_one, neg_smul,
     AddEquiv.toAddMonoidHom_eq_coe, map_add, map_neg]
-  change Finsupp.equivMapDomain (simplex0Equiv X) (Finsupp.single ((TopCat.toSSet.obj X).δ 0 s) 1) +
-      -Finsupp.equivMapDomain (simplex0Equiv X) (Finsupp.single ((TopCat.toSSet.obj X).δ 1 s) 1) =
+  change Finsupp.equivMapDomain ((TopCat.toSSetObj₀Equiv (X := X))) (Finsupp.single ((TopCat.toSSet.obj X).δ 0 s) 1) +
+      -Finsupp.equivMapDomain ((TopCat.toSSetObj₀Equiv (X := X))) (Finsupp.single ((TopCat.toSSet.obj X).δ 1 s) 1) =
     Finsupp.single (simplex1Target s) 1 - Finsupp.single (simplex1Source s) 1
-  simp only [Finsupp.equivMapDomain_single, simplex0Equiv_δ_zero, simplex0Equiv_δ_one,
+  simp only [Finsupp.equivMapDomain_single, toSSetObj₀Equiv_δ_zero, toSSetObj₀Equiv_δ_one,
     sub_eq_add_neg]
 
 @[reassoc]
@@ -469,7 +425,7 @@ lemma d10_comp_singularChain0Iso_hom (X : TopCat.{0}) :
   rw [singularChain0Iso, Iso.trans_hom, d_comp_singularChainIso_hom_assoc]
   congr 1
   change AddCommGrpCat.ofHom (boundary X 0) ≫
-    AddCommGrpCat.ofHom (Finsupp.domCongr (simplex0Equiv X)).toAddMonoidHom =
+    AddCommGrpCat.ofHom (Finsupp.domCongr ((TopCat.toSSetObj₀Equiv (X := X)))).toAddMonoidHom =
     AddCommGrpCat.ofHom (boundary₁ X)
   rw [← AddCommGrpCat.ofHom_comp]
   exact congr_arg AddCommGrpCat.ofHom (domCongr_comp_boundary_zero X)
@@ -570,10 +526,10 @@ lemma shortComplex₁Iso_naturality {X Y : TopCat.{0}} (f : X ⟶ Y) :
     intro s k
     simp only [AddCommGrpCat.hom_comp, AddCommGrpCat.hom_ofHom, AddMonoidHom.coe_comp,
       Function.comp_apply, mapChain_single, Finsupp.mapDomain.addMonoidHom_apply]
-    change Finsupp.equivMapDomain (simplex0Equiv Y)
+    change Finsupp.equivMapDomain ((TopCat.toSSetObj₀Equiv (X := Y)))
         (Finsupp.single ((TopCat.toSSet.map f).app (.op ⦋0⦌) s) k) =
-      Finsupp.mapDomain f (Finsupp.equivMapDomain (simplex0Equiv X) (Finsupp.single s k))
-    simp [Finsupp.equivMapDomain_single, Finsupp.mapDomain_single, simplexEquiv_map]
+      Finsupp.mapDomain f (Finsupp.equivMapDomain ((TopCat.toSSetObj₀Equiv (X := X))) (Finsupp.single s k))
+    simp [Finsupp.equivMapDomain_single, Finsupp.mapDomain_single, TopCat.toSSetObj₀Equiv_apply]; rfl
 
 /-- The subgroup `Z₁(X) = ker(∂₁)` of singular `1`-cycles on `X`. -/
 abbrev cycles₁ (X : TopCat.{0}) : AddSubgroup (SingularChain X 1) :=
