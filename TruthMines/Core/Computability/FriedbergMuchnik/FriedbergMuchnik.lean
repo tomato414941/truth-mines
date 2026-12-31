@@ -37,9 +37,8 @@ between `0` and `0'` in Mathlib's `TuringDegree`:
   Dokl. Akad. Nauk SSSR 108 (1956), 194–197.
 - R. M. Friedberg, *Two recursively enumerable sets of incomparable degrees of unsolvability
   (solution of Post's problem, 1944)*, Proc. Natl. Acad. Sci. USA 43 (1957), 236–238.
-- P. Odifreddi, *Classical Recursion Theory*, Vol. I, North-Holland, 1989, Chapter V, §2.
-- R. I. Soare, *Turing Computability: Theory and Applications*, Springer, 2016, Chapter 7,
-  Theorem 7.2.1.
+- P. Odifreddi, *Classical Recursion Theory*, Vol. I, North-Holland, 1989, Chapter V.
+- R. I. Soare, *Turing Computability: Theory and Applications*, Springer, 2016, Chapter 7.
 -/
 
 @[expose] public section
@@ -1008,8 +1007,8 @@ theorem not_fmSetB_turingReducible_fmSetA : ¬ (charPart fmSetB ≤ᵀ charPart 
   rw [hor, htarg, hcode] at hsat
   exact hsat hc
 
-/-- **Friedberg–Muchnik Theorem** (Muchnik 1956; Friedberg 1957; Soare Thm. 7.2.1; Odifreddi
-Vol. I Ch. V §2): there exist two recursively enumerable predicates `A, B : ℕ → Prop` whose
+/-- **Friedberg–Muchnik Theorem** (Muchnik 1956; Friedberg 1957; Soare Ch. 7; Odifreddi
+Vol. I Ch. V): there exist two recursively enumerable predicates `A, B : ℕ → Prop` whose
 characteristic functions are Turing-incomparable. -/
 theorem friedberg_muchnik :
     ∃ A B : ℕ → Prop,

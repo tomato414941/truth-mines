@@ -94,67 +94,122 @@ def substOracle (c d : OracleCode) : OracleCode :=
   | prec cf cg => prec (cf.substOracle d) (cg.substOracle d)
   | rfind' cf => rfind' (cf.substOracle d)
 
-/-- Gödel encoding of `OracleCode` as a natural number. -/
+/-- Gödel encoding of `OracleCode` as a natural number using 5 base tags (`0..4`) and
+mod-4 / div-4 compound tags (`4 * payload + 5..8`). -/
 def encodeCode : OracleCode → ℕ
   | zero => 0
   | succ => 1
   | left => 2
   | right => 3
   | oracle => 4
-  | pair cf cg => 2 * (2 * Nat.pair (encodeCode cf) (encodeCode cg)) + 5
-  | comp cf cg => 2 * (2 * Nat.pair (encodeCode cf) (encodeCode cg) + 1) + 5
-  | prec cf cg => (2 * (2 * Nat.pair (encodeCode cf) (encodeCode cg)) + 1) + 5
-  | rfind' cf => (2 * (2 * encodeCode cf + 1) + 1) + 5
+  | pair cf cg => 4 * Nat.pair (encodeCode cf) (encodeCode cg) + 5
+  | comp cf cg => 4 * Nat.pair (encodeCode cf) (encodeCode cg) + 6
+  | prec cf cg => 4 * Nat.pair (encodeCode cf) (encodeCode cg) + 7
+  | rfind' cf => 4 * encodeCode cf + 8
 
-/-- Decoder inverse to `encodeCode`. -/
-def ofNatCode : ℕ → OracleCode
-  | 0 => zero
-  | 1 => succ
-  | 2 => left
-  | 3 => right
-  | 4 => oracle
-  | n + 5 =>
-    let m := n.div2.div2
-    have hm : m < n + 5 := by
-      simp only [m, Nat.div2_val]
-      exact lt_of_le_of_lt (le_trans (Nat.div_le_self _ _) (Nat.div_le_self _ _))
-        (by omega)
-    have _m1 : m.unpair.1 < n + 5 := lt_of_le_of_lt m.unpair_left_le hm
-    have _m2 : m.unpair.2 < n + 5 := lt_of_le_of_lt m.unpair_right_le hm
-    match n.bodd, n.div2.bodd with
-    | false, false => pair (ofNatCode m.unpair.1) (ofNatCode m.unpair.2)
-    | false, true => comp (ofNatCode m.unpair.1) (ofNatCode m.unpair.2)
-    | true, false => prec (ofNatCode m.unpair.1) (ofNatCode m.unpair.2)
-    | true, true => rfind' (ofNatCode m)
+/-- Decoder inverse to `encodeCode`, dispatching on `n < 5` and `(n - 5) % 4`. -/
+def ofNatCode (n : ℕ) : OracleCode :=
+  if h : n < 5 then
+    match n with
+    | 0 => zero
+    | 1 => succ
+    | 2 => left
+    | 3 => right
+    | _ => oracle
+  else
+    let tag := (n - 5) % 4
+    let payload := (n - 5) / 4
+    have hpayload : payload < n := by omega
+    have _h1 : payload.unpair.1 < n := lt_of_le_of_lt payload.unpair_left_le hpayload
+    have _h2 : payload.unpair.2 < n := lt_of_le_of_lt payload.unpair_right_le hpayload
+    if tag = 0 then
+      pair (ofNatCode payload.unpair.1) (ofNatCode payload.unpair.2)
+    else if tag = 1 then
+      comp (ofNatCode payload.unpair.1) (ofNatCode payload.unpair.2)
+    else if tag = 2 then
+      prec (ofNatCode payload.unpair.1) (ofNatCode payload.unpair.2)
+    else
+      rfind' (ofNatCode payload)
 
-private theorem encode_ofNatCode : ∀ n, encodeCode (ofNatCode n) = n
-  | 0 => by simp [ofNatCode, encodeCode]
-  | 1 => by simp [ofNatCode, encodeCode]
-  | 2 => by simp [ofNatCode, encodeCode]
-  | 3 => by simp [ofNatCode, encodeCode]
-  | 4 => by simp [ofNatCode, encodeCode]
-  | n + 5 => by
-    let m := n.div2.div2
-    have hm : m < n + 5 := by
-      simp only [m, Nat.div2_val]
-      exact lt_of_le_of_lt (le_trans (Nat.div_le_self _ _) (Nat.div_le_self _ _))
-        (by omega)
-    have _m1 : m.unpair.1 < n + 5 := lt_of_le_of_lt m.unpair_left_le hm
-    have _m2 : m.unpair.2 < n + 5 := lt_of_le_of_lt m.unpair_right_le hm
-    have IH := encode_ofNatCode m
-    have IH1 := encode_ofNatCode m.unpair.1
-    have IH2 := encode_ofNatCode m.unpair.2
-    conv_rhs => rw [← Nat.bit_bodd_div2 n, ← Nat.bit_bodd_div2 n.div2]
-    simp only [ofNatCode.eq_6]
-    cases n.bodd <;> cases n.div2.bodd <;>
-      simp [m, encodeCode, IH, IH1, IH2, Nat.bit_val]
+private theorem encodeCode_ofNatCode : ∀ n, encodeCode (ofNatCode n) = n := by
+  intro n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_cases hlt : n < 5
+    · unfold ofNatCode
+      simp only [hlt, ↓reduceDIte]
+      rcases n with _ | _ | _ | _ | _ | n
+      · rfl
+      · rfl
+      · rfl
+      · rfl
+      · rfl
+      · omega
+    · unfold ofNatCode
+      simp only [hlt, ↓reduceDIte]
+      set payload := (n - 5) / 4
+      have hpayload : payload < n := by omega
+      have h1 : payload.unpair.1 < n := lt_of_le_of_lt payload.unpair_left_le hpayload
+      have h2 : payload.unpair.2 < n := lt_of_le_of_lt payload.unpair_right_le hpayload
+      have hcases : (n - 5) % 4 = 0 ∨ (n - 5) % 4 = 1 ∨ (n - 5) % 4 = 2 ∨ (n - 5) % 4 = 3 := by
+        omega
+      rcases hcases with htag | htag | htag | htag
+      · simp only [htag, ↓reduceIte, encodeCode, ih _ h1, ih _ h2, Nat.pair_unpair]; omega
+      · simp only [htag, Nat.one_ne_zero, ↓reduceIte, encodeCode, ih _ h1, ih _ h2,
+          Nat.pair_unpair]; omega
+      · simp only [htag, OfNat.ofNat_ne_zero, Nat.reduceEqDiff, ↓reduceIte, encodeCode,
+          ih _ h1, ih _ h2, Nat.pair_unpair]; omega
+      · simp only [htag, OfNat.ofNat_ne_zero, Nat.reduceEqDiff, ↓reduceIte, encodeCode,
+          ih _ hpayload]; omega
+
+private theorem ofNatCode_encodeCode (c : OracleCode) : ofNatCode (encodeCode c) = c := by
+  induction c with
+  | zero | succ | left | right | oracle =>
+    unfold encodeCode ofNatCode; rfl
+  | pair cf cg ihf ihg =>
+    unfold encodeCode ofNatCode
+    have hge : ¬ 4 * Nat.pair (encodeCode cf) (encodeCode cg) + 5 < 5 := by omega
+    have hsub : 4 * Nat.pair (encodeCode cf) (encodeCode cg) + 5 - 5 =
+        4 * Nat.pair (encodeCode cf) (encodeCode cg) := by omega
+    have hmod : (4 * Nat.pair (encodeCode cf) (encodeCode cg)) % 4 = 0 := by omega
+    have hdiv : (4 * Nat.pair (encodeCode cf) (encodeCode cg)) / 4 =
+        Nat.pair (encodeCode cf) (encodeCode cg) := by omega
+    simp only [hge, ↓reduceDIte, hsub, hmod, hdiv, ↓reduceIte, Nat.unpair_pair, ihf, ihg]
+  | comp cf cg ihf ihg =>
+    unfold encodeCode ofNatCode
+    have hge : ¬ 4 * Nat.pair (encodeCode cf) (encodeCode cg) + 6 < 5 := by omega
+    have hsub : 4 * Nat.pair (encodeCode cf) (encodeCode cg) + 6 - 5 =
+        4 * Nat.pair (encodeCode cf) (encodeCode cg) + 1 := by omega
+    have hmod : (4 * Nat.pair (encodeCode cf) (encodeCode cg) + 1) % 4 = 1 := by omega
+    have hdiv : (4 * Nat.pair (encodeCode cf) (encodeCode cg) + 1) / 4 =
+        Nat.pair (encodeCode cf) (encodeCode cg) := by omega
+    simp only [hge, ↓reduceDIte, hsub, hmod, hdiv, Nat.one_ne_zero, ↓reduceIte,
+      Nat.unpair_pair, ihf, ihg]
+  | prec cf cg ihf ihg =>
+    unfold encodeCode ofNatCode
+    have hge : ¬ 4 * Nat.pair (encodeCode cf) (encodeCode cg) + 7 < 5 := by omega
+    have hsub : 4 * Nat.pair (encodeCode cf) (encodeCode cg) + 7 - 5 =
+        4 * Nat.pair (encodeCode cf) (encodeCode cg) + 2 := by omega
+    have hmod : (4 * Nat.pair (encodeCode cf) (encodeCode cg) + 2) % 4 = 2 := by omega
+    have hdiv : (4 * Nat.pair (encodeCode cf) (encodeCode cg) + 2) / 4 =
+        Nat.pair (encodeCode cf) (encodeCode cg) := by omega
+    simp only [hge, ↓reduceDIte, hsub, hmod, hdiv, OfNat.ofNat_ne_zero, Nat.reduceEqDiff,
+      ↓reduceIte, Nat.unpair_pair, ihf, ihg]
+  | rfind' cf ihf =>
+    unfold encodeCode ofNatCode
+    have hge : ¬ 4 * encodeCode cf + 8 < 5 := by omega
+    have hsub : 4 * encodeCode cf + 8 - 5 = 4 * encodeCode cf + 3 := by omega
+    have hmod : (4 * encodeCode cf + 3) % 4 = 3 := by omega
+    have hdiv : (4 * encodeCode cf + 3) / 4 = encodeCode cf := by omega
+    simp only [hge, ↓reduceDIte, hsub, hmod, hdiv, OfNat.ofNat_ne_zero, Nat.reduceEqDiff,
+      ↓reduceIte, ihf]
 
 instance instDenumerable : Denumerable OracleCode :=
   Denumerable.mk'
     { toFun := encodeCode
       invFun := ofNatCode
-      left_inv c := by induction c <;> simp [encodeCode, ofNatCode, Nat.div2_val, *]
-      right_inv := private encode_ofNatCode }
+      left_inv := private ofNatCode_encodeCode
+      right_inv := private encodeCode_ofNatCode }
 
 theorem encodeCode_eq : encode = encodeCode := rfl
 theorem ofNatCode_eq : ofNat OracleCode = ofNatCode := rfl
@@ -168,15 +223,17 @@ theorem encode_lt_pair (cf cg : OracleCode) :
 
 theorem encode_lt_comp (cf cg : OracleCode) :
     encode cf < encode (comp cf cg) ∧ encode cg < encode (comp cf cg) := by
-  have h : encode (pair cf cg) < encode (comp cf cg) := by
-    simp only [encodeCode_eq, encodeCode]; omega
-  exact (encode_lt_pair cf cg).imp (fun h' => lt_trans h' h) (fun h' => lt_trans h' h)
+  simp only [encodeCode_eq, encodeCode]
+  have h1 := Nat.left_le_pair (encodeCode cf) (encodeCode cg)
+  have h2 := Nat.right_le_pair (encodeCode cf) (encodeCode cg)
+  omega
 
 theorem encode_lt_prec (cf cg : OracleCode) :
     encode cf < encode (prec cf cg) ∧ encode cg < encode (prec cf cg) := by
-  have h : encode (pair cf cg) < encode (prec cf cg) := by
-    simp only [encodeCode_eq, encodeCode]; omega
-  exact (encode_lt_pair cf cg).imp (fun h' => lt_trans h' h) (fun h' => lt_trans h' h)
+  simp only [encodeCode_eq, encodeCode]
+  have h1 := Nat.left_le_pair (encodeCode cf) (encodeCode cg)
+  have h2 := Nat.right_le_pair (encodeCode cf) (encodeCode cg)
+  omega
 
 theorem encode_lt_rfind' (cf : OracleCode) : encode cf < encode (rfind' cf) := by
   simp only [encodeCode_eq, encodeCode]
@@ -185,133 +242,35 @@ theorem encode_lt_rfind' (cf : OracleCode) : encode cf < encode (rfind' cf) := b
 section PrimrecConstructors
 open Primrec
 
-theorem primrec₂_pair : Primrec₂ pair :=
-  Primrec₂.ofNat_iff.2 <|
-    Primrec₂.encode_iff.1 <|
-      nat_add.comp
-        (nat_double.comp <|
-          nat_double.comp <|
-            Primrec₂.natPair.comp (encode_iff.2 <| (Primrec.ofNat OracleCode).comp fst)
-              (encode_iff.2 <| (Primrec.ofNat OracleCode).comp snd))
-        (Primrec₂.const 5)
+private theorem primrec_binTag (k : ℕ) :
+    Primrec fun p : OracleCode × OracleCode =>
+      4 * Nat.pair (encode p.1) (encode p.2) + k :=
+  Primrec.nat_add.comp
+    (Primrec.nat_mul.comp (Primrec.const 4)
+      (Primrec₂.natPair.comp (Primrec.encode.comp Primrec.fst)
+        (Primrec.encode.comp Primrec.snd)))
+    (Primrec.const k)
 
-theorem primrec₂_comp : Primrec₂ comp :=
-  Primrec₂.ofNat_iff.2 <|
-    Primrec₂.encode_iff.1 <|
-      nat_add.comp
-        (nat_double.comp <|
-          nat_double_succ.comp <|
-            Primrec₂.natPair.comp (encode_iff.2 <| (Primrec.ofNat OracleCode).comp fst)
-              (encode_iff.2 <| (Primrec.ofNat OracleCode).comp snd))
-        (Primrec₂.const 5)
+theorem primrec₂_pair : Primrec₂ pair := by
+  refine Primrec₂.mk (Primrec.encode_iff.1 ?_)
+  exact (primrec_binTag 5).of_eq fun _ => rfl
 
-theorem primrec₂_prec : Primrec₂ prec :=
-  Primrec₂.ofNat_iff.2 <|
-    Primrec₂.encode_iff.1 <|
-      nat_add.comp
-        (nat_double_succ.comp <|
-          nat_double.comp <|
-            Primrec₂.natPair.comp (encode_iff.2 <| (Primrec.ofNat OracleCode).comp fst)
-              (encode_iff.2 <| (Primrec.ofNat OracleCode).comp snd))
-        (Primrec₂.const 5)
+theorem primrec₂_comp : Primrec₂ comp := by
+  refine Primrec₂.mk (Primrec.encode_iff.1 ?_)
+  exact (primrec_binTag 6).of_eq fun _ => rfl
 
-theorem primrec_rfind' : Primrec rfind' :=
-  ofNat_iff.2 <|
-    encode_iff.1 <|
-      nat_add.comp
-        (nat_double_succ.comp <| nat_double_succ.comp <|
-          encode_iff.2 <| Primrec.ofNat OracleCode)
-        (Primrec.const 5)
+theorem primrec₂_prec : Primrec₂ prec := by
+  refine Primrec₂.mk (Primrec.encode_iff.1 ?_)
+  exact (primrec_binTag 7).of_eq fun _ => rfl
 
-theorem primrec_recOn' {α σ} [Primcodable α] [Primcodable σ]
-    {c : α → OracleCode} (hc : Primrec c)
-    {z : α → σ} (hz : Primrec z)
-    {s : α → σ} (hs : Primrec s)
-    {l : α → σ} (hl : Primrec l)
-    {r : α → σ} (hr : Primrec r)
-    {o : α → σ} (ho : Primrec o)
-    {pr : α → OracleCode × OracleCode × σ × σ → σ} (hpr : Primrec₂ pr)
-    {co : α → OracleCode × OracleCode × σ × σ → σ} (hco : Primrec₂ co)
-    {pc : α → OracleCode × OracleCode × σ × σ → σ} (hpc : Primrec₂ pc)
-    {rf : α → OracleCode × σ → σ} (hrf : Primrec₂ rf) :
-    let PR (a) cf cg hf hg := pr a (cf, cg, hf, hg)
-    let CO (a) cf cg hf hg := co a (cf, cg, hf, hg)
-    let PC (a) cf cg hf hg := pc a (cf, cg, hf, hg)
-    let RF (a) cf hf := rf a (cf, hf)
-    let F (a : α) (c : OracleCode) : σ :=
-      OracleCode.recOn c (z a) (s a) (l a) (r a) (o a) (PR a) (CO a) (PC a) (RF a)
-    Primrec (fun a => F a (c a) : α → σ) := by
-  intro _ _ _ _ F
-  let G₁ : (α × List σ) × ℕ × ℕ → Option σ := fun p =>
-    letI a := p.1.1; letI IH := p.1.2; letI n := p.2.1; letI m := p.2.2
-    IH[m]?.bind fun s =>
-    IH[m.unpair.1]?.bind fun s₁ =>
-    IH[m.unpair.2]?.map fun s₂ =>
-    cond n.bodd
-      (cond n.div2.bodd (rf a (ofNat OracleCode m, s))
-        (pc a (ofNat OracleCode m.unpair.1, ofNat OracleCode m.unpair.2, s₁, s₂)))
-      (cond n.div2.bodd (co a (ofNat OracleCode m.unpair.1, ofNat OracleCode m.unpair.2, s₁, s₂))
-        (pr a (ofNat OracleCode m.unpair.1, ofNat OracleCode m.unpair.2, s₁, s₂)))
-  have hG₁ : Primrec G₁ :=
-    option_bind (list_getElem?.comp (snd.comp fst) (snd.comp snd)) <| .mk <|
-    option_bind ((list_getElem?.comp (snd.comp fst)
-      (fst.comp <| Primrec.unpair.comp (snd.comp snd))).comp fst) <| .mk <|
-    option_map ((list_getElem?.comp (snd.comp fst)
-      (snd.comp <| Primrec.unpair.comp (snd.comp snd))).comp <| fst.comp fst) <| .mk <|
-    have a := fst.comp (fst.comp <| fst.comp <| fst.comp fst)
-    have n := fst.comp (snd.comp <| fst.comp <| fst.comp fst)
-    have m := snd.comp (snd.comp <| fst.comp <| fst.comp fst)
-    have m₁ := fst.comp (Primrec.unpair.comp m)
-    have m₂ := snd.comp (Primrec.unpair.comp m)
-    have s := snd.comp (fst.comp fst)
-    have s₁ := snd.comp fst
-    have s₂ := snd
-    (nat_bodd.comp n).cond
-      ((nat_bodd.comp <| nat_div2.comp n).cond
-        (hrf.comp a (((Primrec.ofNat OracleCode).comp m).pair s))
-        (hpc.comp a (((Primrec.ofNat OracleCode).comp m₁).pair <|
-          ((Primrec.ofNat OracleCode).comp m₂).pair <| s₁.pair s₂)))
-      (Primrec.cond (nat_bodd.comp <| nat_div2.comp n)
-        (hco.comp a (((Primrec.ofNat OracleCode).comp m₁).pair <|
-          ((Primrec.ofNat OracleCode).comp m₂).pair <| s₁.pair s₂))
-        (hpr.comp a (((Primrec.ofNat OracleCode).comp m₁).pair <|
-          ((Primrec.ofNat OracleCode).comp m₂).pair <| s₁.pair s₂)))
-  let G : α → List σ → Option σ := fun a IH =>
-    IH.length.casesOn (some (z a)) fun n =>
-    n.casesOn (some (s a)) fun n =>
-    n.casesOn (some (l a)) fun n =>
-    n.casesOn (some (r a)) fun n =>
-    n.casesOn (some (o a)) fun n =>
-    G₁ ((a, IH), n, n.div2.div2)
-  have hG : Primrec₂ G := .mk <|
-    nat_casesOn (list_length.comp snd) (option_some_iff.2 (hz.comp fst)) <| .mk <|
-    nat_casesOn snd (option_some_iff.2 (hs.comp (fst.comp fst))) <| .mk <|
-    nat_casesOn snd (option_some_iff.2 (hl.comp (fst.comp <| fst.comp fst))) <| .mk <|
-    nat_casesOn snd (option_some_iff.2 (hr.comp (fst.comp <| fst.comp <| fst.comp fst))) <| .mk <|
-    nat_casesOn snd
-      (option_some_iff.2 (ho.comp (fst.comp <| fst.comp <| fst.comp <| fst.comp fst))) <| .mk <|
-    hG₁.comp <|
-      ((fst.pair snd).comp <| fst.comp <| fst.comp <| fst.comp <| fst.comp <| fst).pair <|
-      snd.pair <| nat_div2.comp <| nat_div2.comp snd
-  refine (nat_strong_rec (fun a n => F a (ofNat OracleCode n)) hG.to₂ fun a n => ?_)
-    |>.comp .id (encode_iff.2 hc) |>.of_eq fun a => by simp
-  iterate 5 rcases n with - | n; · simp [ofNatCode_eq, ofNatCode]; rfl
-  simp only [G]; rw [List.length_map, List.length_range]
-  let m := n.div2.div2
-  change G₁ ((a, (List.range (n + 5)).map fun n => F a (ofNat OracleCode n)), n, m)
-    = some (F a (ofNat OracleCode (n + 5)))
-  have hm : m < n + 5 := by
-    simp only [m, Nat.div2_val]
-    exact lt_of_le_of_lt (le_trans (Nat.div_le_self ..) (Nat.div_le_self ..)) (by omega)
-  have m1 : m.unpair.1 < n + 5 := lt_of_le_of_lt m.unpair_left_le hm
-  have m2 : m.unpair.2 < n + 5 := lt_of_le_of_lt m.unpair_right_le hm
-  simp only [List.length_map, List.length_range, List.getElem?_eq_getElem, List.getElem_map,
-    List.getElem_range, G₁, m, hm, m1, m2]
-  rw [show ofNat OracleCode (n + 5) = ofNatCode (n + 5) from rfl]
-  simp only [ofNatCode.eq_6]
-  cases n.bodd <;> cases n.div2.bodd <;> rfl
+theorem primrec_rfind' : Primrec rfind' := by
+  refine Primrec.encode_iff.1 ?_
+  exact (Primrec.nat_add.comp
+    (Primrec.nat_mul.comp (Primrec.const 4) Primrec.encode)
+    (Primrec.const 8)).of_eq fun _ => rfl
 
-/-- Recursion on `OracleCode` is primitive recursive. -/
+/-- Structural recursion on `OracleCode` is primitive recursive, proved directly via strong
+recursion on `encode c` using the mod-4 / div-4 tag decomposition. -/
 theorem primrec_recOn {α σ} [Primcodable α] [Primcodable σ]
     {c : α → OracleCode} (hc : Primrec c)
     {z : α → σ} (hz : Primrec z)
@@ -332,12 +291,138 @@ theorem primrec_recOn {α σ} [Primcodable α] [Primcodable σ]
     (hrf : Primrec fun a : α × OracleCode × σ => rf a.1 a.2.1 a.2.2) :
     let F (a : α) (c : OracleCode) : σ :=
       OracleCode.recOn c (z a) (s a) (l a) (r a) (o a) (pr a) (co a) (pc a) (rf a)
-    Primrec fun a => F a (c a) :=
-  primrec_recOn' hc hz hs hl hr ho
-    (pr := fun a b => pr a b.1 b.2.1 b.2.2.1 b.2.2.2) (.mk hpr)
-    (co := fun a b => co a b.1 b.2.1 b.2.2.1 b.2.2.2) (.mk hco)
-    (pc := fun a b => pc a b.1 b.2.1 b.2.2.1 b.2.2.2) (.mk hpc)
-    (rf := fun a b => rf a b.1 b.2) (.mk hrf)
+    Primrec fun a => F a (c a) := by
+  intro F
+  let step : α × List σ → Option σ := fun p =>
+    let a := p.1
+    let hist := p.2
+    let n := hist.length
+    if n = 0 then some (z a)
+    else if n = 1 then some (s a)
+    else if n = 2 then some (l a)
+    else if n = 3 then some (r a)
+    else if n = 4 then some (o a)
+    else
+      let tag := (n - 5) % 4
+      let payload := (n - 5) / 4
+      if tag = 3 then
+        (hist[payload]?).map fun h0 => rf a (ofNat OracleCode payload) h0
+      else
+        (hist[payload.unpair.1]?).bind fun h1 =>
+          (hist[payload.unpair.2]?).map fun h2 =>
+            let c1 := ofNat OracleCode payload.unpair.1
+            let c2 := ofNat OracleCode payload.unpair.2
+            if tag = 0 then pr a c1 c2 h1 h2
+            else if tag = 1 then co a c1 c2 h1 h2
+            else pc a c1 c2 h1 h2
+  have ha : Primrec (fun p : α × List σ => p.1) := Primrec.fst
+  have hhist : Primrec (fun p : α × List σ => p.2) := Primrec.snd
+  have hn : Primrec (fun p : α × List σ => p.2.length) := Primrec.list_length.comp hhist
+  have hshift : Primrec (fun p : α × List σ => p.2.length - 5) :=
+    Primrec.nat_sub.comp hn (Primrec.const 5)
+  have htag : Primrec (fun p : α × List σ => (p.2.length - 5) % 4) :=
+    Primrec.nat_mod.comp hshift (Primrec.const 4)
+  have hpay : Primrec (fun p : α × List σ => (p.2.length - 5) / 4) :=
+    Primrec.nat_div.comp hshift (Primrec.const 4)
+  have hpay1 : Primrec (fun p : α × List σ => ((p.2.length - 5) / 4).unpair.1) :=
+    Primrec.fst.comp (Primrec.unpair.comp hpay)
+  have hpay2 : Primrec (fun p : α × List σ => ((p.2.length - 5) / 4).unpair.2) :=
+    Primrec.snd.comp (Primrec.unpair.comp hpay)
+  have hrf_branch : Primrec fun p : α × List σ =>
+      (p.2[(p.2.length - 5) / 4]?).map fun h0 =>
+        rf p.1 (ofNat OracleCode ((p.2.length - 5) / 4)) h0 := by
+    refine Primrec.option_map (Primrec.list_getElem?.comp hhist hpay) (Primrec₂.mk ?_)
+    exact hrf.comp <|
+      (ha.comp Primrec.fst).pair <|
+        ((Primrec.ofNat OracleCode).comp (hpay.comp Primrec.fst)).pair Primrec.snd
+  have hbin_branch : Primrec fun p : α × List σ =>
+      (p.2[((p.2.length - 5) / 4).unpair.1]?).bind fun h1 =>
+        (p.2[((p.2.length - 5) / 4).unpair.2]?).map fun h2 =>
+          let c1 := ofNat OracleCode ((p.2.length - 5) / 4).unpair.1
+          let c2 := ofNat OracleCode ((p.2.length - 5) / 4).unpair.2
+          if (p.2.length - 5) % 4 = 0 then pr p.1 c1 c2 h1 h2
+          else if (p.2.length - 5) % 4 = 1 then co p.1 c1 c2 h1 h2
+          else pc p.1 c1 c2 h1 h2 := by
+    refine Primrec.option_bind (Primrec.list_getElem?.comp hhist hpay1) (Primrec₂.mk ?_)
+    refine Primrec.option_map
+      (Primrec.list_getElem?.comp (hhist.comp Primrec.fst) (hpay2.comp Primrec.fst))
+      (Primrec₂.mk ?_)
+    have hp0 : Primrec (fun q : ((α × List σ) × σ) × σ => q.1.1) :=
+      Primrec.fst.comp Primrec.fst
+    have hargs : Primrec fun q : ((α × List σ) × σ) × σ =>
+        (q.1.1.1,
+         ofNat OracleCode ((q.1.1.2.length - 5) / 4).unpair.1,
+         ofNat OracleCode ((q.1.1.2.length - 5) / 4).unpair.2,
+         q.1.2, q.2) :=
+      (ha.comp hp0).pair <|
+        ((Primrec.ofNat OracleCode).comp (hpay1.comp hp0)).pair <|
+          ((Primrec.ofNat OracleCode).comp (hpay2.comp hp0)).pair <|
+            (Primrec.snd.comp Primrec.fst).pair Primrec.snd
+    exact Primrec.ite (Primrec.eq.comp (htag.comp hp0) (Primrec.const 0)) (hpr.comp hargs)
+      (Primrec.ite (Primrec.eq.comp (htag.comp hp0) (Primrec.const 1)) (hco.comp hargs)
+        (hpc.comp hargs))
+  have hstep : Primrec₂ (fun a hist => step (a, hist)) := by
+    refine Primrec₂.mk ?_
+    refine Primrec.ite (Primrec.eq.comp hn (Primrec.const 0)) (Primrec.option_some.comp (hz.comp ha)) ?_
+    refine Primrec.ite (Primrec.eq.comp hn (Primrec.const 1)) (Primrec.option_some.comp (hs.comp ha)) ?_
+    refine Primrec.ite (Primrec.eq.comp hn (Primrec.const 2)) (Primrec.option_some.comp (hl.comp ha)) ?_
+    refine Primrec.ite (Primrec.eq.comp hn (Primrec.const 3)) (Primrec.option_some.comp (hr.comp ha)) ?_
+    refine Primrec.ite (Primrec.eq.comp hn (Primrec.const 4)) (Primrec.option_some.comp (ho.comp ha)) ?_
+    exact Primrec.ite (Primrec.eq.comp htag (Primrec.const 3)) hrf_branch hbin_branch
+  have hrec : Primrec fun p : α × ℕ => F p.1 (ofNat OracleCode p.2) := by
+    refine Primrec.nat_strong_rec (fun a n => F a (ofNat OracleCode n)) hstep ?_
+    intro a n
+    dsimp only [step]
+    have hlen : ((List.range n).map fun k => F a (ofNat OracleCode k)).length = n := by simp
+    rw [hlen]
+    by_cases hlt : n < 5
+    · rcases n with _ | _ | _ | _ | _ | n
+      · simp [F, ofNatCode_eq, ofNatCode]
+      · simp [F, ofNatCode_eq, ofNatCode]
+      · simp [F, ofNatCode_eq, ofNatCode]
+      · simp [F, ofNatCode_eq, ofNatCode]
+      · simp [F, ofNatCode_eq, ofNatCode]
+      · omega
+    · have hne0 : n ≠ 0 := by omega
+      have hne1 : n ≠ 1 := by omega
+      have hne2 : n ≠ 2 := by omega
+      have hne3 : n ≠ 3 := by omega
+      have hne4 : n ≠ 4 := by omega
+      simp only [hne0, hne1, hne2, hne3, hne4, ↓reduceIte]
+      set payload := (n - 5) / 4
+      have hpayload : payload < n := by omega
+      have h1 : payload.unpair.1 < n := lt_of_le_of_lt payload.unpair_left_le hpayload
+      have h2 : payload.unpair.2 < n := lt_of_le_of_lt payload.unpair_right_le hpayload
+      have hget : ∀ k, k < n →
+          ((List.range n).map fun j => F a (ofNat OracleCode j))[k]? =
+            some (F a (ofNat OracleCode k)) := fun k hk => by
+        rw [List.getElem?_eq_getElem (by simp [hk]), List.getElem_map, List.getElem_range]
+      have hcases : (n - 5) % 4 = 0 ∨ (n - 5) % 4 = 1 ∨ (n - 5) % 4 = 2 ∨ (n - 5) % 4 = 3 := by
+        omega
+      rcases hcases with htag | htag | htag | htag
+      · simp only [htag, Nat.reduceEqDiff, ↓reduceIte, hget _ h1, hget _ h2,
+          Option.bind_some, Option.map_some, Option.some.injEq]
+        conv_rhs => rw [ofNatCode_eq]; unfold ofNatCode
+        simp only [hlt, ↓reduceDIte, htag, ↓reduceIte, F, ofNatCode_eq]
+        rfl
+      · simp only [htag, Nat.reduceEqDiff, Nat.one_ne_zero, ↓reduceIte, hget _ h1, hget _ h2,
+          Option.bind_some, Option.map_some, Option.some.injEq]
+        conv_rhs => rw [ofNatCode_eq]; unfold ofNatCode
+        simp only [hlt, ↓reduceDIte, htag, Nat.one_ne_zero, ↓reduceIte, F, ofNatCode_eq]
+        rfl
+      · simp only [htag, Nat.reduceEqDiff, OfNat.ofNat_ne_zero, ↓reduceIte, hget _ h1, hget _ h2,
+          Option.bind_some, Option.map_some, Option.some.injEq]
+        conv_rhs => rw [ofNatCode_eq]; unfold ofNatCode
+        simp only [hlt, ↓reduceDIte, htag, OfNat.ofNat_ne_zero, Nat.reduceEqDiff, ↓reduceIte,
+          F, ofNatCode_eq]
+        rfl
+      · simp only [htag, ↓reduceIte, hget _ hpayload, Option.map_some, Option.some.injEq]
+        conv_rhs => rw [ofNatCode_eq]; unfold ofNatCode
+        simp only [hlt, ↓reduceDIte, htag, OfNat.ofNat_ne_zero, Nat.reduceEqDiff, ↓reduceIte,
+          F, ofNatCode_eq]
+        rfl
+  exact (hrec.comp (Primrec.id.pair (Primrec.encode.comp hc))).of_eq fun a => by
+    simp [Denumerable.ofNat_encode]
 
 theorem primrec_const : Primrec OracleCode.const :=
   (_root_.Primrec.id.nat_iterate (_root_.Primrec.const zero)
@@ -644,13 +729,15 @@ theorem evalnOracle_mono :
       rw [evalnOracle] at h ⊢
       refine hguard (fun _ h' => ?_) h
       simp only [Seq.seq, Option.map_eq_map, Option.mem_def, Option.bind_eq_some_iff,
-        Option.map_eq_some_iff, exists_exists_and_eq_and] at h' ⊢
-      exact h'.imp fun a => And.imp (ihf _ _) <| Exists.imp fun b => And.imp_left (ihg _ _)
+        Option.map_eq_some_iff] at h' ⊢
+      obtain ⟨_, ⟨a, ha, rfl⟩, b, hb, rfl⟩ := h'
+      exact ⟨_, ⟨a, ihf _ _ ha, rfl⟩, b, ihg _ _ hb, rfl⟩
     | comp cf cg ihf ihg =>
       rw [evalnOracle] at h ⊢
       refine hguard (fun _ h' => ?_) h
       simp only [bind, Option.mem_def, Option.bind_eq_some_iff] at h' ⊢
-      exact h'.imp fun a => And.imp (ihg _ _) (ihf _ _)
+      obtain ⟨a, ha, hx⟩ := h'
+      exact ⟨a, ihg _ _ ha, ihf _ _ hx⟩
     | prec cf cg ihf ihg =>
       rw [evalnOracle] at h ⊢
       refine hguard (fun _ h' => ?_) h
@@ -738,20 +825,29 @@ theorem evalnOracle_sound :
       simp only [evalOracle, evalnOracle, Nat.unpaired, Option.bind_eq_bind, Option.mem_def,
         Option.bind_eq_some_iff, Option.guard_eq_some', exists_const,
         Part.map_eq_map, Part.mem_map_iff, Nat.mem_rfind] at h ⊢
-      obtain ⟨_, ⟨m, h₁, h₂⟩⟩ := h
-      split_ifs at h₂ with m0
-      · exact ⟨0, ⟨by simpa [m0] using ihf _ _ h₁, fun {i} => (Nat.not_lt_zero _).elim⟩,
-          by simpa using h₂⟩
-      · have hs := evalnOracle_sound hσ' h₂
+      obtain ⟨_, ⟨v, hv, hrest⟩⟩ := h
+      by_cases hv0 : v = 0
+      · subst hv0
+        simp only [↓reduceIte] at hrest
+        have hxeq : n.unpair.2 = x := Option.some.inj hrest
+        refine ⟨0, ⟨?_, fun {j} hj => absurd hj (Nat.not_lt_zero j)⟩, by omega⟩
+        simpa using ihf _ _ hv
+      · simp only [hv0, ↓reduceIte] at hrest
+        have hstep := evalnOracle_sound hσ' hrest
         simp only [evalOracle, Nat.unpaired, Nat.unpair_pair, Part.map_eq_map, Part.mem_map_iff,
-          Nat.mem_rfind] at hs
-        rcases hs with ⟨y, ⟨hy₁, hy₂⟩, rfl⟩
-        refine ⟨y + 1, ⟨by simpa [add_comm, add_left_comm] using hy₁, fun {i} im => ?_⟩,
-          by simp [add_comm, add_left_comm]⟩
-        rcases i with - | i
-        · exact ⟨m, by simpa using ihf _ _ h₁, by simp [m0]⟩
-        · rcases hy₂ (Nat.lt_of_succ_lt_succ im) with ⟨z, hz, z0⟩
-          exact ⟨z, by simpa [add_comm, add_left_comm] using hz, by simp [z0]⟩
+          Nat.mem_rfind] at hstep
+        obtain ⟨y, ⟨hy_zero, hy_prev⟩, rfl⟩ := hstep
+        refine ⟨y + 1, ⟨?_, fun {j} hj => ?_⟩, by omega⟩
+        · have heq : y + 1 + n.unpair.2 = y + (n.unpair.2 + 1) := by omega
+          rw [heq]
+          exact hy_zero
+        · cases j with
+          | zero =>
+            exact ⟨v, by simpa using ihf _ _ hv, by simp [hv0]⟩
+          | succ j' =>
+            obtain ⟨w, hw, hw_ne⟩ := hy_prev (by omega : j' < y)
+            have heq : j' + 1 + n.unpair.2 = j' + (n.unpair.2 + 1) := by omega
+            exact ⟨w, by rw [heq]; exact hw, by simp [hw_ne]⟩
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Completeness of `evalnOracle` for total oracles `g : ℕ → ℕ`. -/

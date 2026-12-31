@@ -307,7 +307,11 @@ theorem turingDegreeSup_le {a b c : TuringDegree} (ha : a ≤ c) (hb : b ≤ c) 
 
 /-! ### Bottom degree `0` -/
 
-/-- The bottom Turing degree `0`, consisting of all partial recursive functions. -/
+/-- The bottom Turing degree `0`, consisting of all partial recursive functions.
+Note that Mathlib's `TuringDegree` is defined as the quotient of partial functions `ℕ →. ℕ`
+(rather than total functions or subsets of `ℕ`), so `turingDegreeSup` and `turingDegreeJump`
+operate natively on partial-function degrees, while set-level theorems embed predicates via
+`charPart`. -/
 def zeroDegree : TuringDegree :=
   turingDegree (fun _ => Part.some 0)
 
