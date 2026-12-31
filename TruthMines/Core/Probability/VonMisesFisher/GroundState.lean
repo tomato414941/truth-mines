@@ -43,7 +43,11 @@ sin θ * exp (-c κ cos θ). -/
 def polarBartaLog (c κ θ : ℝ) : ℝ :=
   Real.cos θ / Real.sin θ + c * κ * Real.sin θ
 
-/-- Smooth continuation of the weighted logarithmic derivative. -/
+/-- Auxiliary smooth flux formula for the polar comparison when
+the sine exponent `d` is positive. For `0 < d` this extends
+`polarWeight d κ * polarBartaLog c κ` from the open polar interval.
+At `d = 0` the polynomial expression remains defined, but is not
+asserted to be such a continuation (natural subtraction truncates). -/
 def polarBartaFlux (d : ℕ) (c κ θ : ℝ) : ℝ :=
   Real.sin θ ^ (d - 1) * Real.exp (κ * Real.cos θ) *
     (Real.cos θ + c * κ * Real.sin θ ^ 2)

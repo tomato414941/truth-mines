@@ -12,7 +12,12 @@ nonnegatively to the ambient Euclidean space.
 `vmf_poincare_equality` and `vmf_poincare_optimal` prove that the
 constant is best possible uniformly over tilts: at zero tilt a unit
 coordinate has variance `1/n` and Dirichlet energy `(n-1)/n`.
-The n = 4 specialized declarations are the SU(2) sphere instance.
+The n = 4 instance is obtained by direct application of the general
+theorem. Its metric is the unit round sphere; the Hilbert–Schmidt
+normalization in Eriksson's Eq. (4) rescales the gap. In `Core/MeasureTheory/GaugeTheory/SU2WilsonHeatBath/DirectionalLaw.lean`, the existing
+`su2_vmf_map_sphereCoordinate` maps
+the actual SU(2) single-link law into the very same native vMF measure.
+No separate SU(2) theorem or metric-isometry claim is needed.
 
 ## Canonical source and proof
 
@@ -23,8 +28,9 @@ Generators*, Ann. Fac. Sci. Toulouse 9 (2000), 305–366,
 [Eq. (1.18)](https://www.numdam.org/item/AFST_2000_6_9_2_305_0.pdf#page=19),
 and Bakry–Gentil–Ledoux, *Analysis and Geometry of Markov Diffusion
 Operators*, Springer 2014, Chapter 4. The actual Lean statement is
-`uniformSphere_poincare`; optimality follows also from
-`vmf_poincare_equality` and the existing identity `vmf_zero`.
+`uniformSphere_poincare`; optimality is proved directly in
+`uniformSphere_poincare_equality` and `uniformSphere_poincare_optimal`,
+using the existing identity `vmf_zero`.
 
 The normalized vMF law and its spectral gap are considered by
 Degond–Frouvelle–Liu, *Macroscopic limits and phase transition in a
@@ -35,7 +41,9 @@ bound is treated by the positive comparison method in
 [*The Yang–Mills Mass Gap from One Bound at One Scale*, v1](https://www.preprints.org/manuscript/202611.1282/v1),
 Lemma A1 and Appendices D.1–D.2; see also
 [Eriksson, Theorem 2.1(a), fixed v1](https://airr.science/papers/ARR-2026-5P1FFB1NXD9KZSD7/versions/v1/).
-The latter works are preprints, not the source of the classical
+Related weighted spherical and radial estimates are discussed in
+[Li–Ma–Zhang (2021)](https://doi.org/10.1016/j.spl.2020.108963).
+The 2026 quantitative-bound works are preprints, not the source of the classical
 unweighted theorem. This development uses the same Barta positive
 ground-state comparison but a direct real interval proof without
 spectral decompositions or regularity assertions about eigenfunctions.
@@ -51,7 +59,8 @@ induction begins with the classical circle Wirtinger inequality using
 Mathlib's Fourier/Parseval identities. The exact sphere disintegration,
 native projected-gradient energy identity and conditional variance
 decomposition prove the induction in every dimension. Orthogonal
-invariance then covers every vector tilt. The restriction n ≥ 3 for
+invariance then covers every vector tilt. The hypotheses of the Lean statements are global ambient C¹, not
+local-neighborhood C¹ or Sobolev regularity. The restriction n ≥ 3 for
 arbitrary tilts belongs to this polar argument; no tilted-circle
 estimate is asserted.
 

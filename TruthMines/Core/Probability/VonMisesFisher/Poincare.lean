@@ -35,7 +35,7 @@ noncomputable section
 local notation "E" => EuclideanSpace ℝ
 local notation "S[" n "]" => Metric.sphere (0 : E (Fin n)) 1
 
-theorem polarWeight_integral_pos (n : ℕ) (κ : ℝ) :
+private theorem polarWeight_integral_pos (n : ℕ) (κ : ℝ) :
     0 < ∫ θ in 0..Real.pi, polarWeight n κ θ := by
   apply intervalIntegral.integral_pos Real.pi_pos (polarWeight_contDiff n κ).continuous.continuousOn
   · intro θ hθ
@@ -133,8 +133,17 @@ private theorem vmf_axis_poincare_step (n : ℕ) (κ : ℝ)
   have hF' : Continuous F' := (hgc.comp hp).inner hpr
   have hgt : Continuous (fun p : ℝ × S[n+2] => polarTransverseGradient (n+2) f p.1 p.2.1) :=
     continuous_snd.comp ((continuous_splitCoord _).comp (hgc.comp hp))
-  have hG : Continuous G := (hgt.norm.pow 2).sub
-    ((hgt.inner (continuous_subtype_val.comp continuous_snd)).pow 2)
+  have hgi : Continuous (fun p : ℝ × S[n+2] =>
+      inner ℝ (polarTransverseGradient (n+2) f p.1 p.2.1) p.2.1) :=
+    hgt.inner (continuous_subtype_val.comp continuous_snd)
+  have hgs : Continuous (fun p : ℝ × S[n+2] =>
+      inner ℝ (polarTransverseGradient (n+2) f p.1 p.2.1) p.2.1 • p.2.1) :=
+    hgi.smul (continuous_subtype_val.comp continuous_snd)
+  have hgD : Continuous (fun p : ℝ × S[n+2] =>
+      polarTransverseGradient (n+2) f p.1 p.2.1 -
+        inner ℝ (polarTransverseGradient (n+2) f p.1 p.2.1) p.2.1 • p.2.1) :=
+    hgt.sub hgs
+  have hG : Continuous G := hgD.norm.pow 2
   have hderiv : ∀ θ y, HasDerivAt (fun t => F (t,y)) (F' (θ,y)) θ := by
     intro θ y
     change HasDerivAt (fun t => f (polarPoint (n+2) t y.1))
@@ -230,7 +239,7 @@ private theorem vmf_axis_poincare_step (n : ℕ) (κ : ℝ)
 
 /-- The sharp round-sphere Poincare inequality in every ambient
 dimension at least two, in centered integral form. -/
-theorem uniformSphere_poincare_mul (n : ℕ) :
+private theorem uniformSphere_poincare_mul (n : ℕ) :
     ∀ {f : E (Fin (n+2)) → ℝ}, ContDiff ℝ 1 f →
       ((n : ℝ)+1) * (∫ x : S[n+2], (f x.1 - ∫ z : S[n+2], f z.1 ∂uniformSphere (E (Fin (n+2)))) ^ 2
         ∂uniformSphere (E (Fin (n+2)))) ≤
@@ -262,7 +271,7 @@ theorem uniformSphere_poincare (n : ℕ) [NeZero n] (hn : 2 ≤ n)
   exact h
 
 /-- Axis tilt in every ambient dimension at least three. -/
-theorem vmf_axis_poincare_mul (n : ℕ) (κ : ℝ) {f : E (Fin (n+3)) → ℝ}
+private theorem vmf_axis_poincare_mul (n : ℕ) (κ : ℝ) {f : E (Fin (n+3)) → ℝ}
     (hf : ContDiff ℝ 1 f) :
     ((n : ℝ)+2) * (∫ x : S[n+3],
       (f x.1 - ∫ z : S[n+3], f z.1 ∂vmf (n+3) (κ • e0 (n+3))) ^ 2
@@ -369,14 +378,6 @@ theorem vmf_poincare (n : ℕ) [NeZero n] (hn : 3 ≤ n) (b : E (Fin n))
   rw [mul_comm]
   exact h
 
-/-- The SU(2) sphere instance of the dimension-generic theorem. -/
-theorem vmf_four_poincare (b : E (Fin 4)) {f : E (Fin 4) → ℝ} (hf : ContDiff ℝ 1 f) :
-    Var[(fun x : S[4] => f x.1); vmf 4 b] ≤
-      (1 / 3 : ℝ) * ∫ x : S[4], roundGradientSq f x.1 ∂vmf 4 b := by
-  have h := vmf_poincare 4 (by decide) b hf
-  norm_num at h
-  exact h
-
 /-- The zero tilt attains equality on a nonconstant coordinate function,
 so the constant in the uniform inequality cannot be decreased. -/
 theorem vmf_poincare_equality (n : ℕ) [NeZero n] (hn : 2 ≤ n) :
@@ -430,23 +431,23 @@ theorem vmf_poincare_optimal (n : ℕ) [NeZero n] (hn : 2 ≤ n) (C : ℝ)
   have hgap : 0 < (n : ℝ)-1 := by linarith
   exact (div_le_iff₀ hgap).2 ((div_le_div_iff_of_pos_right hp).mp h)
 
-theorem vmf_four_poincare_equality :
-    ∃ f : E (Fin 4) → ℝ, ContDiff ℝ 1 f ∧
-      Var[(fun x : S[4] => f x.1); vmf 4 0] = 1 / 4 ∧
-      (∫ x : S[4], roundGradientSq f x.1 ∂vmf 4 0) = 3 / 4 := by
-  obtain ⟨f,hf,hV,hE⟩ := vmf_poincare_equality 4 (by decide)
-  norm_num [vmf_zero] at hV hE ⊢
-  exact ⟨f,hf,hV,hE⟩
+/-- Sharpness of the round-sphere estimate is attained by a
+unit coordinate function in every ambient dimension at least two. -/
+theorem uniformSphere_poincare_equality (n : ℕ) [NeZero n] (hn : 2 ≤ n) :
+    ∃ f : E (Fin n) → ℝ, ContDiff ℝ 1 f ∧
+      Var[(fun x : S[n] => f x.1); uniformSphere (E (Fin n))] = 1 / (n : ℝ) ∧
+      (∫ x : S[n], roundGradientSq f x.1 ∂uniformSphere (E (Fin n))) = ((n : ℝ)-1) / n := by
+  simpa only [vmf_zero] using vmf_poincare_equality n hn
 
-theorem vmf_four_poincare_optimal (C : ℝ)
-    (hC : ∀ {f : E (Fin 4) → ℝ}, ContDiff ℝ 1 f →
-      Var[(fun x : S[4] => f x.1); vmf 4 0] ≤
-        C * ∫ x : S[4], roundGradientSq f x.1 ∂vmf 4 0) :
-    1 / 3 ≤ C := by
-  have h := vmf_poincare_optimal 4 (by decide) C hC
-  norm_num at h
-  exact h
-
+/-- The sharp round-sphere Poincare constant cannot be decreased. -/
+theorem uniformSphere_poincare_optimal (n : ℕ) [NeZero n] (hn : 2 ≤ n) (C : ℝ)
+    (hC : ∀ {f : E (Fin n) → ℝ}, ContDiff ℝ 1 f →
+      Var[(fun x : S[n] => f x.1); uniformSphere (E (Fin n))] ≤
+        C * ∫ x : S[n], roundGradientSq f x.1 ∂uniformSphere (E (Fin n))) :
+    1 / ((n : ℝ)-1) ≤ C := by
+  apply vmf_poincare_optimal n hn C
+  intro f hf
+  simpa only [vmf_zero] using hC hf
 
 end
 end TruthMines.Core.Probability.VonMisesFisher

@@ -209,7 +209,7 @@ theorem uniformCircle_poincare {f : E (Fin 2) → ℝ} (hf : ContDiff ℝ 1 f) :
     change roundGradientSq f (polarPoint 1 θ (e0 1)) = _
     rw [he]
     have hz : polarTransverseSq 1 f θ (e0 1) = 0 := by
-      unfold polarTransverseSq
+      rw [polarTransverseSq_eq_quadratic 1 f θ (e0 1) (norm_e0 1)]
       simp [EuclideanSpace.norm_sq_eq,PiLp.inner_apply,e0,Real.norm_eq_abs,sq_abs]
     rw [hz,add_zero]
   have hcontV : Continuous (fun x : S[2] => (f x.1-a)^2) :=

@@ -184,12 +184,22 @@ def polarTransverseGradient (n : ℕ) (f : E (Fin (n + 1)) → ℝ)
     (θ : ℝ) (y : E (Fin n)) : E (Fin n) :=
   (splitCoord n (gradient f (polarPoint n θ y))).2
 
-/-- Algebraic transverse form; at a unit angular vector it is the
-squared norm of the projected transverse gradient. -/
+/-- The transverse projected-gradient norm squared, nonnegative
+on the ambient extension and equal to the angular tangential energy
+at unit angular vectors. -/
 def polarTransverseSq (n : ℕ) (f : E (Fin (n + 1)) → ℝ)
     (θ : ℝ) (y : E (Fin n)) : ℝ :=
-  ‖polarTransverseGradient n f θ y‖ ^ 2 -
-    inner ℝ (polarTransverseGradient n f θ y) y ^ 2
+  ‖polarTransverseGradient n f θ y -
+    inner ℝ (polarTransverseGradient n f θ y) y • y‖ ^ 2
+
+theorem polarTransverseSq_eq_quadratic (n : ℕ) (f : E (Fin (n+1)) → ℝ)
+    (θ : ℝ) (y : E (Fin n)) (hy : ‖y‖ = 1) :
+    polarTransverseSq n f θ y =
+      ‖polarTransverseGradient n f θ y‖ ^ 2 -
+        inner ℝ (polarTransverseGradient n f θ y) y ^ 2 := by
+  rw [polarTransverseSq, norm_sub_sq_real, norm_smul, Real.norm_eq_abs,
+    hy, mul_one, sq_abs, real_inner_smul_right]
+  ring
 
 theorem gradient_polarAngularTest (n : ℕ) {f : E (Fin (n + 1)) → ℝ}
     (hf : ContDiff ℝ 1 f) (θ : ℝ) (y : E (Fin n)) :
@@ -216,7 +226,8 @@ theorem roundGradientSq_polarAngularTest (n : ℕ)
     {f : E (Fin (n + 1)) → ℝ} (hf : ContDiff ℝ 1 f) (θ : ℝ) (y : E (Fin n)) (hy : ‖y‖ = 1) :
     roundGradientSq (polarAngularTest n f θ) y =
       Real.sin θ ^ 2 * polarTransverseSq n f θ y := by
-  rw [roundGradientSq_eq_quadratic _ hy, gradient_polarAngularTest n hf, polarTransverseSq,
+  rw [roundGradientSq_eq_quadratic _ hy, gradient_polarAngularTest n hf,
+    polarTransverseSq_eq_quadratic n f θ y hy,
     norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, real_inner_smul_left, mul_pow]
   ring
 
@@ -237,7 +248,8 @@ theorem roundGradientSq_polarPoint (n : ℕ) {f : E (Fin (n + 1)) → ℝ}
     roundGradientSq f (polarPoint n θ y) =
       deriv (fun t => f (polarPoint n t y)) θ ^ 2 + polarTransverseSq n f θ y := by
   let g := gradient f (polarPoint n θ y)
-  rw [roundGradientSq_eq_quadratic f (norm_polarPoint n θ hy), deriv_polarRadialTest n hf]
+  rw [roundGradientSq_eq_quadratic f (norm_polarPoint n θ hy), deriv_polarRadialTest n hf,
+    polarTransverseSq_eq_quadratic n f θ y hy]
   change ‖g‖ ^ 2 - inner ℝ g (joinCoord n (Real.cos θ) (Real.sin θ • y)) ^ 2 =
     inner ℝ g (joinCoord n (-Real.sin θ) (Real.cos θ • y)) ^ 2 +
       (‖(splitCoord n g).2‖ ^ 2 - inner ℝ (splitCoord n g).2 y ^ 2)
