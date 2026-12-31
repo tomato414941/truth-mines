@@ -13,40 +13,34 @@ set_option autoImplicit false
 @[expose] public section
 
 /-!
-# Furstenberg–Weiss Topological Multiple Recurrence, Van der Waerden, and Gallai–Witt
+# Furstenberg–Weiss Topological Multiple Recurrence
 
 This module proves the Furstenberg–Weiss Topological Multiple Recurrence Theorem (1978) for
 arbitrary finite families of pairwise commuting continuous self-maps on compact spaces (without
-assuming homeomorphisms, via the compact projective natural extension), and derives both
-Van der Waerden's Theorem (infinite and finite-interval forms) and the Multidimensional
-Gallai–Witt Theorem as direct corollaries on compact shift spaces.
+assuming homeomorphisms, via the compact projective natural extension), together with its metric
+`ε`-form and the Baire-category point form yielding a single multiply recurrent point.
 
 ## Main theorems
 
+* `furstenberg_weiss_homeo` (**Furstenberg–Weiss Topological Multiple Recurrence, homeomorphism
+  form**): minimal commuting homeomorphisms on a compact Hausdorff space admit simultaneous return
+  times for every nonempty open set.
 * `furstenberg_weiss_minimal_open` (**Furstenberg–Weiss Topological Multiple Recurrence, minimal
   open-set form**): if `T : Fin l → X → X` is a finite family of pairwise commuting continuous
   self-maps acting minimally on a nonempty compact Hausdorff space `X`, then for every nonempty
   open set `U ⊆ X` there exists `n ≥ 1` such that `(U ∩ ⋂ i, (T i)^[n] ⁻¹' U).Nonempty`.
+* `exists_multiply_recurrent_point` (**Furstenberg–Weiss Topological Multiple Recurrence,
+  point form**): for any finite family `T : Fin l → X → X` of pairwise commuting continuous
+  self-maps on a nonempty compact metric space `X`, there exists a single multiply recurrent point
+  `x : X` such that for every `ε > 0` there is `n ≥ 1` with `∀ i, dist ((T i)^[n] x) x < ε`.
 * `furstenberg_weiss_multiple_recurrence` (**Furstenberg–Weiss Topological Multiple Recurrence,
-  metric form**): for any finite family `T : Fin l → X → X` of pairwise commuting continuous
-  self-maps on a nonempty compact metric space `X` and any `ε > 0`, there exist `x : X` and
-  `n ≥ 1` such that `∀ i, dist ((T i)^[n] x) x < ε`.
-* `gallai_witt` (**Multidimensional Gallai–Witt Theorem**): for every finite coloring
-  `c : (Fin d → ℤ) → Fin r` and finite configuration `F : Finset (Fin d → ℤ)`, there exist
-  `a : Fin d → ℤ` and `n ≥ 1` such that `c (a + n • v)` is constant for all `v ∈ F`.
-* `van_der_waerden` (**Van der Waerden's Theorem, `ℕ`-coloring form**): every finite coloring
-  `c : ℕ → Fin r` contains arbitrarily long monochromatic arithmetic progressions.
-* `van_der_waerden_nat` and `van_der_waerden_fin` (**Van der Waerden's Theorem, finite-interval
-  form**): for all `r ≥ 1` and `k : ℕ`, there exists `N : ℕ` such that every `r`-coloring of
-  `{0, ..., N - 1}` contains a monochromatic `k`-term arithmetic progression.
+  metric `ε`-form**): immediate corollary of `exists_multiply_recurrent_point` giving, for any
+  `ε > 0`, `x : X` and `n ≥ 1` with `∀ i, dist ((T i)^[n] x) x < ε`.
 
 ## References
 
-* B. L. van der Waerden, *Beweis einer Baudetschen Vermutung*, Nieuw Arch. Wisk. 15 (1927),
-  212–216.
-* E. Witt, *Ein kombinatorischer Satz der Elementargeometrie*, Math. Nachr. 6 (1952), 261–262.
 * H. Furstenberg & B. Weiss, *Topological dynamics and combinatorial number theory*,
-  J. Analyse Math. 34 (1978), 61–85.
+  J. Analyse Math. 34 (1978), 61–85, Theorem 1.4 & Theorem 1.5.
 * H. Furstenberg, *Recurrence in Ergodic Theory and Combinatorial Number Theory*,
   Princeton University Press (1981), Ch. 2, Theorem 2.6.
 * M. Einsiedler & T. Ward, *Ergodic Theory with a view towards Number Theory*,
@@ -568,41 +562,6 @@ theorem furstenberg_weiss_minimal_open {X : Type u} [TopologicalSpace X] [Compac
     exact hyn i
   rwa [natExtProj_iterate_natExtHomeo hT hcomm i n y.1] at hmem
 
-/-- **Furstenberg–Weiss Topological Multiple Recurrence Theorem (metric ε-form)**:
-for any finite family `T : Fin l → X → X` of pairwise commuting continuous self-maps on a nonempty
-compact metric space `X` and any `ε > 0`, there exist `x : X` and `n ≥ 1` such that
-`∀ i, dist ((T i)^[n] x) x < ε`. -/
-theorem furstenberg_weiss_multiple_recurrence {X : Type u} [MetricSpace X] [CompactSpace X]
-    [Nonempty X] {l : ℕ} {T : Fin l → X → X}
-    (hT : ∀ i, Continuous (T i)) (hcomm : ∀ i j, Function.Commute (T i) (T j))
-    {ε : ℝ} (hε : 0 < ε) :
-    ∃ x : X, ∃ n ≥ 1, ∀ i : Fin l, dist ((T i)^[n] x) x < ε := by
-  obtain ⟨M, hMmin⟩ := exists_isMinimalFamilySubsystem T
-  have : CompactSpace ↥M := isCompact_iff_compactSpace.mp hMmin.2.1.isCompact
-  have : Nonempty ↥M := hMmin.1.coe_sort
-  let TM : Fin l → ↥M → ↥M := fun i x => ⟨T i x.1, hMmin.2.2.1 i x.2⟩
-  have hTMcont : ∀ i, Continuous (TM i) := fun i =>
-    ((hT i).comp continuous_subtype_val).subtype_mk _
-  have hTMcomm : ∀ i j, Function.Commute (TM i) (TM j) := fun i j x =>
-    Subtype.ext (hcomm i j x.1)
-  have hTMmin : IsMinimalFamilySubsystem TM Set.univ := isMinimalFamilySubsystem_restrict hMmin
-  obtain ⟨x₀⟩ := ‹Nonempty ↥M›
-  let U : Set ↥M := Metric.ball x₀ (ε / 2)
-  have hUo : IsOpen U := Metric.isOpen_ball
-  have hUne : U.Nonempty := ⟨x₀, Metric.mem_ball_self (half_pos hε)⟩
-  obtain ⟨n, hn, x, hxU, hxn⟩ := furstenberg_weiss_minimal_open hTMcont hTMcomm hTMmin hUo hUne
-  refine ⟨x.1, n, hn, fun i => ?_⟩
-  have hxi : dist ((TM i)^[n] x) x₀ < ε / 2 := Set.mem_iInter.mp hxn i
-  have hx0 : dist x x₀ < ε / 2 := hxU
-  have hval : ((TM i)^[n] x).1 = (T i)^[n] x.1 := iterate_restrict_val (hMmin.2.2.1 i) n x
-  rw [← hval]
-  calc
-    dist ((TM i)^[n] x).1 x.1 = dist ((TM i)^[n] x) x := rfl
-    _ ≤ dist ((TM i)^[n] x) x₀ + dist x₀ x := dist_triangle _ _ _
-    _ = dist ((TM i)^[n] x) x₀ + dist x x₀ := by rw [dist_comm x₀ x]
-    _ < ε / 2 + ε / 2 := add_lt_add hxi hx0
-    _ = ε := add_halves ε
-
 /-- **Furstenberg–Weiss Topological Multiple Recurrence Theorem (point form)**:
 for any finite family `T : Fin l → X → X` of pairwise commuting continuous self-maps on a nonempty
 compact metric space `X`, there exists a single multiply recurrent point `x : X` such that for
@@ -658,6 +617,18 @@ theorem exists_multiply_recurrent_point {X : Type u} [MetricSpace X] [CompactSpa
   rw [← hval]
   exact lt_trans (hdist i) hk
 
+
+/-- **Furstenberg–Weiss Topological Multiple Recurrence Theorem (metric ε-form)**:
+for any finite family `T : Fin l → X → X` of pairwise commuting continuous self-maps on a nonempty
+compact metric space `X` and any `ε > 0`, there exist `x : X` and `n ≥ 1` such that
+`∀ i, dist ((T i)^[n] x) x < ε`. -/
+theorem furstenberg_weiss_multiple_recurrence {X : Type u} [MetricSpace X] [CompactSpace X]
+    [Nonempty X] {l : ℕ} {T : Fin l → X → X}
+    (hT : ∀ i, Continuous (T i)) (hcomm : ∀ i j, Function.Commute (T i) (T j))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ x : X, ∃ n ≥ 1, ∀ i : Fin l, dist ((T i)^[n] x) x < ε :=
+  let ⟨x, hx⟩ := exists_multiply_recurrent_point hT hcomm
+  ⟨x, hx ε hε⟩
 end FurstenbergWeiss
 
 end TruthMines.Core.Dynamics.TopologicalDynamics

@@ -6,6 +6,7 @@ public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.ContinuousMap.Basic
 public import Mathlib.Topology.MetricSpace.Basic
 public import TruthMines.Core.Dynamics.TopologicalDynamics.MinimalAndRecurrence
+import Mathlib.Topology.Constructions
 
 set_option autoImplicit false
 
@@ -71,15 +72,6 @@ theorem iterate_succ_mem_ellisSet (T : X → X) (n : ℕ) : T^[n + 1] ∈ ellisS
 theorem self_mem_ellisSet (T : X → X) : T ∈ ellisSet T :=
   iterate_succ_mem_ellisSet T 0
 
-/-- Precomposition by any map `q : X → X` is continuous in the product topology on `X → X`. -/
-theorem continuous_comp_right (q : X → X) : Continuous (fun p : X → X => p ∘ q) :=
-  continuous_pi fun x => continuous_apply (q x)
-
-/-- Postcomposition by a continuous map `f : X → X` is continuous in the product topology on `X → X`. -/
-theorem continuous_comp_left {f : X → X} (hf : Continuous f) :
-    Continuous (fun q : X → X => f ∘ q) :=
-  continuous_pi fun x => hf.comp (continuous_apply x)
-
 /-- The Ellis set `ellisSet T` of a continuous map `T` is closed under function composition. -/
 theorem comp_mem_ellisSet {T : X → X} (hT : Continuous T) {p q : X → X}
     (hp : p ∈ ellisSet T) (hq : q ∈ ellisSet T) : p ∘ q ∈ ellisSet T := by
@@ -88,7 +80,7 @@ theorem comp_mem_ellisSet {T : X → X} (hT : Continuous T) {p q : X → X}
       calc
         (fun r : X → X => T^[m + 1] ∘ r) '' closure (Set.range (fun n : ℕ => T^[n + 1]))
             ⊆ closure ((fun r : X → X => T^[m + 1] ∘ r) '' Set.range (fun n : ℕ => T^[n + 1])) :=
-          image_closure_subset_closure_image (continuous_comp_left (hT.iterate (m + 1)))
+          image_closure_subset_closure_image (Pi.continuous_postcomp (hT.iterate (m + 1)))
         _ ⊆ closure (Set.range (fun n : ℕ => T^[n + 1])) := by
           refine closure_mono ?_
           rintro _ ⟨_, ⟨n, rfl⟩, rfl⟩
@@ -103,7 +95,7 @@ theorem comp_mem_ellisSet {T : X → X} (hT : Continuous T) {p q : X → X}
     calc
       (fun r : X → X => r ∘ q) '' closure (Set.range (fun n : ℕ => T^[n + 1]))
           ⊆ closure ((fun r : X → X => r ∘ q) '' Set.range (fun n : ℕ => T^[n + 1])) :=
-        image_closure_subset_closure_image (continuous_comp_right q)
+        image_closure_subset_closure_image (Pi.continuous_precomp q)
       _ ⊆ closure (ellisSet T) := by
         refine closure_mono ?_
         rintro _ ⟨_, ⟨m, rfl⟩, rfl⟩
@@ -114,8 +106,10 @@ theorem comp_mem_ellisSet {T : X → X} (hT : Continuous T) {p q : X → X}
 end EllisSet
 
 /-- The **Ellis enveloping semigroup** `EllisSemigroup T` of a continuous self-map `T : C(X, X)`,
-endowed with the subspace topology inherited from `X → X` (`Pi.topologicalSpace`) and composition
-multiplication `(p * q) x = p (q x)`. -/
+defined as the pointwise closure of the positive iterates `{T^[n + 1] | n : ℕ}` (following the
+standard Auslander/Ellis/Glasner convention for semigroups of positive iterates rather than forcing
+the identity map) endowed with the subspace topology inherited from `X → X` (`Pi.topologicalSpace`)
+and composition multiplication `(p * q) x = p (q x)`. -/
 structure EllisSemigroup {X : Type*} [TopologicalSpace X] (T : C(X, X)) where
   /-- The underlying self-map of `X`. -/
   toFun : X → X
@@ -201,7 +195,7 @@ a right-topological semigroup in the sense matching Mathlib's
 theorem continuous_mul_right (T : C(X, X)) (q : EllisSemigroup T) :
     Continuous (fun p : EllisSemigroup T => p * q) := by
   rw [(isInducing_toFun T).continuous_iff]
-  exact (continuous_comp_right q.toFun).comp (continuous_toFun T)
+  exact (Pi.continuous_precomp q.toFun).comp (continuous_toFun T)
 
 /-- **Ellis–Numakura Idempotent Existence in `EllisSemigroup T`** (directly reusing Mathlib's
 `exists_idempotent_of_compact_t2_of_continuous_mul_left`). -/
@@ -264,7 +258,7 @@ theorem eval_mem_orbitClosure (p : EllisSemigroup T) (x : X) : p x ∈ orbitClos
   exact himg ⟨p.toFun, p.mem_ellisSet, rfl⟩
 
 /-- Every closed `T`-invariant subset `K` is preserved by all elements of `EllisSemigroup T`. -/
-theorem eval_mem_of_isClosed_isInvariantSet {K : Set X} (hKcl : IsClosed K)
+theorem eval_mem_of_isClosed_mapsTo {K : Set X} (hKcl : IsClosed K)
     (hKinv : Set.MapsTo T K K) (p : EllisSemigroup T) {x : X} (hx : x ∈ K) :
     p x ∈ K := by
   have hsub : ellisSet T ⊆ (fun f : X → X => f x) ⁻¹' K := by
@@ -292,7 +286,7 @@ theorem isMinimalSubsystem_eval_image [CompactSpace X] [T2Space X]
     have hJideal : IsLeftIdeal J := by
       intro p q ⟨hqI, hqxK⟩
       refine ⟨hIideal p q hqI, ?_⟩
-      exact eval_mem_of_isClosed_isInvariantSet hKcl hKinv p hqxK
+      exact eval_mem_of_isClosed_mapsTo hKcl hKinv p hqxK
     have hJI : J = I := hImin J hJne hJcl hJideal Set.inter_subset_left
     refine Set.Subset.antisymm hKM ?_
     rintro _ ⟨p, hpI, rfl⟩
