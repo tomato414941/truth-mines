@@ -209,7 +209,6 @@ private theorem vmf_axis_poincare_step (n : ℕ) (κ : ℝ)
       rw [roundGradientSq_polarPoint (n+2) hf θ y.1
           (by simpa only [Metric.mem_sphere,dist_zero_right] using y.2),
         deriv_polarRadialTest (n+2) hf]
-      rfl
     simp_rw [hpoint]
     exact integral_add ((hF'.pow 2).comp (continuous_const.prodMk continuous_id)
       |>.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
@@ -269,7 +268,7 @@ theorem vmf_axis_poincare_mul (n : ℕ) (κ : ℝ) {f : E (Fin (n+3)) → ℝ}
       (f x.1 - ∫ z : S[n+3], f z.1 ∂vmf (n+3) (κ • e0 (n+3))) ^ 2
         ∂vmf (n+3) (κ • e0 (n+3))) ≤
       ∫ x : S[n+3], roundGradientSq f x.1 ∂vmf (n+3) (κ • e0 (n+3)) :=
-  vmf_axis_poincare_step n κ (fun {g} hg => uniformSphere_poincare_mul n hg) hf
+  vmf_axis_poincare_step n κ (fun {_g} hg => uniformSphere_poincare_mul n hg) hf
 
 private theorem integral_vmf_orth {n : ℕ} [NeZero n]
     (R : E (Fin n) ≃ₗᵢ[ℝ] E (Fin n)) (b : E (Fin n))
@@ -406,7 +405,6 @@ theorem vmf_poincare_equality (n : ℕ) [NeZero n] (hn : 2 ≤ n) :
   have he (x : S[n]) : roundGradientSq f x.1 = 1 - f x.1 ^ 2 := by
     rw [roundGradientSq_eq_quadratic f (sphere_norm n x), hgrad,
       show ‖A‖ = 1 from norm_e0 n, one_pow]
-    rfl
   simp_rw [he]
   have hi : Integrable (fun x : S[n] => f x.1 ^ 2) (vmf n 0) :=
     (hc.pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
@@ -417,7 +415,6 @@ theorem vmf_poincare_equality (n : ℕ) [NeZero n] (hn : 2 ≤ n) :
   rw [hs]
   have hp : (n : ℝ) ≠ 0 := by positivity
   field_simp
-  ring
 
 /-- Uniform optimality in every ambient dimension at least two. -/
 theorem vmf_poincare_optimal (n : ℕ) [NeZero n] (hn : 2 ≤ n) (C : ℝ)
@@ -438,7 +435,7 @@ theorem vmf_four_poincare_equality :
       Var[(fun x : S[4] => f x.1); vmf 4 0] = 1 / 4 ∧
       (∫ x : S[4], roundGradientSq f x.1 ∂vmf 4 0) = 3 / 4 := by
   obtain ⟨f,hf,hV,hE⟩ := vmf_poincare_equality 4 (by decide)
-  norm_num at hV hE
+  norm_num [vmf_zero] at hV hE ⊢
   exact ⟨f,hf,hV,hE⟩
 
 theorem vmf_four_poincare_optimal (C : ℝ)
