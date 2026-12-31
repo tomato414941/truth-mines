@@ -392,7 +392,7 @@ section HomotopySubdivision
 
 variable {X : Type*} [TopologicalSpace X]
 
-/-- A uniform square grid partition of `I × I` adapted to a binary cover `U, V` along a path
+/-- A monotone square grid partition of `I × I` adapted to a binary cover `U, V` along a path
 homotopy `H : Path.Homotopy γ₀ γ₁`: every grid cell maps entirely into `U` or entirely into `V`. -/
 structure HomotopyGrid {a b : X} {γ₀ γ₁ : Path a b} (U V : Set X) (H : Path.Homotopy γ₀ γ₁) where
   /-- Number of subdivisions in each coordinate. -/

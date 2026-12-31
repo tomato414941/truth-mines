@@ -12,7 +12,7 @@ public import TruthMines.Core.AlgebraicTopology.SeifertVanKampen.Subdivision
 
 This module proves the Seifert–van Kampen theorem for fundamental groups as a universal pushout
 property, together with its principal structural corollaries (Hatcher, *Algebraic Topology*,
-§1.2, Thm. 1.20 and Cor. 1.21; Munkres, *Topology*, §70, Thm. 70.1; Brown, *Topology and
+§1.2, Thm. 1.20; Munkres, *Topology*, §70, Thms. 70.1–70.2; Brown, *Topology and
 Groupoids*, §6.7).
 
 ## Main Definitions and Results
@@ -48,32 +48,22 @@ section InclusionMaps
 
 variable {X : Type*} [TopologicalSpace X]
 
-/-- The continuous inclusion map `W ↪ X` for a subset `W : Set X`. -/
-def incSubspaceMap (W : Set X) : C(W, X) :=
-  ⟨Subtype.val, continuous_subtype_val⟩
-
-/-- The continuous inclusion map `(U ∩ V : Set X) ↪ U`. -/
-def incInterLeftMap (U V : Set X) : C((U ∩ V : Set X), U) :=
-  ⟨fun x => ⟨x.1, x.2.1⟩, continuous_subtype_val.subtype_mk (fun x => x.2.1)⟩
-
-/-- The continuous inclusion map `(U ∩ V : Set X) ↪ V`. -/
-def incInterRightMap (U V : Set X) : C((U ∩ V : Set X), V) :=
-  ⟨fun x => ⟨x.1, x.2.2⟩, continuous_subtype_val.subtype_mk (fun x => x.2.2)⟩
-
-/-- Canonical homomorphism `π₁(W, x₀) →* π₁(X, x₀)` induced by the inclusion `W ↪ X`. -/
+/-- Canonical homomorphism `π₁(W, x₀) →* π₁(X, x₀)` induced by `ContinuousMap.subtypeVal W`. -/
 noncomputable def incSubspace (W : Set X) {x₀ : X} (hx₀ : x₀ ∈ W) :
     FundamentalGroup W ⟨x₀, hx₀⟩ →* FundamentalGroup X x₀ :=
-  FundamentalGroup.map (incSubspaceMap W) ⟨x₀, hx₀⟩
+  FundamentalGroup.map (ContinuousMap.subtypeVal W) ⟨x₀, hx₀⟩
 
-/-- Canonical homomorphism `π₁(U ∩ V, x₀) →* π₁(U, x₀)` induced by `U ∩ V ↪ U`. -/
+/-- Canonical homomorphism `π₁(U ∩ V, x₀) →* π₁(U, x₀)` induced by
+`ContinuousMap.inclusion Set.inter_subset_left`. -/
 noncomputable def incInterLeft (U V : Set X) {x₀ : X} (hx₀ : x₀ ∈ U ∩ V) :
     FundamentalGroup (U ∩ V : Set X) ⟨x₀, hx₀⟩ →* FundamentalGroup U ⟨x₀, hx₀.1⟩ :=
-  FundamentalGroup.map (incInterLeftMap U V) ⟨x₀, hx₀⟩
+  FundamentalGroup.map (ContinuousMap.inclusion (Set.inter_subset_left (s := U) (t := V))) ⟨x₀, hx₀⟩
 
-/-- Canonical homomorphism `π₁(U ∩ V, x₀) →* π₁(V, x₀)` induced by `U ∩ V ↪ V`. -/
+/-- Canonical homomorphism `π₁(U ∩ V, x₀) →* π₁(V, x₀)` induced by
+`ContinuousMap.inclusion Set.inter_subset_right`. -/
 noncomputable def incInterRight (U V : Set X) {x₀ : X} (hx₀ : x₀ ∈ U ∩ V) :
     FundamentalGroup (U ∩ V : Set X) ⟨x₀, hx₀⟩ →* FundamentalGroup V ⟨x₀, hx₀.2⟩ :=
-  FundamentalGroup.map (incInterRightMap U V) ⟨x₀, hx₀⟩
+  FundamentalGroup.map (ContinuousMap.inclusion (Set.inter_subset_right (s := U) (t := V))) ⟨x₀, hx₀⟩
 
 lemma incSubspace_apply (W : Set X) {x₀ : X} (hx₀ : x₀ ∈ W)
     (p : Path (⟨x₀, hx₀⟩ : W) ⟨x₀, hx₀⟩) :
@@ -84,13 +74,13 @@ lemma incSubspace_apply (W : Set X) {x₀ : X} (hx₀ : x₀ ∈ W)
 lemma incInterLeft_apply (U V : Set X) {x₀ : X} (hx₀ : x₀ ∈ U ∩ V)
     (p : Path (⟨x₀, hx₀⟩ : (U ∩ V : Set X)) ⟨x₀, hx₀⟩) :
     incInterLeft U V hx₀ (FundamentalGroup.fromPath ⟦p⟧) =
-      FundamentalGroup.fromPath ⟦p.map (incInterLeftMap U V).continuous⟧ :=
+      FundamentalGroup.fromPath ⟦p.map (continuous_inclusion (Set.inter_subset_left (s := U) (t := V)))⟧ :=
   rfl
 
 lemma incInterRight_apply (U V : Set X) {x₀ : X} (hx₀ : x₀ ∈ U ∩ V)
     (p : Path (⟨x₀, hx₀⟩ : (U ∩ V : Set X)) ⟨x₀, hx₀⟩) :
     incInterRight U V hx₀ (FundamentalGroup.fromPath ⟦p⟧) =
-      FundamentalGroup.fromPath ⟦p.map (incInterRightMap U V).continuous⟧ :=
+      FundamentalGroup.fromPath ⟦p.map (continuous_inclusion (Set.inter_subset_right (s := U) (t := V)))⟧ :=
   rfl
 
 /-- The pushout square of fundamental-group inclusion homomorphisms commutes. -/
@@ -100,9 +90,10 @@ theorem incSubspace_comp_incInterLeft (U V : Set X) {x₀ : X} (hx₀ : x₀ ∈
   ext ⟨p⟩
   induction p using Quotient.inductionOn with
   | h q =>
-    change (⟦(q.map (incInterLeftMap U V).continuous).map continuous_subtype_val⟧ :
-        Path.Homotopic.Quotient x₀ x₀) =
-      ⟦(q.map (incInterRightMap U V).continuous).map continuous_subtype_val⟧
+    change (⟦(q.map (continuous_inclusion (Set.inter_subset_left (s := U) (t := V)))).map
+        continuous_subtype_val⟧ : Path.Homotopic.Quotient x₀ x₀) =
+      ⟦(q.map (continuous_inclusion (Set.inter_subset_right (s := U) (t := V)))).map
+        continuous_subtype_val⟧
     congr 1
 
 end InclusionMaps
@@ -121,7 +112,7 @@ private lemma joined_in_left_of_joined {U V : Set X} {x₀ y : X}
   have : PathConnectedSpace (U ∩ V : Set X) := isPathConnected_iff_pathConnectedSpace.mp hconn
   by_cases hyV : y ∈ V
   · let q := PathConnectedSpace.somePath (⟨x₀, hx₀⟩ : (U ∩ V : Set X)) ⟨y, hy, hyV⟩
-    exact ⟨q.map (incInterLeftMap U V).continuous⟩
+    exact ⟨q.map (continuous_inclusion (Set.inter_subset_left (s := U) (t := V)))⟩
   · let p : Path y x₀ := hj.symm.somePath
     let S : Set ℝ := {r : ℝ | ∃ hr : r ∈ I, p ⟨r, hr⟩ ∈ V}
     have h1S : (1 : ℝ) ∈ S := ⟨right_mem_Icc.mpr zero_le_one, by simpa [p.target] using hx₀.2⟩
@@ -189,7 +180,7 @@ private lemma joined_in_left_of_joined {U V : Set X} {x₀ y : X}
         (Subtype.ext (by simp)) (Subtype.ext (by simp))
     let q₂ : Path (⟨p t₁, hpt₁U⟩ : U) ⟨x₀, hx₀.1⟩ :=
       (PathConnectedSpace.somePath (⟨p t₁, hpt₁U, hpt₁V⟩ : (U ∩ V : Set X)) ⟨x₀, hx₀⟩).map
-        (incInterLeftMap U V).continuous
+        (continuous_inclusion (Set.inter_subset_left (s := U) (t := V)))
     exact ⟨(q₁.trans q₂).symm⟩
 
 private lemma joined_in_right_of_joined {U V : Set X} {x₀ y : X}
@@ -217,9 +208,9 @@ private structure WhiskerData (U V : Set X) (x₀ : X) (hx₀ : x₀ ∈ U ∩ V
   pathV : ∀ (x : X) (hx : x ∈ V), Joined x₀ x → Path (⟨x₀, hx₀.2⟩ : V) ⟨x, hx⟩
   pathUV_base : pathUV x₀ hx₀ = Path.refl (⟨x₀, hx₀⟩ : (U ∩ V : Set X))
   pathU_of_inter : ∀ (x : X) (hx : x ∈ U ∩ V) (hj : Joined x₀ x),
-    pathU x hx.1 hj = (pathUV x hx).map (incInterLeftMap U V).continuous
+    pathU x hx.1 hj = (pathUV x hx).map (continuous_inclusion (Set.inter_subset_left (s := U) (t := V)))
   pathV_of_inter : ∀ (x : X) (hx : x ∈ U ∩ V) (hj : Joined x₀ x),
-    pathV x hx.2 hj = (pathUV x hx).map (incInterRightMap U V).continuous
+    pathV x hx.2 hj = (pathUV x hx).map (continuous_inclusion (Set.inter_subset_right (s := U) (t := V)))
 
 private noncomputable def mkWhiskerData
     (hU : IsOpen U) (hV : IsOpen V) (hUV : U ∪ V = Set.univ)
@@ -237,17 +228,17 @@ private noncomputable def mkWhiskerData
     pathUV := pUV
     pathU := fun x hx hj =>
       if hV' : x ∈ V then
-        (pUV x ⟨hx, hV'⟩).map (incInterLeftMap U V).continuous
+        (pUV x ⟨hx, hV'⟩).map (continuous_inclusion (Set.inter_subset_left (s := U) (t := V)))
       else
         (joined_in_left_of_joined hU hV hUV hx₀ hconn hx hj).somePath
     pathV := fun x hx hj =>
       if hU' : x ∈ U then
-        (pUV x ⟨hU', hx⟩).map (incInterRightMap U V).continuous
+        (pUV x ⟨hU', hx⟩).map (continuous_inclusion (Set.inter_subset_right (s := U) (t := V)))
       else
         (joined_in_right_of_joined hU hV hUV hx₀ hconn hx hj).somePath
     pathUV_base := by simp [pUV]
-    pathU_of_inter := fun x hx hj => by simp [hx.2]; rfl
-    pathV_of_inter := fun x hx hj => by simp [hx.1]; rfl
+    pathU_of_inter := fun x hx hj => by simp [hx.2]
+    pathV_of_inter := fun x hx hj => by simp [hx.1]
   }
 
 namespace WhiskerData
@@ -614,13 +605,13 @@ private lemma evalU_eq_evalV (W : WhiskerData U V x₀ hx₀)
     evalU W φU (liftPath p hpU) hja hjb = evalV W φV (liftPath p hpV) hja hjb := by
   let pUV := liftPath (W := U ∩ V) p (fun s => ⟨hpU s, hpV s⟩)
   have h1 : W.loopU (liftPath p hpU) hja hjb =
-      (W.loopUV pUV).map (incInterLeftMap U V).continuous := by
+      (W.loopUV pUV).map (continuous_inclusion (Set.inter_subset_left (s := U) (t := V))) := by
     rw [WhiskerData.loopU, WhiskerData.loopUV, Path.map_trans, Path.map_trans, ← Path.map_symm,
       W.pathU_of_inter a ⟨p.source ▸ hpU 0, p.source ▸ hpV 0⟩ hja,
       W.pathU_of_inter b ⟨p.target ▸ hpU 1, p.target ▸ hpV 1⟩ hjb]
     rfl
   have h2 : W.loopV (liftPath p hpV) hja hjb =
-      (W.loopUV pUV).map (incInterRightMap U V).continuous := by
+      (W.loopUV pUV).map (continuous_inclusion (Set.inter_subset_right (s := U) (t := V))) := by
     rw [WhiskerData.loopV, WhiskerData.loopUV, Path.map_trans, Path.map_trans, ← Path.map_symm,
       W.pathV_of_inter a ⟨p.source ▸ hpU 0, p.source ▸ hpV 0⟩ hja,
       W.pathV_of_inter b ⟨p.target ▸ hpU 1, p.target ▸ hpV 1⟩ hjb]
@@ -1609,6 +1600,25 @@ noncomputable def equivQuotientNormalClosure
       (QuotientGroup.mk' N) 1 hcompat) g
   exact MonoidHom.toMulEquiv toFun invFun hleft hright
 
+@[simp]
+lemma equivQuotientNormalClosure_symm_apply_mk
+    (hU : IsOpen U) (hV : IsOpen V) (hUV : U ∪ V = Set.univ)
+    (hx₀ : x₀ ∈ U ∩ V) (hconn : IsPathConnected (U ∩ V))
+    [SimplyConnectedSpace V] (g : FundamentalGroup U ⟨x₀, hx₀.1⟩) :
+    (equivQuotientNormalClosure hU hV hUV hx₀ hconn).symm
+      (QuotientGroup.mk g) = incSubspace U hx₀.1 g :=
+  rfl
+
+@[simp]
+lemma equivQuotientNormalClosure_apply_incSubspace
+    (hU : IsOpen U) (hV : IsOpen V) (hUV : U ∪ V = Set.univ)
+    (hx₀ : x₀ ∈ U ∩ V) (hconn : IsPathConnected (U ∩ V))
+    [SimplyConnectedSpace V] (g : FundamentalGroup U ⟨x₀, hx₀.1⟩) :
+    equivQuotientNormalClosure hU hV hUV hx₀ hconn (incSubspace U hx₀.1 g) =
+      QuotientGroup.mk g := by
+  rw [← equivQuotientNormalClosure_symm_apply_mk hU hV hUV hx₀ hconn g]
+  exact (equivQuotientNormalClosure hU hV hUV hx₀ hconn).apply_symm_apply _
+
 /-- **Seifert–van Kampen Corollary (Simply-Connected Intersection / Free Product):**
 If `U, V` are open covering `X`, `x₀ ∈ U ∩ V`, and `U ∩ V` is simply connected, then `π₁(X, x₀)`
 is canonically isomorphic to the free product `Monoid.Coprod (π₁(U, x₀)) (π₁(V, x₀))`. -/
@@ -1648,6 +1658,48 @@ noncomputable def equivFreeProduct
     · rw [MonoidHom.comp_assoc, Monoid.Coprod.lift_comp_inr, MonoidHom.id_comp]
       exact seifertVanKampen_lift_comp_right hU hV hUV hx₀ hconn _ _ hcompat
   exact MonoidHom.toMulEquiv toFun invFun hleft hright
+
+@[simp]
+lemma equivFreeProduct_symm_apply_inl
+    (hU : IsOpen U) (hV : IsOpen V) (hUV : U ∪ V = Set.univ)
+    (hx₀ : x₀ ∈ U ∩ V) [SimplyConnectedSpace (U ∩ V : Set X)]
+    (g : FundamentalGroup U ⟨x₀, hx₀.1⟩) :
+    (equivFreeProduct hU hV hUV hx₀).symm (Monoid.Coprod.inl g) =
+      incSubspace U hx₀.1 g :=
+  by
+    change Monoid.Coprod.lift (incSubspace U hx₀.1) (incSubspace V hx₀.2) (Monoid.Coprod.inl g) = _
+    exact Monoid.Coprod.lift_apply_inl _ _ g
+
+@[simp]
+lemma equivFreeProduct_symm_apply_inr
+    (hU : IsOpen U) (hV : IsOpen V) (hUV : U ∪ V = Set.univ)
+    (hx₀ : x₀ ∈ U ∩ V) [SimplyConnectedSpace (U ∩ V : Set X)]
+    (g : FundamentalGroup V ⟨x₀, hx₀.2⟩) :
+    (equivFreeProduct hU hV hUV hx₀).symm (Monoid.Coprod.inr g) =
+      incSubspace V hx₀.2 g :=
+  by
+    change Monoid.Coprod.lift (incSubspace U hx₀.1) (incSubspace V hx₀.2) (Monoid.Coprod.inr g) = _
+    exact Monoid.Coprod.lift_apply_inr _ _ g
+
+@[simp]
+lemma equivFreeProduct_apply_incSubspace_left
+    (hU : IsOpen U) (hV : IsOpen V) (hUV : U ∪ V = Set.univ)
+    (hx₀ : x₀ ∈ U ∩ V) [SimplyConnectedSpace (U ∩ V : Set X)]
+    (g : FundamentalGroup U ⟨x₀, hx₀.1⟩) :
+    equivFreeProduct hU hV hUV hx₀ (incSubspace U hx₀.1 g) =
+      Monoid.Coprod.inl g := by
+  rw [← equivFreeProduct_symm_apply_inl hU hV hUV hx₀ g]
+  exact (equivFreeProduct hU hV hUV hx₀).apply_symm_apply _
+
+@[simp]
+lemma equivFreeProduct_apply_incSubspace_right
+    (hU : IsOpen U) (hV : IsOpen V) (hUV : U ∪ V = Set.univ)
+    (hx₀ : x₀ ∈ U ∩ V) [SimplyConnectedSpace (U ∩ V : Set X)]
+    (g : FundamentalGroup V ⟨x₀, hx₀.2⟩) :
+    equivFreeProduct hU hV hUV hx₀ (incSubspace V hx₀.2 g) =
+      Monoid.Coprod.inr g := by
+  rw [← equivFreeProduct_symm_apply_inr hU hV hUV hx₀ g]
+  exact (equivFreeProduct hU hV hUV hx₀).apply_symm_apply _
 
 /-- **Seifert–van Kampen Corollary (Simply Connected from Open Cover):**
 If `U, V` are open covering `X`, both `U` and `V` are simply connected, and `U ∩ V` is

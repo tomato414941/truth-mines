@@ -12,8 +12,8 @@ public import TruthMines.Core.AlgebraicTopology.SeifertVanKampen.Pushout
 
 This module applies the Seifert–van Kampen theorem (`simplyConnectedSpace_of_open_cover`) together
 with Mathlib's stereographic projection (`stereographic`) to establish two classical landmark
-applications missing from Mathlib (Hatcher, *Algebraic Topology*, §1.2, Cor. 1.21; Munkres,
-*Topology*, §70, Cor. 70.3):
+applications missing from Mathlib (Hatcher, *Algebraic Topology*, §1.1, Prop. 1.14; Munkres,
+*Topology*, §59, Thm. 59.3 and §70):
 
 * `simplyConnectedSpace_sphere`: for any finite-dimensional real inner product space `E` with
   `3 ≤ Module.finrank ℝ E`, center `c : E`, and radius `0 < r`, the sphere `Metric.sphere c r`
@@ -60,8 +60,8 @@ noncomputable def homeomorphUnitSphere {E : Type*} [NormedAddCommGroup E] [Norme
   continuous_invFun :=
     (continuous_const.add (continuous_const.smul continuous_subtype_val)).subtype_mk _
 
-/-- **Simple connectedness of the unit sphere** (Hatcher, *Algebraic Topology*, Cor. 1.21;
-Munkres, *Topology*, Cor. 70.3): in any finite-dimensional real inner product space `E` with
+/-- **Simple connectedness of the unit sphere** (Hatcher, *Algebraic Topology*, §1.1, Prop. 1.14;
+Munkres, *Topology*, §59, Thm. 59.3): in any finite-dimensional real inner product space `E` with
 `3 ≤ Module.finrank ℝ E`, the unit sphere `Metric.sphere (0 : E) 1` is simply connected. -/
 theorem simplyConnectedSpace_unitSphere {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (hdim : 3 ≤ Module.finrank ℝ E) :
