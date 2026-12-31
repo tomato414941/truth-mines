@@ -28,14 +28,16 @@ By the intrinsic degenerate-horizon rigidity theorem of M. Dunajski and J. Lucie
 Geom.* **132** (2026), 179–201, `arXiv:2306.17512`, Thms. 1.1 & 1.3 and Prop. 2.1; cf.
 H. K. Kunduri and J. Lucietti, `arXiv:0806.2051`) combined with `Ric_{vA}|_H = (D_A κ₁ - ∂_v h_A)/2 = 0`
 and periodic `v`-averaging of `Ric_{AB}|_H = 0`, **every** smooth compact connected non-static
-(`h ≠ 0`, automatic on `S³`, `L(p, q)`, and `S¹ × S²`) 5D pure-vacuum horizon with `∂_v γ|_H = 0`,
+(`h ≠ 0`, automatic on `S³`, `L(p, q)`, and `S¹ × S²` in the intrinsic theorem; nontrivial
+lens spaces cannot occur in `HorizonShell4` by the embedded-section obstruction) 5D pure-vacuum
+horizon with `∂_v γ|_H = 0`,
 `∂_v h|_H = 0`, a single `2π`-periodic `U(1)` symmetry (`Ω ≠ 0`), and zero-mean surface gravity
 `∫_Σ κ₁ dμ_γ = 0` automatically satisfies `κ₁ ≡ 0` pointwise and admits a unique unit-`AdS₂`
-normalized calibration `(Γ > 0, k)` satisfying every calibration field of
-`SubsonicExtremalCollarVacuum` (via the positive principal eigenfunction `D_A(D^A Γ + Γ h^A) = 0`
+normalized **intrinsic** calibration `(Γ > 0, k)` on the cross-section (via the positive principal eigenfunction `D_A(D^A Γ + Γ h^A) = 0`
 and the exact divergence identity `|S|_γ² = D_A(k_B S^{AB} - k^A Δ_γ Γ / 2)` on closed `Σ³`,
-requiring neither a second `U(1)` symmetry nor real analyticity). Passing `(Γ, k)` explicitly in
-`SubsonicExtremalCollarVacuum` cleanly decouples the off-horizon singular Carleman continuation
+requiring neither a second `U(1)` symmetry nor real analyticity). The smooth ambient extensions
+of these intrinsic fields are chosen in the formal model, not unique. Passing `(Γ, k)` and their
+required calibration identities explicitly in `SubsonicExtremalCollarVacuum` cleanly decouples the off-horizon singular Carleman continuation
 proof from elliptic eigenfunction existence on `Σ³`, while `Claim.smoothCollarRigidity` directly
 asserts both `rotFlow5`-invariance (`Z` Killing) and `HorizonShell4.vTranslationFlow`-invariance
 (`e 0 = ∂_v` Killing generator) on `S.collar ε`.
@@ -45,7 +47,7 @@ This unified headline specification also packages:
    (`referenceMP a b`, `ExtremalMPHorizonCollarVacuum`, and `Claim.extremalMyersPerryCollarRigidity`,
    assuming only 0th-order section-metric and 1st-order twist matching on `{v = 0} × S³` with **no**
    entry assumption on `∂_r² g_{00}|_H`, covering rational `1 : 1` Hopf resonance `Ω₁ = Ω₂` and the
-   entire supercritical spin regime `(a + b)² ≥ 36 a b`); and
+   case of arbitrarily unequal positive spins); and
 2. The **pole-free 5D Cartesian `S¹ × S²` twisted `NHEK × S¹` pure-vacuum reference family**
    (`referenceTwistedNHEKRing b_tw ell`), smooth across the `S²` poles `{x₁ = x₂ = 0}`, which
    furnishes concrete non-spherical pure-vacuum witnesses both **with** codimension-2 rotation axes
@@ -315,7 +317,7 @@ structure ExtremalMPHorizonCollarVacuum (a b Ω r₀ : ℝ) (g : MetricField) : 
         mpRadialDeriv (fun y => form (referenceMP a b y) (e 0) w) x
 
 /-- **All-Spin Extremal `S³` Myers–Perry Corollary**: For every positive spin pair `a > 0, b > 0`
-(including `(a + b)² ≥ 36 a b`) and every `Ω ≠ 0`, every smooth 5D pure-vacuum collar satisfying
+(including arbitrarily unequal positive spins) and every `Ω ≠ 0`, every smooth 5D pure-vacuum collar satisfying
 `ExtremalMPHorizonCollarVacuum a b Ω r₀ g` is invariant under `hopfFlow` on `mpCollar ε`. -/
 def Claim.extremalMyersPerryCollarRigidity : Prop :=
   ∀ (a b Ω r₀ : ℝ) (g : MetricField),
