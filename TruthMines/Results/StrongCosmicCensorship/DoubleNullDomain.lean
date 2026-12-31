@@ -1264,7 +1264,8 @@ lemma metricInChart4_eventuallyEq_field (E : ExpDiagDoubleNullData4)
     metricInChart4 E.toDiag.metric.toPseudoRiemannianMetric (chartAt Vec4 p) =ᶠ[𝓝 (p : Vec4)]
       E.toDiag.field := by
   filter_upwards [futureHorizonDomain4.isOpen.mem_nhds p.2] with z hz
-  exact metricOfComponents_chart futureHorizonDomain4 E.toDiag.field
+  exact TruthMines.BlackHoleUniqueness.ManifoldConnection.metricOfComponents_chart4
+    futureHorizonDomain4 E.toDiag.field
     E.toDiag.smooth_field
     (fun w hw => (E.toDiag.isLorentzian w hw).isSymm)
     (fun w hw => (E.toDiag.isLorentzian w hw).det_neg.ne)

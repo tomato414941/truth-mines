@@ -534,7 +534,7 @@ private theorem exists_time_width_on_compact {a : VacuumInitialData Vec3 S}
       have hh_cont : ContinuousOn (fun z : Vec4 => matrixPair (P.h z)) (box P.δ P.W) := by
         have hcomp : ContinuousOn (fun z : Vec4 => fun μ ν : Fin 4 => P.h z μ ν) (box P.δ P.W) :=
           continuousOn_pi.2 fun μ => continuousOn_pi.2 fun ν => (P.vacuum.smooth μ ν).continuousOn
-        exact matrixPair.continuous.comp_continuousOn hcomp
+        exact (matrixPair (n := 4)).continuous.comp_continuousOn hcomp
       have hmap : Continuous (fun p : ℝ × Vec3 × Vec3 => splitChart.symm (p.1, p.2.1)) :=
         splitChart.symm.continuous.comp (continuous_fst.prodMk (continuous_fst.comp continuous_snd))
       have hw : Continuous (fun p : ℝ × Vec3 × Vec3 => splitChart.symm (0, p.2.2)) :=
