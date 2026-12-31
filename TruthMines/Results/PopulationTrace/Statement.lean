@@ -17,6 +17,8 @@ namespace TruthMines.Results.PopulationTrace
 noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real Filter
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind)
 
 variable {n k : ℕ}
 
@@ -53,7 +55,7 @@ def queries (n k : ℕ) := range (n+1) ×ˢ patterns n k
 def agrees (U : Pattern) (x : Bits) : Prop := ∀ a ∈ U, x[a.1]? = some a.2
 
 /-- An indicator that the output has a specified length and agrees with a bit pattern. -/
-def feature (q : Query) (x : Bits) := flag (x.length = q.1 ∧ agrees q.2 x)
+def feature (q : Query) (x : Bits) := ind (x.length = q.1 ∧ agrees q.2 x)
 
 abbrev Table (n k : ℕ) := ↥(queries n k) → ℝ
 

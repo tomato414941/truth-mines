@@ -13,6 +13,7 @@ namespace TruthMines.Results.AverageTrace
 noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 
 variable {L m R k : ℕ} (p : Parameter) (Q : Experiment ℕ)
 

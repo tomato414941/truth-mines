@@ -9,7 +9,9 @@ import TruthMines.Results.VariableTrace.Budget
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+open TruthMines.Core.InformationTheory.DeletionChannel.Words hiding channel
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 
 namespace TruthMines.Results.VariableTrace
 

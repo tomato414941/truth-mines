@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.GraphMean.Statement
-public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 /-!
 # Ordered induced subgraphs and the mean trace model

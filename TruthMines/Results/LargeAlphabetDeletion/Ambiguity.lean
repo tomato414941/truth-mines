@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Results.LargeAlphabetDeletion.Statement
 
-public import TruthMines.Core.InformationTheory.DeletionChannel.Words
 
 /-!
 # Where a deletion can be hidden

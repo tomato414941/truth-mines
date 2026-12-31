@@ -10,7 +10,7 @@ import TruthMines.Results.HyperDeck.Deck
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+open  TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 namespace TruthMines.Results.HyperDeck
 

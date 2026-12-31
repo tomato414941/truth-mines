@@ -1,6 +1,8 @@
 module
 
+public import TruthMines.Results.MultiTrace.Statement
 public import TruthMines.Core.InformationTheory.FiniteExperiment.Sampling
+public import TruthMines.Core.InformationTheory.FiniteEntropy
 
 /-!
 # Entropy of finitely supported experiments
@@ -14,9 +16,9 @@ actual support. Independent list sampling preserves the original entropy law.
 
 noncomputable section
 
-namespace TruthMines.Core.InformationTheory.FiniteExperiment
+namespace TruthMines.Results.MultiTrace
 
-open Finset Real
+open Finset Real TruthMines.Core.InformationTheory.FiniteExperiment
 
 section
 variable {α β : Type} {P Q : Experiment α}
@@ -151,4 +153,4 @@ lemma sample_entropy (P : Experiment α) (n : ℕ) :
     rw [ht, ih, Nat.cast_add, Nat.cast_one, add_mul,one_mul,add_comm]
 end
 
-end TruthMines.Core.InformationTheory.FiniteExperiment
+end TruthMines.Results.MultiTrace

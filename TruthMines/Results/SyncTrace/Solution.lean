@@ -12,6 +12,7 @@ import TruthMines.Results.SyncTrace.Tail
 noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+open TruthMines.Core.InformationTheory.UniformAverage (ind)
 
 namespace TruthMines.Results.SyncTrace
 
@@ -37,7 +38,7 @@ public theorem sync_trace_reconstruction : Claim.sync_trace_reconstruction := by
     hh.eventually (eventually_ge_atTop K)] with n hn he hf hu h₀ hl hK
   obtain ⟨decode,hd⟩ := hf.2 _ hn
   refine ⟨samples (log n),decode,hf.1,fun x hx => ?_⟩
-  have hb := D.batch_compare (F := fun u => flag (decode u ≠ x))
+  have hb := D.batch_compare (F := fun u => ind (decode u ≠ x))
     (fun _ => ⟨flag_pos _,flag_le _⟩) x (samples (log n)) n
   rw [hx] at hb
   exact hb.trans ((add_le_add (hd x hx)

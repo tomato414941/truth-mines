@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.RepeatChannel.Statement
-public import TruthMines.Results.LargeAlphabetDeletion.Converse
 public import TruthMines.Core.InformationTheory.FiniteExperiment.Basic
 public import TruthMines.Results.LargeAlphabetDeletion.Uniform
 

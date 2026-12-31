@@ -15,6 +15,7 @@ namespace TruthMines.Results.AverageTrace
 noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 open scoped ComplexConjugate
 
 variable {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}

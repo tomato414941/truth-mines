@@ -13,6 +13,8 @@ namespace TruthMines.Results.RoundAverage
 noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind)
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -30,12 +32,12 @@ lemma word_size (hv : N+l ≤ V.length) (h : w ∈ vocabulary N l V) : w.length 
   omega
 
 lemma word_sum (hv : N+l ≤ V.length) (x : Bits) :
-    flag (foreign N l V x) + ∑ w ∈ vocabulary N l V, flag (startsWith w x) = 1 := by
+    ind (foreign N l V x) + ∑ w ∈ vocabulary N l V, ind (startsWith w x) = 1 := by
   have he (w : Bits) (hw : w ∈ vocabulary N l V) :
-      flag (startsWith w x) = if x.take l = w then (1:ℝ) else 0 := by
-    by_cases h : x.take l = w <;> simp [flag,startsWith,word_size hv hw,h]
+      ind (startsWith w x) = if x.take l = w then (1:ℝ) else 0 := by
+    by_cases h : x.take l = w <;> simp [ind,startsWith,word_size hv hw,h]
   rw [sum_congr rfl he]
-  by_cases h : x.take l ∈ vocabulary N l V <;> simp [flag,foreign,h]
+  by_cases h : x.take l ∈ vocabulary N l V <;> simp [ind,foreign,h]
 
 lemma foreign_sum (P : Experiment Bits) (hv : N+l ≤ V.length) :
     prob P (foreign N l V) + ∑ w ∈ vocabulary N l V, prob P (startsWith w) = 1 := by

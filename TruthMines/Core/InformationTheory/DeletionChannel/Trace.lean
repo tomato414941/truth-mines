@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.InformationTheory.FiniteExperiment.Entropy
+public import TruthMines.Core.InformationTheory.FiniteExperiment.Sampling
 public import TruthMines.Core.InformationTheory.DeletionChannel.Words
 
 /-!
@@ -66,27 +66,10 @@ def toss (p : Parameter) := law p.bit (fun b => (p.bit_pos b).le) p.bit_sum
 def trace (p : Parameter) (x : List α) :=
   push (sample (toss p) x.length) (fun u => selectBits u x)
 
-open scoped Classical in
-def flag (A : Prop) : ℝ := if A then 1 else 0
-
-def prob (P : Experiment α) (A : α → Prop) := P.E (fun a => flag (A a))
-
-def total (f : α → ℝ) (x : List α) := (x.map f).sum
 end
 
 section
 variable {α β : Type} {n : ℕ}
-
-def bounded (f : α → ℝ) := ∀ a, |f a| ≤ 1
-
-lemma abs_mean (P : Experiment α) {f : α → ℝ} {a : ℝ}
-    (h : ∀ x, 0 < P.mass x → |f x| ≤ a) : |P.E f| ≤ a := by
-  apply abs_le.mpr
-  constructor
-  · have := P.mono_mass (f := fun _ => -a) (g := f) fun x hx => (abs_le.mp (h x hx)).1
-    rwa [P.const] at this
-  have := P.mono_mass (f := f) (g := fun _ => a) fun x hx => (abs_le.mp (h x hx)).2
-  rwa [P.const] at this
 
 lemma source_len {x : Bits} (hx : 0 < (source n).mass x) : x.length = n := sample_len hx
 

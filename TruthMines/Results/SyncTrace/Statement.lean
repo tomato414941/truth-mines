@@ -17,6 +17,8 @@ namespace TruthMines.Results.SyncTrace
 noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Real Filter
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind)
 
 def countMean (P : Experiment Bits) (b : Sym) := P.E fun w => w.count b
 
@@ -53,7 +55,7 @@ def batch (x : Bits) : ℕ → (List Bits → ℝ) → ℝ
   | k+1, F => D.read x fun w => batch x k fun u => F (w::u)
 
 def failure (x : Bits) (k : ℕ) (decode : List Bits → Bits) :=
-  D.batch x k fun u => flag (decode u ≠ x)
+  D.batch x k fun u => ind (decode u ≠ x)
 
 end BlockChannel
 

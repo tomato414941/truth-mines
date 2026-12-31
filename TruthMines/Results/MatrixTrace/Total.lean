@@ -14,6 +14,7 @@ namespace TruthMines.Results.MatrixTrace
 noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 
 variable {ι κ : Type} {Γ : Grades κ}
 variable {D r R : ℕ} {δ ε : ℝ} {z : ℂ} {P : MarkOn ι} {F : List ι → ℂ}

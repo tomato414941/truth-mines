@@ -19,7 +19,7 @@ namespace TruthMines.Results.HyperDeck
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
+open   Finset Real
 
 variable {i j : ℕ} {I J A : Mask}
 open MatrixTrace (entry entry_range)

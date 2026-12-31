@@ -57,9 +57,6 @@ variable {f g h : Bits → ℂ} {α β γ : ℂ}
 
 lemma trace_empty (p : Parameter) (f : List ι → ℝ) : (trace p []).E f = f [] := rfl
 
-def observed (p : Parameter) (f : Bits → ℂ) (k : ℕ) (x : Bits) :=
-  cm (trace p x) (fun u => f (u.drop k))
-
 private lemma selectBits_zip (u : List Bool) (x : List ι) :
     selectBits u x = (u.zip x).filterMap (fun ba => if ba.1 then some ba.2 else none) := by
   induction u generalizing x with
@@ -107,11 +104,6 @@ lemma cm_cons (p : Parameter) (a : ι) (x : List ι) (f : List ι → ℂ) :
     cm_trace_native, cm_trace_native]
   rfl
 
-lemma observed_cons (p : Parameter) (f : Bits → ℂ) (k : ℕ) (x : Bits) (a : Sym) :
-    observed p f (k+1) (a :: x) =
-      p.d * observed p f (k+1) x + rate p * observed p f k x := by
-  simp only [observed, cm_cons, List.drop_succ_cons]
-
 lemma cm_append (p : Parameter) (x : List ι) (a : ι) (g : List ι → ℂ) :
     cm (trace p (x ++ [a])) g = cm (trace p x)
       (fun l => p.d * g l + rate p * g (l ++ [a])) := by
@@ -126,8 +118,6 @@ lemma unbiased (p : Parameter) (f : List ι → ℂ) (x : List ι) :
   exact TruthMines.Core.InformationTheory.DeletionChannel.inverse_unbiased
     (nativeMaskLaw p) (rate_pos p) f x
 
-@[simp] lemma observed_zero (p : Parameter) (f : Bits → ℂ) (x : Bits) :
-    observed p (invTest p f) 0 x = f x := by simp [observed,unbiased]
 end
 
 end TruthMines.Core.InformationTheory.DeletionChannel.Trace

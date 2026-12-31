@@ -18,7 +18,9 @@ namespace TruthMines.Results.VariableTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real Filter PopulationTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real Filter PopulationTrace
+open TruthMines.Core.InformationTheory.DeletionChannel.Words hiding channel
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 open scoped Classical
 
 variable {n : ℕ}

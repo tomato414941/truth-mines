@@ -14,6 +14,8 @@ namespace TruthMines.Results.RoundAverage
 noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind)
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -94,11 +96,11 @@ lemma finite_bound (hb : ((q₀.B:ℝ)+2)^2*precision q₀.m ≤ A) (hn : r*bloc
   let G (x : Bits) := ¬ seed q₀ x
   have hc : 0 ≤ testCost q₀ n M δ := by unfold testCost; positivity
   calc
-    _ ≤ (source n).E (fun x => flag (F x ∨ G x) + testCost q₀ n M δ) := by
+    _ ≤ (source n).E (fun x => ind (F x ∨ G x) + testCost q₀ n M δ) := by
       apply Experiment.mono_mass
       intro x hx
       by_cases hh : F x ∨ G x
-      · rw [flag,ite_eq_left hh]
+      · rw [ind,ite_eq_left hh]
         exact (prob_le _ _).trans (le_add_of_nonneg_right hc)
       have hd := not_or.mp hh
       exact (h.sample_error (source_len hx) (of_not_not hd.1) (of_not_not hd.2) M).trans

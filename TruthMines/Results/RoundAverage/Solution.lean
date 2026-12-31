@@ -38,7 +38,7 @@ private lemma sample_bound (p : Parameter) {n s : ℕ} (hn : 1 ≤ log n) (ht : 
   rw [logCost,magnitude,inv_pow,div_eq_mul_inv]
   have hb : 5*10^6*(depth s:ℝ) ≤ 10^47 * log (log n)^131 := by
     linarith only [hd,one_le_pow₀ (n := 131) ht]
-  unfold TruthMines.Core.InformationTheory.DeletionChannel.Trace.rate
+  unfold rate
   linarith only [mul_le_mul_of_nonneg_right hb (inv_nonneg.mpr (sq_nonneg (1-p.d)))]
 
 private lemma subpolynomial (A : ℝ) {ε : ℝ} (hε : 0 < ε) :

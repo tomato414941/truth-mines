@@ -59,7 +59,7 @@ lemma reroot_bound
   refine (add_le_add (hf _ hx) (mul_le_mul_of_nonneg_left (hf _
     (by rw [List.length_tail]; omega)) (div_nonneg p.pos.le hp.le))).trans_eq ?_
   field_simp
-  unfold TruthMines.Core.InformationTheory.DeletionChannel.Trace.rate
+  unfold rate
   ring
 
 lemma read_bound (hz : ‖z‖ ≤ 1) (hB : 0 ≤ B)

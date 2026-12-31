@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.InformationTheory.FiniteExperiment.Basic
+public import TruthMines.Core.InformationTheory.FiniteEntropy
 
 /-!
 # Finite experiments and independent samples
@@ -24,8 +25,6 @@ def push (P : Experiment α) (f : α → β) := P.bind (fun a => Experiment.poin
 
 def joint (P : Experiment α) (Q : Experiment β) :=
   P.bind fun a => push Q (Prod.mk a)
-
-def entropy (P : Experiment α) := P.E (fun a => -log (P.mass a))
 
 def law [Fintype α] (p : α → ℝ) (hp : ∀ a, 0 ≤ p a) (hs : ∑ a, p a = 1) :
     Experiment α where

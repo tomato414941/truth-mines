@@ -23,7 +23,7 @@ open SyncTrace Polynomial
 
 def within (P : Experiment Bits) (n : ℕ) := ∀ x, 0 < P.mass x → x.length ≤ n
 
-lemma within.trace (h : within P n) (p : Parameter) : within (P.bind (TruthMines.Core.InformationTheory.DeletionChannel.Trace.trace p)) n := by
+lemma within.trace (h : within P n) (p : Parameter) : within (P.bind (trace p)) n := by
   intro u hu
   obtain ⟨x,hx,ht⟩ := from_bind hu
   exact (trace_le ht).trans (h _ hx)

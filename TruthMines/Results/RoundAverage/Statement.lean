@@ -18,6 +18,7 @@ namespace TruthMines.Results.RoundAverage
 noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Real Filter CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 
 /-- Average failure to recover the input up to rotation for iid fair bits
 and independent circular traces. -/

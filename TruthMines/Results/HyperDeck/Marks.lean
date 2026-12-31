@@ -16,7 +16,8 @@ namespace TruthMines.Results.HyperDeck
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
+open   Finset Real
+open TruthMines.Core.InformationTheory.UniformAverage (ind)
 
 variable {n K D R r s : ℕ} {a b L δ : ℝ} {z : ℂ}
 open AverageTrace
@@ -57,16 +58,16 @@ lemma reflect (h : Match ρ n K D L a δ r P) : Match ρ n K D L a δ r (reflect
 variable [Inhabited ι]
 
 lemma history (h : Match ρ n K D L a δ r P) (hk : K+1 ≤ D)
-    (ha : 0 ≤ a) (hδ : 0 ≤ δ) (hz : Disk a δ 1 z) (flag : Bool) :
+    (ha : 0 ≤ a) (hδ : 0 ≤ δ) (hz : Disk a δ 1 z) (ind : Bool) :
     Match ρ n K D L a δ (r+1)
-      (fun u x => (1/2)*past P z x + (if flag then 1/2 else 0)*P u x) := by
-  have hc : ‖(1/2:ℂ)‖ + ‖(if flag then 1/2 else 0:ℂ)‖ ≤ 1 := by split <;> norm_num
+      (fun u x => (1/2)*past P z x + (if ind then 1/2 else 0)*P u x) := by
+  have hc : ‖(1/2:ℂ)‖ + ‖(if ind then 1/2 else 0:ℂ)‖ ≤ 1 := by split <;> norm_num
   refine ⟨fun c => State.mix (state_past h.1 ha hδ hz)
     ((h.1 c).weaken ha le_rfl hδ (Nat.le_succ _)) hc,fun hg => ?_⟩
   obtain ⟨Q,hQ,hp⟩ := h.2 hg
   obtain ⟨g,hw⟩ := hg.weights (hz.weaken le_rfl ha hδ le_rfl)
   let W (i j : ℕ) := g (j-i)
-  refine ⟨fun u x => (1/2)*aggregate W Q x + (if flag then 1/2 else 0)*Q u x,
+  refine ⟨fun u x => (1/2)*aggregate W Q x + (if ind then 1/2 else 0)*Q u x,
     fun X U hx hu => ?_,fun c x hx => ?_⟩
   · rw [Nat.mul_succ]
     exact (Low.scale _ ((aggregate_low hQ (light_after hw) hu).widen (by omega))).add

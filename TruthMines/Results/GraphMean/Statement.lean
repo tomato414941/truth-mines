@@ -18,6 +18,7 @@ namespace TruthMines.Results.GraphMean
 noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real Filter
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 
 variable {n : ℕ}
 

@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Core.InformationTheory.FiniteEntropy
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import TruthMines.Core.InformationTheory.UniformExpectation
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
@@ -193,5 +193,27 @@ def finiteLaw {α : Type} (s : Finset α) (w : α → ℝ)
   add _ _ := by simp [mul_add, sum_add_distrib]
   mul c _ := by simp only [mul_sum, mul_left_comm]
   finite := ⟨s, fun _ _ h => sum_congr rfl fun a ha => by rw [h a ha]⟩
+
+namespace Tests
+
+variable {α : Type}
+
+/-- The probability of an event under the finite-support experiment. -/
+def prob (P : Experiment α) (A : α → Prop) := P.E (fun a => TruthMines.Core.InformationTheory.UniformAverage.ind (A a))
+
+def total (f : α → ℝ) (x : List α) := (x.map f).sum
+
+def bounded (f : α → ℝ) := ∀ a, |f a| ≤ 1
+
+lemma abs_mean (P : Experiment α) {f : α → ℝ} {a : ℝ}
+    (h : ∀ x, 0 < P.mass x → |f x| ≤ a) : |P.E f| ≤ a := by
+  apply abs_le.mpr
+  constructor
+  · have := P.mono_mass (f := fun _ => -a) (g := f) fun x hx => (abs_le.mp (h x hx)).1
+    rwa [P.const] at this
+  have := P.mono_mass (f := f) (g := fun _ => a) fun x hx => (abs_le.mp (h x hx)).2
+  rwa [P.const] at this
+
+end Tests
 
 end TruthMines.Core.InformationTheory.FiniteExperiment

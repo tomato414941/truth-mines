@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.MatrixTrace.Statement
-public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 /-!
 # Independent row and column deletion
