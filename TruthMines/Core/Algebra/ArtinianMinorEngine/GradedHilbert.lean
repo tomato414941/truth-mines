@@ -27,7 +27,7 @@ private def pieceBasis (n : ℕ) (K : Type*) [Field K] (j : ℕ) :
     (LinearEquiv.ofEq _ _ (MvPolynomial.homogeneousSubmodule_eq_finsupp_supported
       (Fin n) K j)).symm
 
-def degFintype (n j : ℕ) : Fintype {v : Fin n →₀ ℕ | v.degree = j} :=
+@[instance_reducible] def degFintype (n j : ℕ) : Fintype {v : Fin n →₀ ℕ | v.degree = j} :=
   Fintype.ofFinset (exps n j) fun v => mem_exps v
 
 attribute [local instance] degFintype

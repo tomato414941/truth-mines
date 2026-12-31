@@ -203,7 +203,7 @@ theorem verifyMinorCert_spec (m : Nat) (ready rowsOk : Bool)
     rw [hvc] at hc
     simp only [beq_iff_eq] at hc
     subst idx
-    exact ⟨pow, hvc⟩
+    exact ⟨pow, rfl⟩
 
 /-- The XOR bit at a fixed index is the sum of actual column incidences over
 `ZMod 2`. Each lookup must be within the certified finite row interval and
