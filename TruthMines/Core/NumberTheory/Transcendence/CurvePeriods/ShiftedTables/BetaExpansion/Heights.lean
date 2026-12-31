@@ -49,13 +49,6 @@ theorem HasPrefixes.height_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α�
     (log_nonneg (one_le_mul_of_one_le_of_one_le (hc v) hn₁)) ?_) v.val.weight_pos.le
   exact (hn v i hi).trans (le_exp_log _)
 
-theorem height_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
-    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Core.Combinatorics.Words.words d (4*n) ≤ B*n)
-    (hz : series α f d = algebraMap K ℂ Z) (L : ℕ) :
-    ∃ C D : ℝ, ∀ᶠ n in along, ∀ i ≤ L*n,
-      height (remainder α f d Z i) ≤ C + D * log n :=
-  HasPrefixes.height_bound ha hα hd (prefixes_of_words ha hα f hd hw) hz L
-
 theorem sublinear (C D : ℝ) {a : ℝ} (ha : 0 < a) :
     ∀ᶠ n : ℕ in along, C + D * log n < n * a := by
   have hl : Tendsto (fun n : ℕ => log n / n) along (𝓝 0) := by

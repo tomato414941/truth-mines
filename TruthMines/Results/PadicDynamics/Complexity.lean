@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith Core.Combinatorics.Words Cobham Filter
+open Core.NumberTheory Arith Core.Combinatorics.Words Filter
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion (Key)
 open scoped Classical

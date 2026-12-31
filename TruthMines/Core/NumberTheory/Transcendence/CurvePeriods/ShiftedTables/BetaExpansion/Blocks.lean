@@ -3,6 +3,10 @@ module
 public import Mathlib.NumberTheory.NumberField.Basic
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Operations
 public import TruthMines.Core.Combinatorics.Words.RauzyMarking
+public import TruthMines.Core.Combinatorics.Words.FiniteAlphabet
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Linarith
 
 /-!
 # Evaluating a block in an algebraic base
@@ -41,13 +45,6 @@ theorem chunk_eq (h : block d m i = block d m j) : chunk α f d i m = chunk α f
   refine sum_congr rfl fun k hk => ?_
   have h' : d (i+k) = d (j+k) := congrFun h ⟨k, mem_range.mp hk⟩
   rw [h']
-
-/-- A common upper bound for a real-valued function on the letters. -/
-theorem letter_bound (hd : (Set.range d).Finite) (g : ℤ → ℝ) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ i, g (d i) ≤ B := by
-  obtain ⟨B,hB⟩ := (hd.image g).bddAbove
-  exact ⟨max 0 B, le_max_left .., fun i =>
-    (hB (Set.mem_image_of_mem g (Set.mem_range_self i))).trans (le_max_right ..)⟩
 
 variable [NumberField K]
 

@@ -13,7 +13,7 @@ fixed number of steps the shift exponents remain linear in the scale.
 @[expose] public section
 noncomputable section
 
-open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently letter_bound)
 
 namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 

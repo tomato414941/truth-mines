@@ -13,7 +13,7 @@ length. Almost all places have the stronger uniform bound one.
 @[expose] public section
 noncomputable section
 
-open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently letter_bound)
 
 namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
@@ -85,11 +85,5 @@ theorem HasPrefixes.local_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖
   have hx := ht.trans (pow_le_pow_of_le_one (v.abv.nonneg _) hv.le hi)
   exact (contracting ha hv hD hd' (hi.trans h.1) hx).trans
     (linear_bound v hD ((Nat.sub_le ..).trans h.2.1) hn)
-
-theorem local_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
-    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Core.Combinatorics.Words.words d (4*n) ≤ B*n)
-    (hz : series α f d = algebraMap K ℂ Z) (v : Place K) (L : ℕ) :
-    ∃ C : ℝ, 1 ≤ C ∧ ∀ᶠ n in along, ∀ i ≤ L*n, v.abv (remainder α f d Z i) ≤ C*n :=
-  HasPrefixes.local_bound ha hα hd (prefixes_of_words ha hα f hd hw) hz v L
 
 end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

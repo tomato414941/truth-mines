@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.Cobham.Statement
 public import TruthMines.Results.Cobham.Affine
-public import TruthMines.Results.Cobham.Approximation
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.FixedTableApproximation
 public import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation.GeometricTail
 
 /-!

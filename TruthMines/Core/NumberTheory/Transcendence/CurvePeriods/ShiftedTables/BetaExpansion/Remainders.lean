@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Blocks
 public import TruthMines.Core.NumberTheory.Arith.Place.LocalBounds
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
 
 /-!
 # Normalized remainders

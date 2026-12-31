@@ -72,7 +72,7 @@ theorem Comparison.definedOver (H : Comparison d) (hd : (Set.range d).Finite)
   have hz' : IsAlgebraic ℚ (series α f d) :=
     mem_algebraicClosure_iff.mp (hE.algebraic_of_action hz act.mem)
   have hb := (H.prefixes hd ha (contracting_pow hα) f).approximable hα hd
-  exact (dichotomy hb.mem).resolve_right (fun h => h
+  exact (dichotomy (approximable_mem_blockField hb)).resolve_right (fun h => h
     (hz'.extendScalars (algebraMap ℚ CurvePeriods.PeriodComplex).injective))
 
 end TruthMines.BetaDistance

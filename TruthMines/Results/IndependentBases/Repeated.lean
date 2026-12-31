@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.IndependentBases.Periods
-public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Coincidence
+public import TruthMines.Core.Combinatorics.Words.FiniteAlphabet
 
 /-!
 # Rational returns from repeated blocks
@@ -16,10 +16,10 @@ noncomputable section
 
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith PadicDynamics Filter Real Topology
 open scoped Classical
 
-open Core.Combinatorics.Words TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
+open Core.Combinatorics.Words
 
 variable {a i j K L n : ℕ} {x : ℝ} {y : ℚ}
 

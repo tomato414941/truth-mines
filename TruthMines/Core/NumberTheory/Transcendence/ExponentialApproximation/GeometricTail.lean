@@ -3,6 +3,8 @@ module
 public import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Tactic.Positivity
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # Geometric tails at sampled exponential precision

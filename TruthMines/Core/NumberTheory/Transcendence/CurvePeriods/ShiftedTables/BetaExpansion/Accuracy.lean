@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Prefixes
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Transfer
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.FixedTableApproximation
 public import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation.GeometricTail
 
 /-!
@@ -18,7 +19,7 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently letter_bound)
 
 namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
@@ -137,13 +138,5 @@ theorem HasPrefixes.local_prefix (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α�
   refine ⟨hn.1,hn.2.1,?_⟩
   rw [← hn.2.2, ← neg_sub, v.abv.map_neg]
   exact hn'
-
-theorem local_prefix (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
-    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Core.Combinatorics.Words.words d (4*n) ≤ B*n)
-    {Z : K} (hz : series α f d = algebraMap K ℂ Z)
-    (v : Place K) (hv : v.abv α < 1) (R : ℝ) (L : ℕ) :
-    ∃ (N : ℕ) (i : ℕ → ℕ), ∀ᶠ n in along, L*n ≤ i n ∧ i n ≤ N*n ∧
-      v.abv (Z - chunk α f d 0 (i n)) ≤ exp (-(R * n)) :=
-  HasPrefixes.local_prefix ha hα hd (prefixes_of_words ha hα f hd hw) hz v hv R L
 
 end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
