@@ -1,0 +1,98 @@
+# Oracle Computation, the Turing Jump, and the Friedberg–Muchnik Theorem
+
+This package opens the `TruthMines/Core/Computability/` domain with a
+self-contained, pure-MIT formalization of relative computability, Turing degree
+structure, and the finite-injury priority method directly on Mathlib v4.35.0's
+`Nat.RecursiveIn`, `TuringReducible` (`≤ᵀ`), `TuringDegree`, and `REPred`:
+
+1. **Oracle Computation and the Use Principle** (`OracleCode.lean`): an
+   inductive Gödel-numbered code type `OracleCode` extending Mathlib's
+   `Nat.Partrec.Code` with a unary oracle query instruction, the Oracle
+   Enumeration Theorem (`turingReducible_iff_exists_code`), a step-bounded
+   evaluator `evalnOracle` satisfying the Use Principle (`evalnOracle_use`),
+   monotonicity, soundness, and completeness, and a primitive recursive
+   bitmask-oracle step-bounded evaluator `evalnBitmask` (`primrec_evalnBitmask`)
+   bridging finite approximations of sets `P : ℕ → Prop` to `charPart P`.
+2. **Turing Join, Bottom Degree `0`, and the Turing Jump** (`TuringJump.lean`):
+   the Turing join `turingJoin` and upper-semilattice supremum `turingDegreeSup`
+   on `TuringDegree` (with no global orphan instances on Mathlib types), the
+   bottom computable degree `zeroDegree` characterizing `ComputablePred`, the
+   Turing jump `turingJump` and `turingDegreeJump` for arbitrary partial
+   functions `ℕ →. ℕ` with strict increase (`lt_turingDegreeJump`) and
+   monotonicity (`turingDegreeJump_mono`), and `0'`-completeness of every
+   recursively enumerable predicate (`rePred_turingReducible_jump_zero`).
+3. **The Friedberg–Muchnik Theorem and Solution to Post's Problem**
+   (`FriedbergMuchnik.lean`): an explicit primitive recursive finite-injury
+   priority construction (`fmStage`, `primrec_fmStage`) producing two
+   recursively enumerable sets `fmSetA` and `fmSetB` (`rePred_fmSetA`,
+   `rePred_fmSetB`) whose characteristic functions are Turing-incomparable
+   (`friedberg_muchnik`), yielding two incomparable intermediate r.e. Turing
+   degrees strictly between `0` and `0'` (`exists_incomparable_re_turingDegrees`),
+   solving Post's Problem (1944).
+
+## Reuse and Gap in Mathlib v4.35.0 and `TruthMines/Core/`
+
+This package builds directly on Mathlib v4.35.0 without duplicating existing
+definitions or theorems:
+
+- **Mathlib `Nat.RecursiveIn` and `RecursiveIn`**
+  (`Mathlib.Computability.RecursiveIn`): reused directly as the underlying
+  definition of oracle computability; `evalOracle` matches
+  `Nat.RecursiveIn {g}` identically.
+- **Mathlib `TuringReducible` (`≤ᵀ`), `TuringEquivalent` (`≡ᵀ`), and
+  `TuringDegree`** (`Mathlib.Computability.TuringDegree`): reused directly for
+  all reducibility, join, jump, and Post's Problem statements.
+- **Mathlib `REPred` and `ComputablePred`** (`Mathlib.Computability.RE`):
+  reused directly for `charPart_turingReducible_zero_iff`,
+  `rePred_turingReducible_jump_zero`, `rePred_fmSetA`, `rePred_fmSetB`,
+  `friedberg_muchnik`, and `exists_incomparable_re_turingDegrees`.
+- **Mathlib `Nat.Partrec.Code`, `Primrec`, `Primrec₂`, `Primcodable`, and
+  `Denumerable`** (`Mathlib.Computability.PartrecCode`,
+  `Mathlib.Computability.Primrec.Basic`, `Mathlib.Computability.Primrec.List`):
+  reused directly, with `OracleCode` and `evalnBitmask` mirroring Mario
+  Carneiro's `Nat.Partrec.Code` and `Code.primrec_evaln` design.
+
+Mathlib v4.35.0 defines `Nat.RecursiveIn`, `TuringReducible`, `TuringDegree`
+(as an `Antisymmetrization` equipped with `PartialOrder`), `REPred`, and
+`Nat.Partrec.Code` (for non-oracle partial recursive functions), but does not
+contain oracle codes, the Use Principle, step-bounded oracle evaluation, the
+Turing join / upper-semilattice structure on `TuringDegree`, the Turing jump
+operator, `0'`-completeness of r.e. sets, or the Friedberg–Muchnik theorem.
+
+## Modules
+
+| Module | Contents |
+|---|---|
+| `OracleCode.lean` | `OracleCode` inductive syntax with `Denumerable`/`Primcodable` encoding and `Primrec` recursion (`primrec_recOn`), `evalOracle`, Oracle Enumeration Theorem (`turingReducible_iff_exists_code`), step-bounded `evalnOracle` with Use Principle (`evalnOracle_use`), monotonicity (`evalnOracle_mono`), soundness (`evalnOracle_sound`), completeness (`evalnOracle_complete`), finite-bitmask evaluator `evalnBitmask` with `primrec_evalnBitmask`, and `charPart` bridges (`evalnBitmask_sound_charPart`, `evalOracle_charPart_iff_exists_evalnBitmask`). |
+| `TuringJump.lean` | Lazy conditional branching for partial oracle functions (`nat_recursiveIn_guard`, `nat_recursiveIn_cond`), Turing join (`turingJoin`, `turingDegreeSup`), bottom computable degree (`zeroDegree`, `charPart_turingReducible_zero_iff`), Turing jump (`jumpSet`, `turingJump`, `turingReducible_turingJump`, `not_turingJump_turingReducible`, `turingJump_mono`, `turingDegreeJump`, `lt_turingDegreeJump`, `turingDegreeJump_mono`), and `0'`-completeness for r.e. predicates (`rePred_turingReducible_jump_zero`, `rePred_turingDegree_le_jump_zero`). |
+| `FriedbergMuchnik.lean` | Primitive recursive stagewise finite-injury priority machine (`fmStage`, `primrec_fmStage`), r.e. sets `fmSetA`/`fmSetB` (`rePred_fmSetA`, `rePred_fmSetB`), inductive stagewise invariants (`FMInv`, `fmInv`), finite-injury stabilization (`exists_no_act_after`), requirement satisfaction (`req_satisfied`), the Friedberg–Muchnik Theorem (`friedberg_muchnik`), and the Solution to Post's Problem on `TuringDegree` (`exists_incomparable_re_turingDegrees`). |
+
+## Key Declarations
+
+| Declaration | Module | Reference | Summary |
+|---|---|---|---|
+| `OracleCode`, `evalOracle`, `turingReducible_iff_exists_code` | `OracleCode` | Soare Ch. 3; Odifreddi Vol. I Ch. II | Gödel-numbered oracle programs and exact equivalence `f ≤ᵀ g ↔ ∃ c, evalOracle g c = f`. |
+| `evalnOracle`, `evalnOracle_use`, `evalnOracle_mono`, `evalnOracle_sound`, `evalnOracle_complete` | `OracleCode` | Soare Ch. 3 §3.2 (Use Principle) | Step-bounded oracle evaluation depending only on oracle queries `< k`, sound and complete for all total oracles. |
+| `evalnBitmask`, `primrec_evalnBitmask`, `evalOracle_charPart_iff_exists_evalnBitmask` | `OracleCode` | Soare Ch. 3; Odifreddi Vol. I Ch. II | Primitive recursive step-bounded evaluation against bitmask-encoded finite oracle prefixes, bridged to `charPart P`. |
+| `turingJoin`, `turingDegreeSup`, `le_turingDegreeSup_left`, `le_turingDegreeSup_right`, `turingDegreeSup_le` | `TuringJump` | Kleene–Post (1954); Soare Ch. 3 §3.4 | Least upper bound on `TuringDegree` (upper semilattice structure). |
+| `zeroDegree`, `zeroDegree_le`, `charPart_turingReducible_zero_iff` | `TuringJump` | Soare Ch. 3 §3.4 | Bottom Turing degree `0` and equivalence `charPart P ≤ᵀ 0 ↔ ComputablePred P`. |
+| `jumpSet`, `turingJump`, `turingReducible_turingJump`, `not_turingJump_turingReducible`, `turingJump_mono`, `turingDegreeJump`, `lt_turingDegreeJump`, `turingDegreeJump_mono` | `TuringJump` | Kleene–Post (1954); Soare Ch. 3 §3.5; Odifreddi Vol. I Ch. II §3 | Turing Jump Theorem: `f ≤ᵀ f'`, `¬ (f' ≤ᵀ f)`, monotonicity, and strict jump operator `d < d'` on `TuringDegree`. |
+| `rePred_turingReducible_jump_zero`, `rePred_turingDegree_le_jump_zero` | `TuringJump` | Post (1944); Soare Ch. 3 §3.5 | Completeness of `0'` for all recursively enumerable predicates (`REPred P → deg P ≤ 0'`). |
+| `fmStage`, `primrec_fmStage`, `fmSetA`, `fmSetB`, `rePred_fmSetA`, `rePred_fmSetB` | `FriedbergMuchnik` | Muchnik (1956); Friedberg (1957); Soare Ch. 7 Thm. 7.2.1 | Primitive recursive finite-injury priority enumeration producing two r.e. sets `A, B`. |
+| `fmInv`, `exists_no_act_after`, `req_satisfied` | `FriedbergMuchnik` | Soare Ch. 7 Thm. 7.2.1; Odifreddi Vol. I Ch. V §2 | Stagewise invariants, finite-injury stabilization by strong induction, and satisfaction of every Turing-reduction diagonalization requirement. |
+| `friedberg_muchnik` | `FriedbergMuchnik` | Muchnik (1956); Friedberg (1957); Soare Ch. 7 Thm. 7.2.1; Odifreddi Vol. I Ch. V §2 | Existence of two Turing-incomparable recursively enumerable predicates `A, B : ℕ → Prop`. |
+| `exists_incomparable_re_turingDegrees` | `FriedbergMuchnik` | Post (1944); Muchnik (1956); Friedberg (1957) | Solution to Post's Problem: existence of two r.e. sets with incomparable Turing degrees strictly between `zeroDegree` and `turingDegreeJump zeroDegree`. |
+
+## References
+
+- E. L. Post (1944), *Recursively enumerable sets of positive integers and their decision problems*, Bull. Amer. Math. Soc. 50, 284–316.
+- S. C. Kleene and E. L. Post (1954), *The upper semi-lattice of degrees of recursive unsolvability*, Ann. of Math. (2) 59, 379–407.
+- A. A. Muchnik (1956), *On the unsolvability of the problem of reducibility in the theory of algorithms* (Russian), Dokl. Akad. Nauk SSSR 108, 194–197.
+- R. M. Friedberg (1957), *Two recursively enumerable sets of incomparable degrees of unsolvability (Solution of Post's problem, 1944)*, Proc. Natl. Acad. Sci. USA 43, 236–238.
+- P. Odifreddi (1989), *Classical Recursion Theory*, Vol. I, North-Holland, Ch. II and Ch. V §2.
+- R. I. Soare (2016), *Turing Computability: Theory and Applications*, Springer, Ch. 3 and Ch. 7 (Theorem 7.2.1).
+
+## License
+
+MIT (`SPDX-License-Identifier: MIT`). All files in this directory import only
+`Mathlib` and sibling modules in `TruthMines.Core.Computability.FriedbergMuchnik`.
