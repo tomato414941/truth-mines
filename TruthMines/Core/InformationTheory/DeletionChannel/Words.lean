@@ -5,6 +5,7 @@ public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Positivity
@@ -106,8 +107,10 @@ lemma channel_nonneg (hd : 0 < d) (hd' : d < 1) (x y : Word q) :
     | nil => rw [channel]; exact mul_nonneg hd.le (ih [])
     | cons b y =>
       rw [channel]
-      exact add_nonneg (mul_nonneg hd.le (ih _))
-        (ite_nonneg (mul_nonneg hp.le (ih _)) le_rfl)
+      apply add_nonneg (mul_nonneg hd.le (ih _))
+      split
+      · exact mul_nonneg hp.le (ih _)
+      · exact le_rfl
 
 lemma channel_zero {x y : Word q} (h : x.length < y.length) :
     channel d x y = 0 := by
