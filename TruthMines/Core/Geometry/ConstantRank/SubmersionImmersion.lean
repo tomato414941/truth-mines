@@ -36,9 +36,6 @@ Ch. 4: Theorems 4.25–4.26 and Proposition 4.28).
   * `exists_localSection_of_isSubmersionAt` (Lee Thm. 4.26),
     `isOpenMap_of_forall_isSubmersionAt`, and `isOpenMap_of_isSubmersion` (Lee Prop. 4.28).
 * **Immersions:**
-  * `isDiffImmersionAt_of_isImmersionAt`, `mfderiv_injective_of_isImmersionAt`:
-    the differential of a `C^n` (`n ≠ 0`) immersion admits a continuous left inverse and is
-    injective.
   * `isImmersionAt_of_isDiffImmersionAt`, `isImmersionAt_iff_isDiffImmersionAt`:
     Banach Local Immersion Theorem over `ℝ` or `ℂ` for all `n ≠ 0`, plus the single-point
     version for `n ≠ ∞` and the finite-dimensional injectivity characterization
@@ -62,48 +59,6 @@ open scoped ContDiff Manifold
 noncomputable section
 
 namespace TruthMines.Core.Geometry.ConstantRank
-
-section LinearSplitting
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-
-/-- Given `L : E →L[𝕜] F` and a continuous left inverse `Q : F →L[𝕜] E` (`Q ∘ L = id`),
-`F` splits topologically as `E × Q.ker`. -/
-def splitOfLeftInverse (L : E →L[𝕜] F) (Q : F →L[𝕜] E)
-    (hQ : Function.LeftInverse Q L) : (E × Q.ker) ≃L[𝕜] F :=
-  let projKer : F →L[𝕜] Q.ker :=
-    ContinuousLinearMap.codRestrict (ContinuousLinearMap.id 𝕜 F - L.comp Q) Q.ker fun w => by
-      simp [LinearMap.mem_ker, hQ (Q w)]
-  { toFun := fun p => L p.1 + p.2.1
-    invFun := fun w => (Q w, projKer w)
-    map_add' := fun p q => by
-      change L (p.1 + q.1) + (p.2.1 + q.2.1) = (L p.1 + p.2.1) + (L q.1 + q.2.1)
-      rw [map_add]; abel
-    map_smul' := fun c p => by
-      change L (c • p.1) + c • p.2.1 = c • (L p.1 + p.2.1)
-      rw [map_smul, smul_add]
-    left_inv := fun ⟨u, k⟩ => by
-      have hk : Q k.1 = 0 := k.2
-      ext
-      · change Q (L u + k.1) = u
-        rw [map_add, hQ u, hk, add_zero]
-      · change L u + k.1 - L (Q (L u + k.1)) = k.1
-        rw [map_add, hQ u, hk, add_zero, add_sub_cancel_left]
-    right_inv := fun w => by
-      change L (Q w) + (w - L (Q w)) = w
-      abel
-    continuous_toFun := (L.continuous.comp continuous_fst).add
-      (continuous_subtype_val.comp continuous_snd)
-    continuous_invFun := Q.continuous.prodMk projKer.continuous }
-
-@[simp]
-lemma splitOfLeftInverse_apply (L : E →L[𝕜] F) (Q : F →L[𝕜] E)
-    (hQ : Function.LeftInverse Q L) (p : E × Q.ker) :
-    splitOfLeftInverse L Q hQ p = L p.1 + p.2.1 := rfl
-
-end LinearSplitting
 
 /-! ### Forward directions for submersions and immersions -/
 
@@ -301,60 +256,6 @@ def submersionComplementEquivKer
       continuous_toFun :=
         (T.symm.continuous.comp (continuous_const.prodMk continuous_id)).subtype_mk _
       continuous_invFun := continuous_snd.comp (T.continuous.comp continuous_subtype_val) }
-
-/-- If `f : M → N` is a `C^n` (`n ≠ 0`) immersion at `x`, then `f` is an immersion in the sense
-of differentials (`IsDiffImmersionAt I J f x`), i.e., `mfderiv I J f x` admits a continuous left
-inverse. -/
-theorem isDiffImmersionAt_of_isImmersionAt
-    [IsManifold I n M] [IsManifold J n N] (hn : n ≠ 0)
-    {f : M → N} {x : M} (h : Manifold.IsImmersionAt I J n f x) :
-    IsDiffImmersionAt I J f x := by
-  have h1n : (1 : WithTop ℕ∞) ≤ n := ENat.one_le_iff_ne_zero_withTop.mpr hn
-  have : IsManifold I 1 M := IsManifold.of_le h1n
-  have : IsManifold J 1 N := IsManifold.of_le h1n
-  have hdom1 : h.domChart ∈ IsManifold.maximalAtlas I 1 M :=
-    IsManifold.maximalAtlas_subset_of_le h1n h.domChart_mem_maximalAtlas
-  have hcod1 : h.codChart ∈ IsManifold.maximalAtlas J 1 N :=
-    IsManifold.maximalAtlas_subset_of_le h1n h.codChart_mem_maximalAtlas
-  let Llin : E →L[𝕜] E'' :=
-    h.equiv.toContinuousLinearMap ∘L ContinuousLinearMap.inl 𝕜 E h.complement
-  have hEq : (h.codChart.extend J ∘ f) =ᶠ[𝓝 x] ((Llin : E → E'') ∘ h.domChart.extend I) := by
-    refine Filter.eventually_of_mem (h.domChart.open_source.mem_nhds h.mem_domChart_source)
-      fun y hy => immersionAt_writtenInCharts_apply h hy
-  have hmd_L : MDifferentiableAt 𝓘(𝕜, E) 𝓘(𝕜, E'') (Llin : E → E'') (h.domChart.extend I x) :=
-    mdifferentiableAt_iff_differentiableAt.mpr Llin.differentiableAt
-  have hmd_dom : MDifferentiableAt I 𝓘(𝕜, E) (h.domChart.extend I) x :=
-    h.domChart.mdifferentiableAt_extend hdom1 h.mem_domChart_source
-  have hcomp_lhs :
-      mfderiv I 𝓘(𝕜, E'') (h.codChart.extend J ∘ f) x =
-        (mfderiv J 𝓘(𝕜, E'') (h.codChart.extend J) (f x)) ∘L mfderiv I J f x :=
-    mfderiv_comp x (h.codChart.mdifferentiableAt_extend hcod1 h.mem_codChart_source)
-      (h.contMDiffAt.mdifferentiableAt hn)
-  have hcomp_rhs :
-      mfderiv I 𝓘(𝕜, E'') (h.codChart.extend J ∘ f) x =
-        (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E'') (Llin : E → E'') (h.domChart.extend I x)) ∘L
-          mfderiv I 𝓘(𝕜, E) (h.domChart.extend I) x := by
-    rw [hEq.mfderiv_eq]
-    exact mfderiv_comp x hmd_L hmd_dom
-  obtain ⟨eDom, heDom⟩ := isInvertible_mfderiv_extend hdom1 h.mem_domChart_source
-  have hL_hasLeft : (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E'') (Llin : E → E'') (h.domChart.extend I x)).HasLeftInverse := by
-    rw [mfderiv_eq_fderiv, Llin.hasFDerivAt.fderiv]
-    refine ContinuousLinearMap.HasLeftInverse.continuousLinearEquivalence_comp ?_
-    refine ContinuousLinearMap.HasLeftInverse.comp_continuousLinearEquivalence ?_
-    exact ContinuousLinearMap.HasLeftInverse.continuousLinearEquivalence_comp
-      ContinuousLinearMap.HasLeftInverse.inl
-  have hcomp_hasLeft :
-      ((mfderiv J 𝓘(𝕜, E'') (h.codChart.extend J) (f x)) ∘L mfderiv I J f x).HasLeftInverse := by
-    rw [← hcomp_lhs, hcomp_rhs, ← heDom]
-    exact hL_hasLeft.comp_continuousLinearEquivalence
-  exact isDiffImmersionAt_iff.mpr hcomp_hasLeft.of_comp
-
-/-- If `f : M → N` is a `C^n` (`n ≠ 0`) immersion at `x`, then `mfderiv I J f x` is injective. -/
-theorem mfderiv_injective_of_isImmersionAt
-    [IsManifold I n M] [IsManifold J n N] (hn : n ≠ 0)
-    {f : M → N} {x : M} (h : Manifold.IsImmersionAt I J n f x) :
-    Function.Injective (mfderiv I J f x) :=
-  (isDiffImmersionAt_of_isImmersionAt hn h).mfderiv_injective
 
 /-- **Local sections of a submersion** (Lee, *Introduction to Smooth Manifolds*, Thm. 4.26):
 if `f : M → N` is a `C^n` submersion at `x`, there is an open neighborhood `V` of `f x` and a
@@ -813,7 +714,7 @@ private lemma exists_banach_immersion_diffeo
       (∀ p ∈ Φ₀.source, Φ₀ p = g p.1 + p.2.1) ∧
       ContDiffOn 𝕜 n Φ₀ Φ₀.source ∧ ContDiffOn 𝕜 n Φ₀.symm Φ₀.target := by
   let L : E →L[𝕜] E'' := fderiv 𝕜 g a
-  let equiv : (E × Q.ker) ≃L[𝕜] E'' := splitOfLeftInverse L Q hQ_inv
+  let equiv : (E × Q.ker) ≃L[𝕜] E'' := (ContinuousLinearEquiv.equivOfRightInverse Q L hQ_inv).symm
   let F : E × Q.ker → E'' := fun p => g p.1 + p.2.1
   have hF_cd : ∀ᶠ p in 𝓝 (a, (0 : Q.ker)), ContDiffAt 𝕜 n F p := by
     have h1 : ∀ᶠ p : E × Q.ker in 𝓝 (a, (0 : Q.ker)), ContDiffAt 𝕜 n g p.1 :=
@@ -873,7 +774,7 @@ theorem isImmersionAt_of_isDiffImmersionAt
     change (fderiv 𝕜 (writtenInExtChartAt I J x f) (extChartAt I x x)) v = _
     simp
   obtain ⟨Q, hQ_inv⟩ := hLL
-  let equiv : (E × Q.ker) ≃L[𝕜] E'' := splitOfLeftInverse (fderiv 𝕜 g a) Q hQ_inv
+  let equiv : (E × Q.ker) ≃L[𝕜] E'' := (ContinuousLinearEquiv.equivOfRightInverse Q (fderiv 𝕜 g a) hQ_inv).symm
   have hmem_M : {y | ContMDiffAt I J n f y ∧ y ∈ eM.source ∧ f y ∈ eN.source} ∈ 𝓝 x :=
     Filter.inter_mem hf
       (Filter.inter_mem (eM.open_source.mem_nhds (mem_chart_source H x))
@@ -981,7 +882,7 @@ theorem isImmersionAt_iff_isDiffImmersionAt
       (∀ᶠ y in 𝓝 x, ContMDiffAt I J n f y) ∧ IsDiffImmersionAt I J f x := by
   constructor
   · intro h
-    refine ⟨?_, isDiffImmersionAt_of_isImmersionAt hn h⟩
+    refine ⟨?_, h.isDiffImmersionAt hn⟩
     refine Filter.eventually_of_mem (h.domChart.open_source.mem_nhds h.mem_domChart_source)
       fun y hy => (h.contMDiffOn y hy).contMDiffAt (h.domChart.open_source.mem_nhds hy)
   · rintro ⟨hf, hL⟩
@@ -1051,8 +952,7 @@ theorem isImmersionAt_comp
   refine ⟨?_, ?_⟩
   · filter_upwards [hf_ev, hf.contMDiffAt.continuousAt.eventually hg_ev] with y hyf hyg
     exact hyg.comp y hyf
-  · exact (isDiffImmersionAt_of_isImmersionAt hn hg).comp
-      (isDiffImmersionAt_of_isImmersionAt hn hf)
+  · exact (hg.isDiffImmersionAt hn).comp (hf.isDiffImmersionAt hn)
 
 /-- A local diffeomorphism at `x` is an immersion at `x`. -/
 theorem isImmersionAt_of_isLocalDiffeomorphAt
@@ -1220,7 +1120,7 @@ theorem isImmersion_iff_injective_mfderiv
   have : CompleteSpace E'' := FiniteDimensional.complete 𝕜 E''
   constructor
   · intro h
-    exact ⟨h.contMDiff, fun x => mfderiv_injective_of_isImmersionAt hn (h.isImmersionAt x)⟩
+    exact ⟨h.contMDiff, fun x => (h.isImmersionAt x).mfderiv_injective hn⟩
   · rintro ⟨hf, hinj⟩
     let d : ℕ := Module.finrank 𝕜 E'' - Module.finrank 𝕜 E
     have hcompl : Manifold.IsImmersionOfComplement (ULift.{v} (Fin d → 𝕜)) I J n f := fun x => by

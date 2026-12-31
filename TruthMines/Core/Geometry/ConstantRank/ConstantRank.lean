@@ -1128,7 +1128,7 @@ theorem isSubmersionAt_of_surjective_of_constantRank
   rw [hempty_int p] at hp
   exact Set.not_nonempty_empty hp
 
-/-- Uniform-complement form of **Global Rank Theorem, part (b)**: a surjective `C^n` constant-rank
+/-- Uniform-complement form of **Global Rank Theorem, part (a)**: a surjective `C^n` constant-rank
 map from a second-countable manifold to a `T2` manifold is a `C^n` submersion at every point with
 uniform complement `ULift (Fin (finrank 𝕜 E - finrank 𝕜 E'') → 𝕜)`. -/
 theorem isSubmersionAtOfComplement_of_surjective_of_constantRank
