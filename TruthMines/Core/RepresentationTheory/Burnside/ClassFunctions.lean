@@ -9,6 +9,7 @@ public import Mathlib.RepresentationTheory.Character
 public import Mathlib.RepresentationTheory.Maschke
 public import Mathlib.RingTheory.SimpleModule.IsAlgClosed
 
+import Mathlib.Algebra.MonoidAlgebra.Module
 import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -31,11 +32,11 @@ this module develops the foundational completeness and duality theorems of compl
 * `finrank_intertwiningMap_leftRegular`, `char_leftRegular`, `char_leftRegular_eq_sum`, and
   `sum_sq_finrank_eq_card`: multiplicity in the regular representation, decomposition of the
   regular character, and the sum-of-squares identity `∑ i, (finrank ℂ (V i)) ^ 2 = Nat.card G`
-  (Isaacs, *Character Theory of Finite Groups*, Cor. 2.7; Serre, §2.4).
+  (Isaacs, *Character Theory of Finite Groups*, Cor. 2.4 & Lemmas 2.10–2.11; Serre, §2.4).
 * `classFunctions`, `centerMonoidAlgebraEquivClassFunctions`, `numIrr_eq_card_conjClasses`, and
   `CompleteIrrSystem.irrCharBasis`: identification of the center of `ℂ[G]` with class functions,
-  equality `#Irr(G) = #ConjClasses(G)` (Isaacs, Thm. 2.8 & Cor. 2.13), and the basis of
-  irreducible characters on class functions.
+  equality `#Irr(G) = #ConjClasses(G)` (Isaacs, Cor. 2.7), and the basis of
+  irreducible characters on class functions (Isaacs, Thm. 2.8).
 * `card_conjClass_mul_card_centralizer`, `star_character_eq_character_inv`,
   `second_orthogonality`, `second_orthogonality_star`, and `sum_deg_mul_character_eq_zero`:
   complex conjugation of characters and the second (column) orthogonality relations
@@ -275,25 +276,12 @@ private structure WedderburnDecomp (G : Type*) [Group G] where
 
 attribute [instance] WedderburnDecomp.deg_neZero
 
-private def monoidAlgebraBasis (G : Type*) [Group G] : Module.Basis G ℂ (MonoidAlgebra ℂ G) :=
-  Finsupp.basisSingleOne.map
-    { toFun := MonoidAlgebra.coeffEquiv.symm
-      invFun := MonoidAlgebra.coeffEquiv
-      left_inv := MonoidAlgebra.coeffEquiv.apply_symm_apply
-      right_inv := MonoidAlgebra.coeffEquiv.symm_apply_apply
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-
-omit [Finite G] in
-private lemma monoidAlgebraBasis_apply (g : G) :
-    monoidAlgebraBasis G g = MonoidAlgebra.single g (1 : ℂ) := rfl
-
 private def wedderburnDecomp (G : Type*) [Group G] [Finite G] : WedderburnDecomp G := by
   haveI : NeZero (Nat.card G : ℂ) := ⟨Nat.cast_ne_zero.mpr (Nat.card_pos (α := G)).ne'⟩
   haveI : Fintype G := Fintype.ofFinite G
   haveI : IsSemisimpleRing (MonoidAlgebra ℂ G) := inferInstance
   haveI : FiniteDimensional ℂ (MonoidAlgebra ℂ G) :=
-    Module.Finite.of_basis (monoidAlgebraBasis G)
+    Module.Finite.of_basis (MonoidAlgebra.basis G ℂ)
   have h := IsSemisimpleRing.exists_algEquiv_pi_matrix_of_isAlgClosed ℂ (MonoidAlgebra ℂ G)
   exact
     { numIrr := Classical.choose h
@@ -686,8 +674,9 @@ def intertwiningMapLeftRegularEquiv (V : FDRep ℂ G) :
     change Representation.asAlgebraHom V.ρ (MonoidAlgebra.single 1 1) v = v
     simp [Representation.asAlgebraHom_single]
 
-/-- The multiplicity of any representation `V : FDRep ℂ G` in the left regular representation
-equals `Module.finrank ℂ V`. -/
+/-- The dimension of the space of equivariant maps from the left regular representation to any
+`V : FDRep ℂ G` equals `Module.finrank ℂ V` (in particular, when `V` is simple, its multiplicity
+in the left regular representation equals `Module.finrank ℂ V`). -/
 theorem finrank_intertwiningMap_leftRegular (V : FDRep ℂ G) :
     Module.finrank ℂ (Representation.IntertwiningMap (Representation.leftRegular ℂ G) V.ρ) =
       Module.finrank ℂ V :=
@@ -700,14 +689,16 @@ open scoped Classical in
 theorem char_leftRegular (g : G) :
     (Representation.leftRegular ℂ G).character g = if g = 1 then (Nat.card G : ℂ) else 0 := by
   have : Fintype G := Fintype.ofFinite G
-  let b : Module.Basis G ℂ (MonoidAlgebra ℂ G) := monoidAlgebraBasis G
+  let b : Module.Basis G ℂ (MonoidAlgebra ℂ G) := MonoidAlgebra.basis G ℂ
   rw [Representation.character, LinearMap.trace_eq_matrix_trace ℂ b]
   simp only [Matrix.trace, Matrix.diag_apply, LinearMap.toMatrix_apply]
   have hdiag : ∀ x : G,
       (b.repr (Representation.leftRegular ℂ G g (b x))) x = if g = 1 then 1 else 0 := by
     intro x
     have hact : Representation.leftRegular ℂ G g (b x) = b (g * x) := by
-      rw [monoidAlgebraBasis_apply, leftRegular_apply_single, ← monoidAlgebraBasis_apply]
+      change Representation.leftRegular ℂ G g (MonoidAlgebra.basis G ℂ x) =
+        MonoidAlgebra.basis G ℂ (g * x)
+      rw [MonoidAlgebra.basis_apply, leftRegular_apply_single, ← MonoidAlgebra.basis_apply]
     rw [hact, b.repr_self, Finsupp.single_apply]
     by_cases hg : g = 1
     · subst hg; simp
@@ -739,13 +730,6 @@ private lemma trace_leftMul_pi_matrix {n : ℕ} {d : Fin n → ℕ}
   simp_rw [hdiag]
   rw [Fintype.sum_prod_type_right]
   simp [Finset.sum_const, nsmul_eq_mul]
-
-private lemma trace_toLin'_eq_matrix_trace {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) :
-    LinearMap.trace ℂ (Fin d → ℂ) (Matrix.toLin' M) = Matrix.trace M := by
-  rw [LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ (Fin d))]
-  congr 1
-  ext r c
-  simp [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Pi.single_apply]
 
 /-- Decomposition of the regular character into irreducible characters:
 `χ_reg(g) = ∑ i, (deg V_i) * χ_i(g)`. -/
@@ -779,10 +763,10 @@ theorem char_leftRegular_eq_sum (S : CompleteIrrSystem G) (g : G) :
   have hchar : (S₀.rep j).character g = Matrix.trace ((W.equiv (MonoidAlgebra.single g 1)) j) := by
     change LinearMap.trace ℂ (Fin (W.deg j) → ℂ)
       (Matrix.toLin' ((W.equiv (MonoidAlgebra.single g 1)) j)) = _
-    exact trace_toLin'_eq_matrix_trace _
+    exact Matrix.trace_toLin'_eq _
   rw [hdim, hchar]
 
-/-- **Sum of squares of character degrees** (Isaacs, Cor. 2.7):
+/-- **Sum of squares of character degrees** (Isaacs, Cor. 2.4 & Lemma 2.10):
 `∑ i, (Module.finrank ℂ (S.rep i)) ^ 2 = Nat.card G`. -/
 theorem sum_sq_finrank_eq_card (S : CompleteIrrSystem G) :
     ∑ i : Fin S.numIrr, (Module.finrank ℂ (S.rep i)) ^ 2 = Nat.card G := by
@@ -859,38 +843,6 @@ theorem finrank_classFunctions [Finite G] :
   rw [(classFunctionsEquiv G).finrank_eq, Module.finrank_fintype_fun_eq_card,
     Nat.card_eq_fintype_card]
 
-theorem coeff_single_one_mul (h : G) (x : MonoidAlgebra ℂ G) (a : G) :
-    (MonoidAlgebra.single h (1 : ℂ) * x).coeff a = x.coeff (h⁻¹ * a) := by
-  classical
-  induction x using MonoidAlgebra.induction_on with
-  | of g =>
-    rw [MonoidAlgebra.of_apply, MonoidAlgebra.single_mul_single, one_mul,
-      MonoidAlgebra.coeff_single, MonoidAlgebra.coeff_single]
-    by_cases h1 : h * g = a
-    · subst h1; simp
-    · have h2 : g ≠ h⁻¹ * a := fun heq => h1 (by rw [heq, mul_inv_cancel_left])
-      simp [h1, h2]
-  | add x₁ x₂ ih₁ ih₂ =>
-    simp [mul_add, ih₁, ih₂]
-  | smul r x ih =>
-    simp [ih]
-
-theorem coeff_mul_single_one (h : G) (x : MonoidAlgebra ℂ G) (a : G) :
-    (x * MonoidAlgebra.single h (1 : ℂ)).coeff a = x.coeff (a * h⁻¹) := by
-  classical
-  induction x using MonoidAlgebra.induction_on with
-  | of g =>
-    rw [MonoidAlgebra.of_apply, MonoidAlgebra.single_mul_single, mul_one,
-      MonoidAlgebra.coeff_single, MonoidAlgebra.coeff_single]
-    by_cases h1 : g * h = a
-    · subst h1; simp
-    · have h2 : g ≠ a * h⁻¹ := fun heq => h1 (by rw [heq, inv_mul_cancel_right])
-      simp [h1, h2]
-  | add x₁ x₂ ih₁ ih₂ =>
-    simp [add_mul, ih₁, ih₂]
-  | smul r x ih =>
-    simp [ih]
-
 /-- The center of the group algebra `ℂ[G]` is linearly equivalent to the space of class functions
 on `G`. -/
 def centerMonoidAlgebraEquivClassFunctions [Finite G] :
@@ -906,7 +858,7 @@ def centerMonoidAlgebraEquivClassFunctions [Finite G] :
   · have hcomm : MonoidAlgebra.single h (1 : ℂ) * x.1 = x.1 * MonoidAlgebra.single h (1 : ℂ) :=
       Subalgebra.mem_center_iff.mp x.2 (MonoidAlgebra.single h 1)
     have hcoeff := congrArg (fun (y : MonoidAlgebra ℂ G) => y.coeff (h * g)) hcomm
-    rw [coeff_single_one_mul, coeff_mul_single_one, inv_mul_cancel_left] at hcoeff
+    simp only [MonoidAlgebra.coeff_single_mul_apply, MonoidAlgebra.coeff_mul_single_apply, one_mul, mul_one, inv_mul_cancel_left] at hcoeff
     exact hcoeff.symm
   · rw [Subalgebra.mem_center_iff]
     intro y
@@ -1005,7 +957,7 @@ private def centerAlgEquiv {R S : Type*} [Ring R] [Ring S] [Algebra ℂ R] [Alge
   commutes' r := Subtype.ext (e.commutes r)
 
 /-- **Number of irreducible representations equals number of conjugacy classes**
-(Isaacs, Cor. 2.13): `S.numIrr = Nat.card (ConjClasses G)`. -/
+(Isaacs, Cor. 2.7): `S.numIrr = Nat.card (ConjClasses G)`. -/
 theorem numIrr_eq_card_conjClasses [Finite G] (S : CompleteIrrSystem G) :
     S.numIrr = Nat.card (ConjClasses G) := by
   let W := wedderburnDecomp G

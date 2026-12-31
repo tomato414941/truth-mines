@@ -32,12 +32,12 @@ This package develops complex character theory of finite groups on top of Mathli
 | Lean declaration (`TruthMines.Core.RepresentationTheory.Burnside.*`) | Mathematical statement | Literature locator |
 | --- | --- | --- |
 | `CompleteIrrSystem`, `completeIrrSystem` | Finite complete set of pairwise non-isomorphic simple `FDRep ℂ G` | Isaacs Ch. 2; Serre §2.4 |
-| `char_leftRegular_eq_sum` | $\chi_{\mathrm{reg}}(g) = \sum_{\chi \in \mathrm{Irr}(G)} \chi(1)\,\chi(g)$ | Isaacs Cor. 2.10; Serre §2.4 Prop. 5 |
-| `sum_sq_finrank_eq_card` | $\sum_i (\dim_{\mathbb{C}} V_i)^2 = \lvert G \rvert$ | Isaacs Cor. 2.7; Serre §2.4 Cor. 2 |
-| `sum_deg_mul_character_eq_zero` | For $g \neq 1$, $\sum_i (\dim_{\mathbb{C}} V_i)\,\chi_i(g) = 0$ | Isaacs Cor. 2.10; Serre §2.4 Cor. 2 |
-| `numIrr_eq_card_conjClasses` | $\lvert \mathrm{Irr}(G) \rvert = \lvert \mathrm{ConjClasses}(G) \rvert$ | Isaacs Thm. 2.8; Serre §2.5 Thm. 7 |
-| `CompleteIrrSystem.irrCharBasis`, `CompleteIrrSystem.classFunction_expansion` | Irreducible characters form a basis of complex class functions with Fourier expansion | Isaacs Thm. 2.8, Cor. 2.13; Serre §2.5 Thm. 6 |
-| `star_character_eq_character_inv` | $\overline{\chi(g)} = \chi(g^{-1})$ | Isaacs Lemma 2.15(c); Serre §2.1 Prop. 1 |
+| `char_leftRegular_eq_sum` | $\chi_{\mathrm{reg}}(g) = \sum_{\chi \in \mathrm{Irr}(G)} \chi(1)\,\chi(g)$ | Isaacs Lemma 2.10; Serre §2.4 Prop. 5 |
+| `sum_sq_finrank_eq_card` | $\sum_i (\dim_{\mathbb{C}} V_i)^2 = \lvert G \rvert$ | Isaacs Cor. 2.4, Lemma 2.10; Serre §2.4 Cor. 2 |
+| `sum_deg_mul_character_eq_zero` | For $g \neq 1$, $\sum_i (\dim_{\mathbb{C}} V_i)\,\chi_i(g) = 0$ | Isaacs Lemma 2.10–2.11; Serre §2.4 Cor. 2 |
+| `numIrr_eq_card_conjClasses` | $\lvert \mathrm{Irr}(G) \rvert = \lvert \mathrm{ConjClasses}(G) \rvert$ | Isaacs Cor. 2.7; Serre §2.5 Thm. 7 |
+| `CompleteIrrSystem.irrCharBasis`, `CompleteIrrSystem.classFunction_expansion` | Irreducible characters form a basis of complex class functions with Fourier expansion | Isaacs Thm. 2.8; Serre §2.5 Thm. 6 |
+| `star_character_eq_character_inv` | $\overline{\chi(g)} = \chi(g^{-1})$ | Isaacs Lemma 2.15(d); Serre §2.1 Prop. 1 |
 | `second_orthogonality`, `second_orthogonality_star` | $\sum_i \chi_i(g)\,\chi_i(h^{-1}) = \sum_i \chi_i(g)\,\overline{\chi_i(h)} = \delta_{g \sim h}\,\lvert C_G(g) \rvert$ | Isaacs Thm. 2.18 |
 | `classSum_mem_center`, `classSum_mul` | Class sums lie in $Z(\mathbb{C}[G])$ with nonnegative integer structure constants | Isaacs Thm. 2.4, §3 |
 | `asAlgebraHom_classSum_eq_smul`, `centralCharacter_mul` | Class sum acts as scalar $\omega_\chi(C) = \lvert C \rvert \chi(g) / \chi(1)$ on simple $V$ | Isaacs §3, pp. 34–35; Serre §6.5 |
@@ -71,8 +71,8 @@ All files in this directory are licensed under the MIT License (`SPDX-License-Id
 ## References
 
 - I. M. Isaacs, *Character Theory of Finite Groups*, AMS Chelsea Publishing, 2006
-  (originally Academic Press, 1976), Chapters 2–3 (Cor. 2.7, Thm. 2.8, Cor. 2.10, Cor. 2.13,
-  Lemma 2.15, Thm. 2.18, Thms. 3.7–3.11).
+  (originally Academic Press, 1976), Chapters 2–3 (Cor. 2.4, Cor. 2.7, Thm. 2.8, Lemmas 2.10–2.11,
+  Lemma 2.15(d), Thm. 2.18, Thms. 3.7–3.11).
 - J.-P. Serre, *Linear Representations of Finite Groups*, Graduate Texts in Mathematics **42**,
   Springer, 1977, §§2.1, 2.4–2.5, 6.5.
 - W. Burnside, "On groups of order $p^\alpha q^\beta$",

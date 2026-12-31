@@ -67,7 +67,7 @@ theorem classSum_mem_center (c : ConjClasses G) :
   | of h =>
     rw [MonoidAlgebra.of_apply]
     ext g
-    rw [coeff_single_one_mul, coeff_mul_single_one, coeff_classSum, coeff_classSum]
+    simp only [MonoidAlgebra.coeff_single_mul_apply, MonoidAlgebra.coeff_mul_single_apply, one_mul, mul_one, coeff_classSum]
     have hconj : ConjClasses.mk (h⁻¹ * g) = ConjClasses.mk (g * h⁻¹) := by
       rw [ConjClasses.mk_eq_mk_iff_isConj, isConj_iff]
       refine ⟨h, ?_⟩
