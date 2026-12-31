@@ -13,7 +13,6 @@ namespace TruthMines.Results.AverageTrace
 noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
-open TruthMines.Core.InformationTheory.UniformAverage (ind)
 open scoped ComplexConjugate
 
 abbrev MarkOn (ι : Type) := ι → List ι → ℂ
@@ -86,8 +85,8 @@ class Marks (ι : Type) [Inhabited ι] where
     accept a δ (r+s) (fun u x => P u x*Q u x)
   reflect {a δ : ℝ} {r : ℕ} {P : MarkOn ι} : accept a δ r P → accept a δ r (reflected P)
   history {a δ : ℝ} {r : ℕ} {P : MarkOn ι} {z : ℂ} :
-    accept a δ r P → 0 ≤ a → 0 ≤ δ → Disk a δ 1 z → ∀ ind : Bool,
-    accept a δ (r+1) (fun u x => (1/2)*past P z x + (if ind then 1/2 else 0)*P u x)
+    accept a δ r P → 0 ≤ a → 0 ≤ δ → Disk a δ 1 z → ∀ flag : Bool,
+    accept a δ (r+1) (fun u x => (1/2)*past P z x + (if flag then 1/2 else 0)*P u x)
 
 lemma state_past (hp : ∀ u, State a δ r (P u)) (ha : 0 ≤ a) (hδ : 0 ≤ δ)
     (hz : Disk a δ 1 z) :
@@ -110,7 +109,7 @@ instance binaryMarks : Marks Sym where
   weaken h ha hb hδ hr u := (h u).weaken ha hb hδ hr
   mul h h' ha hδ u := (h u).mul (h' u) ha hδ
   reflect h u := (h u).conjugate
-  history h ha hδ hz ind u := by
+  history h ha hδ hz flag u := by
     apply State.mix (state_past h ha hδ hz) ((h u).weaken ha le_rfl hδ (Nat.le_succ _))
     split <;> norm_num
 

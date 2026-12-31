@@ -14,7 +14,7 @@ noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace
 open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
-open TruthMines.Core.InformationTheory.UniformAverage (ind)
+open TruthMines.Core.InformationTheory.UniformAverage (ind ind_nonneg ind_le_one)
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -101,12 +101,12 @@ lemma proxy_safe (hn : 0 < n) (hx : x.length = n) (he : x = U++(V++u))
   rw [prob,proxy,Experiment.bind_eval]
   refine le_trans (le_abs_self _) (average_error hn hR (exp_pos _).le ?_ ?_)
   · intro i
-    exact abs_mean _ fun y _ => by rw [abs_of_nonneg (flag_pos _)]; linarith [flag_le (foreign N l V y)]
+    exact abs_mean _ fun y _ => by rw [abs_of_nonneg (ind_nonneg _)]; linarith [ind_le_one (foreign N l V y)]
   intro i _ hi
   have h : (x.take i).drop U.length = V ++ u.take (i-U.length-V.length) := by
     rw [he,List.drop_take,List.drop_append_length,List.take_append,
       List.take_of_length_le (by omega : V.length ≤ i-U.length)]
-  rw [h,abs_of_nonneg (Experiment.nonneg _ fun _ => flag_pos _)]
+  rw [h,abs_of_nonneg (Experiment.nonneg _ fun _ => ind_nonneg _)]
   exact reference_safe b hr hv _ _
 
 end MarkerStop

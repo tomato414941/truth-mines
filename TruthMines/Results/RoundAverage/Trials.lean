@@ -15,7 +15,7 @@ noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace
 open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
-open TruthMines.Core.InformationTheory.UniformAverage (ind)
+open TruthMines.Core.InformationTheory.UniformAverage (ind ind_nonneg ind_le_one)
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -36,7 +36,7 @@ lemma fail_block (hu : U.length = q₀.D) (hv : V.length = q₀.B+(q₀.m+1)) (x
     ind (¬ seed q₀ (U++V++x)) ≤ ind (¬ distinct q₀.B q₀.m V)*ind (¬ seed q₀ x) := by
   by_cases hh : seed q₀ (U++V++x)
   · simp only [ind,hh,not_true_eq_false,ite_false]
-    exact mul_nonneg (flag_pos _) (flag_pos _)
+    exact mul_nonneg (ind_nonneg _) (ind_nonneg _)
   have hn : ¬ distinct q₀.B q₀.m V := fun h =>
     hh ⟨[],U,V,x,by simp,hu,hv,h⟩
   have hx : ¬ seed q₀ x := fun h => hh (seed_append q₀ h _)
@@ -67,7 +67,7 @@ lemma trials (hb : ((q₀.B:ℝ)+2)^2*precision q₀.m ≤ A) (hn : r*blockSize 
       apply Experiment.mono
       exact fail_block q₀ (source_len hu) (source_len hv)
     simp only [P.mul,emul_right]
-    exact mul_le_mul ((repeat_bound le_rfl).trans hb) hh (P.nonneg fun _ => flag_pos _) hA
+    exact mul_le_mul ((repeat_bound le_rfl).trans hb) hh (P.nonneg fun _ => ind_nonneg _) hA
 
 open scoped Classical
 

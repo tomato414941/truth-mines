@@ -17,7 +17,7 @@ namespace TruthMines.Results.HyperDeck
 
 noncomputable section
 
-open   Finset Real
+open Finset Real
 
 variable {n k : ℕ} {J A : Mask}
 

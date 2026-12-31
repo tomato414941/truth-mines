@@ -13,7 +13,7 @@ namespace TruthMines.Results.VariableTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace  Finset Real AverageTrace CircularTrace PopulationTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace PopulationTrace
 open TruthMines.Core.InformationTheory.DeletionChannel.Words hiding channel
 open scoped ComplexConjugate
 

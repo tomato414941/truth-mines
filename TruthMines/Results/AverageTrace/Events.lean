@@ -14,26 +14,22 @@ noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
 open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
-open TruthMines.Core.InformationTheory.UniformAverage (ind)
+open TruthMines.Core.InformationTheory.UniformAverage (ind ind_nonneg ind_le_one)
 
 variable {α β : Type} {P : Experiment α} {A B : α → Prop}
 
 open scoped Classical
-
-lemma flag_pos (a : Prop) : 0 ≤ ind a := by unfold ind; split <;> norm_num
-
-lemma flag_le (a : Prop) : ind a ≤ 1 := by unfold ind; split <;> norm_num
 
 lemma prob_mono (h : ∀ a, 0 < P.mass a → A a → B a) : prob P A ≤ prob P B := by
   apply P.mono_mass
   intro a ha
   by_cases hA : A a
   · simp [ind,hA,h a ha hA]
-  simpa [ind,hA] using flag_pos (B a)
+  simpa [ind,hA] using ind_nonneg (B a)
 
-lemma prob_le (P : Experiment α) (A : α → Prop) : prob P A ≤ 1 := P.upper fun _ => flag_le _
+lemma prob_le (P : Experiment α) (A : α → Prop) : prob P A ≤ 1 := P.upper fun _ => ind_le_one _
 
-lemma prob_ge (P : Experiment α) (A : α → Prop) : 0 ≤ prob P A := P.nonneg fun _ => flag_pos _
+lemma prob_ge (P : Experiment α) (A : α → Prop) : 0 ≤ prob P A := P.nonneg fun _ => ind_nonneg _
 
 lemma prob_or (P : Experiment α) (A B : α → Prop) :
     prob P (fun a => A a ∨ B a) ≤ prob P A + prob P B := by
@@ -42,7 +38,7 @@ lemma prob_or (P : Experiment α) (A B : α → Prop) :
   apply P.mono
   intro a
   by_cases h : A a
-  · simpa [ind,h] using flag_pos (B a)
+  · simpa [ind,h] using ind_nonneg (B a)
   simp [ind,h]
 
 lemma prob_union (P : Experiment α) (s : Finset β) (F : β → α → Prop) {b : ℝ}
@@ -54,11 +50,11 @@ lemma prob_union (P : Experiment α) (s : Finset β) (F : β → α → Prop) {b
       intro a
       by_cases ha : ∃ i ∈ s, F i a
       · obtain ⟨i,hi,hf⟩ := ha
-        refine (flag_le _).trans ?_
+        refine (ind_le_one _).trans ?_
         simpa only [ind,ite_eq_left hf] using
-          single_le_sum (f := fun j => ind (F j a)) (fun j _ => flag_pos _) hi
+          single_le_sum (f := fun j => ind (F j a)) (fun j _ => ind_nonneg _) hi
       rw [ind,ite_eq_right ha]
-      exact sum_nonneg fun _ _ => flag_pos _
+      exact sum_nonneg fun _ _ => ind_nonneg _
     _ ≤ _ := by
       rw [P.sum]
       simpa only [sum_const,nsmul_eq_mul,prob] using

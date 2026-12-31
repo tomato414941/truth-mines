@@ -17,7 +17,6 @@ namespace TruthMines.Results.SyncTrace
 noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Real Filter
-open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 open TruthMines.Core.InformationTheory.UniformAverage (ind)
 
 def countMean (P : Experiment Bits) (b : Sym) := P.E fun w => w.count b

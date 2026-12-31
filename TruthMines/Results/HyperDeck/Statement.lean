@@ -18,7 +18,7 @@ namespace TruthMines.Results.HyperDeck
 
 noncomputable section
 
-open   Finset Real Filter HyperTrace
+open Finset Real Filter HyperTrace
 
 abbrev Mask := Finset ℕ
 

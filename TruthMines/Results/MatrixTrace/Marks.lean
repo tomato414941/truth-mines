@@ -18,7 +18,6 @@ namespace TruthMines.Results.MatrixTrace
 noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace
-open TruthMines.Core.InformationTheory.UniformAverage (ind)
 
 variable {ι κ : Type} {Γ : Grades κ} {ρ : κ → ι → ι}
 variable {D r s R : ℕ} {a b δ ε : ℝ} {z : ℂ} {P Q : MarkOn ι}
@@ -68,7 +67,7 @@ for at most D times as much rank on the shared column mask. -/
   weaken h ha hb hδ hr := h.widen he ha hb hδ hr
   mul h h' ha hδ := h.mul h' he ha hδ
   reflect h := ⟨fun x => (h.1 x).conjugate,fun x => (h.2 x).reflect⟩
-  history h ha hδ hz ind := by
+  history h ha hδ hz flag := by
     have hh := h.widen he ha le_rfl hδ (Nat.le_succ _)
     constructor
     · intro x

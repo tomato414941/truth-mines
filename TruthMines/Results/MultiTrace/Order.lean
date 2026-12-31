@@ -74,7 +74,7 @@ lemma rate_bounds (ht : 0 < t) :
     rw [← mul_assoc,← expected_live p,← emul_right]
     exact Experiment.mono _ fun w => shapes_lower A ((Parameter.active_blank p) ht) p.lt
       ((Parameter.misses_bound p) ht) (live w)
-  apply (Parameter.alignment_cap p) (c := log 2 * pairChance A)
+  apply Parameter.alignment_cap (c := log 2 * pairChance A) p
   intro n
   apply ((Parameter.active_sandwich p) ht n).2.trans
   have hh := ((Parameter.masks p) t n).mono fun w => shapes_upper A ((Parameter.active_blank p) ht) (live w)

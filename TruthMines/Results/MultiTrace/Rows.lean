@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.LargeAlphabetDeletion.Converse
-
 public import TruthMines.Results.MultiTrace.Read
 
 /-!

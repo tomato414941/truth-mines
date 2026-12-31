@@ -14,7 +14,7 @@ noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace
 open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
-open TruthMines.Core.InformationTheory.UniformAverage (ind)
+open TruthMines.Core.InformationTheory.UniformAverage (ind ind_nonneg ind_le_one)
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -140,9 +140,9 @@ lemma visits_cover (p : Parameter) (A : Bits → Prop) (hi : i ≤ R) (h : A (x.
         by_cases hx : A x
         · rw [show ind (A x) = 1 by simp [ind,hx]] at hb ⊢
           unfold rate
-          linarith [flag_pos (A (a::x))]
+          linarith [ind_nonneg (A (a::x))]
         rw [show ind (A x) = 0 by simp [ind,hx]]
-        linarith [flag_pos (A (a::x))]
+        linarith [ind_nonneg (A (a::x))]
 
 end
 

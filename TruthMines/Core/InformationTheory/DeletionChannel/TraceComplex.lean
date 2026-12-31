@@ -51,9 +51,7 @@ lemma inv_const {ι : Type} (p : Parameter) (c : ℂ) (x : List ι) :
     (nativeMaskLaw p) (rate_pos p) c x
 
 section
-variable {ι : Type} {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}
-variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
-variable {f g h : Bits → ℂ} {α β γ : ℂ}
+variable {ι : Type}
 
 lemma trace_empty (p : Parameter) (f : List ι → ℝ) : (trace p []).E f = f [] := rfl
 

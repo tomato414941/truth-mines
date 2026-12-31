@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.AverageTrace.Statement
-
 public import TruthMines.Results.AverageTrace.Budget
 
 /-!

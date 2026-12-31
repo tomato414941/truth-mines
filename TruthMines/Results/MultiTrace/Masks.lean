@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.MultiTrace.Statement
-
 public import TruthMines.Results.MultiTrace.Entropy
 
 /-!

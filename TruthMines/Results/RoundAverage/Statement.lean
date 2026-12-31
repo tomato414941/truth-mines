@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
 public import TruthMines.Results.CircularTrace.Statement
 
 /-!

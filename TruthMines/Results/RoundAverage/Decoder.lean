@@ -15,7 +15,7 @@ noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace
 open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
-open TruthMines.Core.InformationTheory.UniformAverage (ind)
+open TruthMines.Core.InformationTheory.UniformAverage (ind ind_nonneg ind_le_one)
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -104,7 +104,7 @@ lemma finite_bound (hb : ((q₀.B:ℝ)+2)^2*precision q₀.m ≤ A) (hn : r*bloc
         exact (prob_le _ _).trans (le_add_of_nonneg_right hc)
       have hd := not_or.mp hh
       exact (h.sample_error (source_len hx) (of_not_not hd.1) (of_not_not hd.2) M).trans
-        (le_add_of_nonneg_left (flag_pos _))
+        (le_add_of_nonneg_left (ind_nonneg _))
     _ ≤ _ := by
       rw [Experiment.add,Experiment.point_const]
       exact add_le_add_left ((prob_or _ F G).trans (add_le_add

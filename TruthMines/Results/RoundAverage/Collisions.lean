@@ -14,7 +14,7 @@ noncomputable section
 
 open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace
 open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
-open TruthMines.Core.InformationTheory.UniformAverage (ind)
+open TruthMines.Core.InformationTheory.UniformAverage (ind ind_nonneg ind_le_one)
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -44,7 +44,7 @@ lemma singleton_bound {A : Bits → Prop}
     intro y hy
     by_cases he : x = y
     · rw [ite_eq_left he]
-      exact flag_le _
+      exact ind_le_one _
     have hb : ¬ A y := fun a => he (h x y hx (source_len hy) ha a)
     simp [he,ind,hb]
   have he : prob (source m) A = 0 := by
