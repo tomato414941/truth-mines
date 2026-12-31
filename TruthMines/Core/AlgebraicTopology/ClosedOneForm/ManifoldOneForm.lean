@@ -30,7 +30,7 @@ codomain of Mathlib's `mvfderiv I f x` and `mfderiv I 𝓘(ℝ, ℝ) f x`.
   star-shaped Poincaré lemma.
 * `manifoldLocallyExactSystem` and `manifoldPathIntegral`: canonical line integral of a closed
   `1`-form along any continuous path `γ : Path a b`, homotopy invariance, and agreement with
-  `∫ t in 0..1, ω (Γ t) (curveVelocity I Γ t)` along `C¹` curves
+  `∫ t in 0..1, ω (Γ t) (mfderiv 𝓘(ℝ, ℝ) I Γ t ((NormedSpace.fromTangentSpace t).symm 1))` along `C¹` curves
   (`manifoldPathIntegral_eq_integral`), plus the **Fundamental Theorem for Line Integrals**
   (`integral_mfderiv_comp_eq_sub`, Lee, Theorem 11.39).
 * `manifoldPeriodHom` and `manifoldPeriodHomAb`: the period homomorphism
@@ -78,11 +78,6 @@ def IsClosedOneForm (I : ModelWithCorners ℝ E H)
 lemma IsSmoothOneForm.of_le {n m : WithTop ℕ∞} {ω : (x : M) → TangentSpace I x →L[ℝ] ℝ}
     (hω : IsSmoothOneForm I n ω) (hmn : m ≤ n) : IsSmoothOneForm I m ω :=
   fun p => (hω p).of_le hmn
-
-/-- Tangent velocity vector `Γ'(t) ∈ TangentSpace I (Γ t)` of a curve `Γ : ℝ → M`. -/
-noncomputable def curveVelocity (I : ModelWithCorners ℝ E H) (Γ : ℝ → M) (t : ℝ) :
-    TangentSpace I (Γ t) :=
-  mfderiv 𝓘(ℝ, ℝ) I Γ t ((NormedSpace.fromTangentSpace t).symm 1)
 
 end ManifoldDefs
 
@@ -417,10 +412,13 @@ theorem exists_localPrimitive_of_isClosedOneForm
     (hω p).mono hball
   have hcl_ball : ∀ y ∈ Metric.ball (c p) r, extDeriv (toAltOneForm (chartOneForm I ω p)) y = 0 :=
     fun y hy => hclosed p y (hball hy)
-  let g : E → ℝ := radialPrimitive (chartOneForm I ω p) (c p)
-  have hg_fd : ∀ y ∈ Metric.ball (c p) r, HasFDerivAt g (chartOneForm I ω p y) y :=
-    fun y hy => hasFDerivAt_radialPrimitive Metric.isOpen_ball
-      ((convex_ball (c p) r).starConvex (Metric.mem_ball_self hr)) hω_ball hcl_ball hy
+  have hsym_ball : ∀ y ∈ Metric.ball (c p) r, ∀ v w,
+      fderiv ℝ (chartOneForm I ω p) y v w = fderiv ℝ (chartOneForm I ω p) y w v :=
+    fun y hy => (extDeriv_toAltOneForm_eq_zero_iff
+      ((hω_ball.contDiffAt (Metric.isOpen_ball.mem_nhds hy)).differentiableAt one_ne_zero)).mp
+      (hcl_ball y hy)
+  obtain ⟨g, hg_fd⟩ := (convex_ball (c p) r).exists_forall_hasFDerivAt_of_fderiv_symmetric
+    Metric.isOpen_ball (hω_ball.differentiableOn one_ne_zero) hsym_ball
   let U : Set M := c.source ∩ c ⁻¹' Metric.ball (c p) r
   let f : M → ℝ := fun x => g (c x)
   have hU_open : IsOpen U := isOpen_extChartAt_preimage_ball (I := I) p r
@@ -532,16 +530,16 @@ lemma hasDerivAt_comp_curve {f : M → ℝ} {Γ : ℝ → M} {t : ℝ}
     {L : TangentSpace I (Γ t) →L[ℝ] ℝ}
     (hf : HasMFDerivAt I 𝓘(ℝ, ℝ) f (Γ t) L)
     (hΓ : MDifferentiableAt 𝓘(ℝ, ℝ) I Γ t) :
-    HasDerivAt (f ∘ Γ) (L (curveVelocity I Γ t)) t := by
+    HasDerivAt (f ∘ Γ) (L (mfderiv 𝓘(ℝ, ℝ) I Γ t ((NormedSpace.fromTangentSpace t).symm 1))) t := by
   have hcomp : HasFDerivAt (f ∘ Γ) (L.comp (mfderiv 𝓘(ℝ, ℝ) I Γ t)) t :=
     (hf.comp t hΓ.hasMFDerivAt).hasFDerivAt
   exact hcomp.hasDerivAt
 
-/-- Continuity of `t ↦ ω (Γ t) (curveVelocity I Γ t)` along a `C¹` curve `Γ : ℝ → M`. -/
+/-- Continuity of `t ↦ ω (Γ t) (mfderiv 𝓘(ℝ, ℝ) I Γ t ((NormedSpace.fromTangentSpace t).symm 1))` along a `C¹` curve `Γ : ℝ → M`. -/
 lemma continuousOn_oneForm_along_curve
     {ω : (x : M) → TangentSpace I x →L[ℝ] ℝ} (hω : IsSmoothOneForm I 1 ω)
     {Γ : ℝ → M} {a b : ℝ} (hΓ : ∀ t ∈ Set.Icc a b, ContMDiffAt 𝓘(ℝ, ℝ) I 1 Γ t) :
-    ContinuousOn (fun t => ω (Γ t) (curveVelocity I Γ t)) (Set.Icc a b) := by
+    ContinuousOn (fun t => ω (Γ t) (mfderiv 𝓘(ℝ, ℝ) I Γ t ((NormedSpace.fromTangentSpace t).symm 1))) (Set.Icc a b) := by
   intro t₀ ht₀
   let p := Γ t₀
   let c := extChartAt I p
@@ -562,7 +560,7 @@ lemma continuousOn_oneForm_along_curve
     (isBoundedBilinearMap_apply (𝕜 := ℝ) (E := E) (F := ℝ)).continuous.continuousAt.comp
       (hcont_chart.prodMk hcont_vel)
   have hcongr : ∀ t ∈ Set.Icc a b ∩ Γ ⁻¹' c.source,
-      ω (Γ t) (curveVelocity I Γ t) = chartOneForm I ω p (c (Γ t)) (fderiv ℝ (c ∘ Γ) t 1) := by
+      ω (Γ t) (mfderiv 𝓘(ℝ, ℝ) I Γ t ((NormedSpace.fromTangentSpace t).symm 1)) = chartOneForm I ω p (c (Γ t)) (fderiv ℝ (c ∘ Γ) t 1) := by
     rintro t ⟨ht_Icc, ht_src⟩
     have ht_mdiff : MDifferentiableAt 𝓘(ℝ, ℝ) I Γ t := (hΓ t ht_Icc).mdifferentiableAt one_ne_zero
     have hc_mdiff : MDifferentiableAt I 𝓘(ℝ, E) c (Γ t) :=
@@ -574,12 +572,12 @@ lemma continuousOn_oneForm_along_curve
               (NormedSpace.fromTangentSpace t).symm.toContinuousLinearMap))) t :=
       (hc_mdiff.hasMFDerivAt.comp t ht_mdiff.hasMFDerivAt).hasFDerivAt
     have hval : fderiv ℝ (c ∘ Γ) t 1 =
-        NormedSpace.fromTangentSpace (c (Γ t)) (mfderiv I 𝓘(ℝ, E) c (Γ t) (curveVelocity I Γ t)) :=
+        NormedSpace.fromTangentSpace (c (Γ t)) (mfderiv I 𝓘(ℝ, E) c (Γ t) (mfderiv 𝓘(ℝ, ℝ) I Γ t ((NormedSpace.fromTangentSpace t).symm 1))) :=
       congrArg (fun L : ℝ →L[ℝ] E => L 1) hcomp.fderiv
     simp only [chartOneForm, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
       hval, ContinuousLinearEquiv.symm_apply_apply]
     exact (oneForm_comp_mfderiv_extChartAt_symm_comp_mfderiv_extChartAt ω ht_src
-      (curveVelocity I Γ t)).symm
+      (mfderiv 𝓘(ℝ, ℝ) I Γ t ((NormedSpace.fromTangentSpace t).symm 1))).symm
   refine (hcont_eval.continuousWithinAt).congr_of_eventuallyEq ?_ (hcongr t₀ ⟨ht₀, mem_extChartAt_source p⟩)
   filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds hsrc_nhds] with t ht1 ht2
   exact hcongr t ⟨ht1, ht2⟩
@@ -593,9 +591,9 @@ theorem integral_mfderiv_comp_eq_sub
     {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) 1 f)
     {Γ : ℝ → M} {a b : ℝ} (hab : a ≤ b)
     (hΓ : ∀ t ∈ Set.Icc a b, ContMDiffAt 𝓘(ℝ, ℝ) I 1 Γ t) :
-    ∫ t in a..b, mfderiv I 𝓘(ℝ, ℝ) f (Γ t) (curveVelocity I Γ t) = f (Γ b) - f (Γ a) := by
+    ∫ t in a..b, mfderiv I 𝓘(ℝ, ℝ) f (Γ t) (mfderiv 𝓘(ℝ, ℝ) I Γ t ((NormedSpace.fromTangentSpace t).symm 1)) = f (Γ b) - f (Γ a) := by
   let g : ℝ → ℝ := fun t =>
-    NormedSpace.fromTangentSpace (f (Γ t)) (mfderiv I 𝓘(ℝ, ℝ) f (Γ t) (curveVelocity I Γ t))
+    NormedSpace.fromTangentSpace (f (Γ t)) (mfderiv I 𝓘(ℝ, ℝ) f (Γ t) (mfderiv 𝓘(ℝ, ℝ) I Γ t ((NormedSpace.fromTangentSpace t).symm 1)))
   have hderiv : ∀ t ∈ Set.uIcc a b, HasDerivAt (f ∘ Γ) (g t) t := by
     intro t ht
     rw [Set.uIcc_of_le hab] at ht
@@ -621,26 +619,26 @@ theorem integral_mfderiv_comp_eq_sub
 /-- **Agreement with Classical `C¹` Line Integrals**:
 For any `C¹` closed `1`-form `ω` on `M` and any `C¹` curve `Γ : ℝ → M` representing a path
 `γ : Path (Γ 0) (Γ 1)` (`∀ t : unitInterval, γ t = Γ t`), the subdivision path integral agrees
-with the classical interval integral `∫ t in 0..1, ω (Γ t) (curveVelocity I Γ t)`. -/
+with the classical interval integral `∫ t in 0..1, ω (Γ t) (mfderiv 𝓘(ℝ, ℝ) I Γ t ((NormedSpace.fromTangentSpace t).symm 1))`. -/
 theorem manifoldPathIntegral_eq_integral
     {ω : (x : M) → TangentSpace I x →L[ℝ] ℝ}
     (hω : IsSmoothOneForm I 1 ω) (hclosed : IsClosedOneForm I ω)
     {Γ : ℝ → M} (hΓ : ∀ t ∈ Set.Icc (0 : ℝ) 1, ContMDiffAt 𝓘(ℝ, ℝ) I 1 Γ t)
     (γ : Path (Γ 0) (Γ 1)) (hγ : ∀ t : unitInterval, γ t = Γ t) :
     manifoldPathIntegral hω hclosed γ =
-      ∫ t in (0 : ℝ)..1, ω (Γ t) (curveVelocity I Γ t) := by
+      ∫ t in (0 : ℝ)..1, ω (Γ t) (mfderiv 𝓘(ℝ, ℝ) I Γ t ((NormedSpace.fromTangentSpace t).symm 1)) := by
   let S := manifoldLocallyExactSystem hω hclosed
   obtain ⟨P⟩ := exists_adaptedPartition S γ
   rw [manifoldPathIntegral, S.pathIntegral_eq_sum P]
-  have hcont_all : ContinuousOn (fun t => ω (Γ t) (curveVelocity I Γ t)) (Set.Icc 0 1) :=
+  have hcont_all : ContinuousOn (fun t => ω (Γ t) (mfderiv 𝓘(ℝ, ℝ) I Γ t ((NormedSpace.fromTangentSpace t).symm 1))) (Set.Icc 0 1) :=
     continuousOn_oneForm_along_curve hω hΓ
   have hseg : ∀ k : Fin P.n,
       P.f k (γ (P.t k.succ)) - P.f k (γ (P.t k.castSucc)) =
-        ∫ s in (P.t k.castSucc : ℝ)..(P.t k.succ : ℝ), ω (Γ s) (curveVelocity I Γ s) := by
+        ∫ s in (P.t k.castSucc : ℝ)..(P.t k.succ : ℝ), ω (Γ s) (mfderiv 𝓘(ℝ, ℝ) I Γ s ((NormedSpace.fromTangentSpace s).symm 1)) := by
     intro k
     have hle : (P.t k.castSucc : ℝ) ≤ P.t k.succ := P.monotone (Fin.castSucc_le_succ k)
     have hderiv : ∀ s ∈ Set.uIcc (P.t k.castSucc : ℝ) (P.t k.succ : ℝ),
-        HasDerivAt (fun u => P.f k (Γ u)) (ω (Γ s) (curveVelocity I Γ s)) s := by
+        HasDerivAt (fun u => P.f k (Γ u)) (ω (Γ s) (mfderiv 𝓘(ℝ, ℝ) I Γ s ((NormedSpace.fromTangentSpace s).symm 1))) s := by
       intro s hs
       rw [Set.uIcc_of_le hle] at hs
       have hsI : s ∈ Set.Icc (0 : ℝ) 1 :=
@@ -651,7 +649,7 @@ theorem manifoldPathIntegral_eq_integral
         exact P.subset_cover k ⟨sUnit, hs, rfl⟩
       exact hasDerivAt_comp_curve ((P.isLocalPrimitive k).2 (Γ s) hmemU)
         ((hΓ s hsI).mdifferentiableAt one_ne_zero)
-    have hint : IntervalIntegrable (fun s => ω (Γ s) (curveVelocity I Γ s)) volume
+    have hint : IntervalIntegrable (fun s => ω (Γ s) (mfderiv 𝓘(ℝ, ℝ) I Γ s ((NormedSpace.fromTangentSpace s).symm 1))) volume
         (P.t k.castSucc : ℝ) (P.t k.succ : ℝ) := by
       refine (hcont_all.mono ?_).intervalIntegrable_of_Icc hle
       intro s hs
@@ -661,10 +659,10 @@ theorem manifoldPathIntegral_eq_integral
   rw [Finset.sum_congr rfl fun k _ => hseg k]
   let a : ℕ → ℝ := fun k => if hk : k < P.n + 1 then (P.t ⟨k, hk⟩ : ℝ) else 1
   have hsum_eq : ∑ k : Fin P.n,
-      (∫ s in (P.t k.castSucc : ℝ)..(P.t k.succ : ℝ), ω (Γ s) (curveVelocity I Γ s)) =
-      ∑ k ∈ Finset.range P.n, ∫ s in a k..a (k + 1), ω (Γ s) (curveVelocity I Γ s) := by
+      (∫ s in (P.t k.castSucc : ℝ)..(P.t k.succ : ℝ), ω (Γ s) (mfderiv 𝓘(ℝ, ℝ) I Γ s ((NormedSpace.fromTangentSpace s).symm 1))) =
+      ∑ k ∈ Finset.range P.n, ∫ s in a k..a (k + 1), ω (Γ s) (mfderiv 𝓘(ℝ, ℝ) I Γ s ((NormedSpace.fromTangentSpace s).symm 1)) := by
     rw [← Fin.sum_univ_eq_sum_range
-      (fun k => ∫ s in a k..a (k + 1), ω (Γ s) (curveVelocity I Γ s)) P.n]
+      (fun k => ∫ s in a k..a (k + 1), ω (Γ s) (mfderiv 𝓘(ℝ, ℝ) I Γ s ((NormedSpace.fromTangentSpace s).symm 1))) P.n]
     refine Finset.sum_congr rfl fun k _ => ?_
     simp only [a, Nat.lt_succ_of_lt k.isLt, Nat.succ_lt_succ k.isLt, dite_true]
     rfl
@@ -733,7 +731,8 @@ theorem manifoldPeriodHomAb_comp_of {ω : (x : M) → TangentSpace I x →L[ℝ]
   (manifoldLocallyExactSystem hω hclosed).periodHomAb_comp_of x₀
 
 /-- **Exactness Criterion for Smooth Closed `1`-Forms**
-(J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., GTM 218, Ch. 11, Theorem 11.42):
+(closed-form / period variant of J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., GTM 218,
+Ch. 11, Theorem 11.42 and Ch. 17, Theorem 17.17):
 On a path-connected boundaryless smooth manifold `M`, a smooth closed `1`-form `ω` is globally
 exact (`∃ f, ContMDiff I 𝓘(ℝ, ℝ) ∞ f ∧ ∀ x, mfderiv I 𝓘(ℝ, ℝ) f x = ω x`) if and only if its
 period homomorphism vanishes identically. -/

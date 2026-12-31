@@ -7,6 +7,7 @@ public import Mathlib.GroupTheory.Abelianization.Defs
 public import Mathlib.Topology.LocallyConstant.Basic
 public import Mathlib.Topology.Subpath
 public import Mathlib.Topology.UnitInterval
+public import TruthMines.Core.AlgebraicTopology.SeifertVanKampen.Subdivision
 
 /-!
 # Line Integrals of Locally Exact Data, Homotopy Invariance, and Period Homomorphism
@@ -701,40 +702,12 @@ variable {X : Type*} [TopologicalSpace X]
 
 namespace LocallyExactSystem
 
-/-- Top edge `t ↦ H (0, t)` of a continuous square `H : C(I × I, X)`. -/
-def squareTop (H : C(I × I, X)) : Path (H (0, 0)) (H (0, 1)) where
-  toFun t := H (0, t)
-  continuous_toFun := H.continuous.comp (continuous_const.prodMk continuous_id)
-  source' := rfl
-  target' := rfl
-
-/-- Bottom edge `t ↦ H (1, t)` of a continuous square `H : C(I × I, X)`. -/
-def squareBottom (H : C(I × I, X)) : Path (H (1, 0)) (H (1, 1)) where
-  toFun t := H (1, t)
-  continuous_toFun := H.continuous.comp (continuous_const.prodMk continuous_id)
-  source' := rfl
-  target' := rfl
-
-/-- Left edge `s ↦ H (s, 0)` of a continuous square `H : C(I × I, X)`. -/
-def squareLeft (H : C(I × I, X)) : Path (H (0, 0)) (H (1, 0)) where
-  toFun s := H (s, 0)
-  continuous_toFun := H.continuous.comp (continuous_id.prodMk continuous_const)
-  source' := rfl
-  target' := rfl
-
-/-- Right edge `s ↦ H (s, 1)` of a continuous square `H : C(I × I, X)`. -/
-def squareRight (H : C(I × I, X)) : Path (H (0, 1)) (H (1, 1)) where
-  toFun s := H (s, 1)
-  continuous_toFun := H.continuous.comp (continuous_id.prodMk continuous_const)
-  source' := rfl
-  target' := rfl
-
 /-- **Boundary Identity for Continuous Squares**: for any continuous square `H : C(I × I, X)`,
 the line integrals of a `LocallyExactSystem S` around the four edges satisfy
 `I(top) - I(bottom) = I(left) - I(right)`. -/
 theorem pathIntegral_square_boundary (S : LocallyExactSystem X) (H : C(I × I, X)) :
-    S.pathIntegral (squareTop H) - S.pathIntegral (squareBottom H) =
-      S.pathIntegral (squareLeft H) - S.pathIntegral (squareRight H) := by
+    S.pathIntegral (SeifertVanKampen.squareTop H) - S.pathIntegral (SeifertVanKampen.squareBottom H) =
+      S.pathIntegral (SeifertVanKampen.squareLeft H) - S.pathIntegral (SeifertVanKampen.squareRight H) := by
   let ι := {p : Set X × (X → ℝ) // S.IsLocalPrimitive p.1 p.2}
   let c : ι → Set (I × I) := fun p => H ⁻¹' p.1.1
   have hc₁ : ∀ i : ι, IsOpen (c i) := fun i =>
@@ -936,21 +909,21 @@ theorem pathIntegral_square_boundary (S : LocallyExactSystem X) (H : C(I × I, X
       S.pathIntegral (vert 0) - S.pathIntegral (vert (Fin.last n)) := by
     rw [← hsum_rows, Finset.sum_congr rfl fun i _ => hrow_step i, Finset.sum_sub_distrib,
       hleft_sum, hright_sum]
-  have htop_eq : S.pathIntegral (horiz 0) = S.pathIntegral (squareTop H) := by
-    have hcast : horiz 0 = (squareTop H).cast (by simp [htFin_start]) (by simp [htFin_start]) := by
-      ext u; simp [horiz, squareTop, htFin_start]
+  have htop_eq : S.pathIntegral (horiz 0) = S.pathIntegral (SeifertVanKampen.squareTop H) := by
+    have hcast : horiz 0 = (SeifertVanKampen.squareTop H).cast (by simp [htFin_start]) (by simp [htFin_start]) := by
+      ext u; simp [horiz, SeifertVanKampen.squareTop, htFin_start]
     rw [hcast, S.pathIntegral_cast]
-  have hbot_eq : S.pathIntegral (horiz (Fin.last n)) = S.pathIntegral (squareBottom H) := by
-    have hcast : horiz (Fin.last n) = (squareBottom H).cast (by simp [htFin_end]) (by simp [htFin_end]) := by
-      ext u; simp [horiz, squareBottom, htFin_end]
+  have hbot_eq : S.pathIntegral (horiz (Fin.last n)) = S.pathIntegral (SeifertVanKampen.squareBottom H) := by
+    have hcast : horiz (Fin.last n) = (SeifertVanKampen.squareBottom H).cast (by simp [htFin_end]) (by simp [htFin_end]) := by
+      ext u; simp [horiz, SeifertVanKampen.squareBottom, htFin_end]
     rw [hcast, S.pathIntegral_cast]
-  have hleft_eq : S.pathIntegral (vert 0) = S.pathIntegral (squareLeft H) := by
-    have hcast : vert 0 = (squareLeft H).cast (by simp [htFin_start]) (by simp [htFin_start]) := by
-      ext s; simp [vert, squareLeft, htFin_start]
+  have hleft_eq : S.pathIntegral (vert 0) = S.pathIntegral (SeifertVanKampen.squareLeft H) := by
+    have hcast : vert 0 = (SeifertVanKampen.squareLeft H).cast (by simp [htFin_start]) (by simp [htFin_start]) := by
+      ext s; simp [vert, SeifertVanKampen.squareLeft, htFin_start]
     rw [hcast, S.pathIntegral_cast]
-  have hright_eq : S.pathIntegral (vert (Fin.last n)) = S.pathIntegral (squareRight H) := by
-    have hcast : vert (Fin.last n) = (squareRight H).cast (by simp [htFin_end]) (by simp [htFin_end]) := by
-      ext s; simp [vert, squareRight, htFin_end]
+  have hright_eq : S.pathIntegral (vert (Fin.last n)) = S.pathIntegral (SeifertVanKampen.squareRight H) := by
+    have hcast : vert (Fin.last n) = (SeifertVanKampen.squareRight H).cast (by simp [htFin_end]) (by simp [htFin_end]) := by
+      ext s; simp [vert, SeifertVanKampen.squareRight, htFin_end]
     rw [hcast, S.pathIntegral_cast]
   linarith [hmain, htop_eq, hbot_eq, hleft_eq, hright_eq]
 
@@ -961,14 +934,14 @@ theorem pathIntegral_eq_of_homotopy (S : LocallyExactSystem X) {a b : X}
     S.pathIntegral γ₀ = S.pathIntegral γ₁ := by
   let Hc : C(I × I, X) := H.toContinuousMap
   have hbd := S.pathIntegral_square_boundary Hc
-  have htop : squareTop Hc = γ₀.cast (by simp [Hc]) (by simp [Hc]) := by
-    ext t; simp [squareTop, Hc]
-  have hbot : squareBottom Hc = γ₁.cast (by simp [Hc]) (by simp [Hc]) := by
-    ext t; simp [squareBottom, Hc]
-  have hleft : squareLeft Hc = (Path.refl a).cast (by simp [Hc]) (by simp [Hc]) := by
-    ext s; simp [squareLeft, Hc]
-  have hright : squareRight Hc = (Path.refl b).cast (by simp [Hc]) (by simp [Hc]) := by
-    ext s; simp [squareRight, Hc]
+  have htop : SeifertVanKampen.squareTop Hc = γ₀.cast (by simp [Hc]) (by simp [Hc]) := by
+    ext t; simp [SeifertVanKampen.squareTop, Hc]
+  have hbot : SeifertVanKampen.squareBottom Hc = γ₁.cast (by simp [Hc]) (by simp [Hc]) := by
+    ext t; simp [SeifertVanKampen.squareBottom, Hc]
+  have hleft : SeifertVanKampen.squareLeft Hc = (Path.refl a).cast (by simp [Hc]) (by simp [Hc]) := by
+    ext s; simp [SeifertVanKampen.squareLeft, Hc]
+  have hright : SeifertVanKampen.squareRight Hc = (Path.refl b).cast (by simp [Hc]) (by simp [Hc]) := by
+    ext s; simp [SeifertVanKampen.squareRight, Hc]
   rw [htop, hbot, hleft, hright, S.pathIntegral_cast, S.pathIntegral_cast,
     S.pathIntegral_cast, S.pathIntegral_cast, S.pathIntegral_refl, S.pathIntegral_refl] at hbd
   linarith
@@ -986,11 +959,11 @@ theorem pathIntegral_eq_of_freeLoopHomotopy (S : LocallyExactSystem X) {a₀ a�
     (hloop : ∀ s, H (s, 0) = H (s, 1)) :
     S.pathIntegral γ₀ = S.pathIntegral γ₁ := by
   have hbd := S.pathIntegral_square_boundary H
-  have htop : squareTop H = γ₀.cast (by simpa using h0 0) (by simpa using h0 1) := by
+  have htop : SeifertVanKampen.squareTop H = γ₀.cast (by simpa using h0 0) (by simpa using h0 1) := by
     ext t; exact h0 t
-  have hbot : squareBottom H = γ₁.cast (by simpa using h1 0) (by simpa using h1 1) := by
+  have hbot : SeifertVanKampen.squareBottom H = γ₁.cast (by simpa using h1 0) (by simpa using h1 1) := by
     ext t; exact h1 t
-  have hlr : squareLeft H = (squareRight H).cast (hloop 0) (hloop 1) := by
+  have hlr : SeifertVanKampen.squareLeft H = (SeifertVanKampen.squareRight H).cast (hloop 0) (hloop 1) := by
     ext s; exact hloop s
   rw [htop, hbot, hlr, S.pathIntegral_cast, S.pathIntegral_cast, S.pathIntegral_cast] at hbd
   linarith
@@ -1077,7 +1050,7 @@ theorem periodHom_eq_one_iff (S : LocallyExactSystem X) (x₀ : X) :
     simp [periodHom_apply, h g]
 
 /-- The period homomorphism factors uniquely through the abelianization
-`Abelianization (FundamentalGroup X x₀)` (the first homology group `H₁(X; ℤ)`). -/
+`Abelianization (FundamentalGroup X x₀)` (the first homology group `H₁(C; ℤ)` of the path component `C` of `x₀`, agreeing with `H₁(X; ℤ)` when `X` is path-connected). -/
 noncomputable def periodHomAb (S : LocallyExactSystem X) (x₀ : X) :
     Abelianization (FundamentalGroup X x₀) →* Multiplicative ℝ :=
   Abelianization.lift (S.periodHom x₀)

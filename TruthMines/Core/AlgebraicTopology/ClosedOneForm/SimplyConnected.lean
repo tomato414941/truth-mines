@@ -182,11 +182,13 @@ noncomputable def openLocallyExactSystem {U : Set E} (hU : IsOpen U) {ω : E →
   isOpen_of_isLocalPrimitive h := h.1
   exists_local x := by
     obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hU x.1 x.2
-    let F : E → ℝ := radialPrimitive ω x.1
-    have hF_fd : ∀ y ∈ Metric.ball x.1 r, HasFDerivAt F (ω y) y :=
-      fun y hy => hasFDerivAt_radialPrimitive Metric.isOpen_ball
-        ((convex_ball x.1 r).starConvex (Metric.mem_ball_self hr))
-        (hω.mono hball) (fun z hz => hclosed z (hball hz)) hy
+    have hsym_ball : ∀ y ∈ Metric.ball x.1 r, ∀ v w,
+        fderiv ℝ ω y v w = fderiv ℝ ω y w v :=
+      fun y hy => (extDeriv_toAltOneForm_eq_zero_iff
+        (((hω.mono hball).contDiffAt (Metric.isOpen_ball.mem_nhds hy)).differentiableAt one_ne_zero)).mp
+        (hclosed y (hball hy))
+    obtain ⟨F, hF_fd⟩ := (convex_ball x.1 r).exists_forall_hasFDerivAt_of_fderiv_symmetric
+      Metric.isOpen_ball ((hω.mono hball).differentiableOn one_ne_zero) hsym_ball
     refine ⟨Subtype.val ⁻¹' Metric.ball x.1 r, fun y => F y.1, Metric.mem_ball_self hr,
       Metric.isOpen_ball.preimage continuous_subtype_val, F, fun _ _ => rfl,
       fun y hy => hF_fd y.1 hy⟩
@@ -335,6 +337,30 @@ theorem openPathIntegral_eq_integral {U : Set E} (hU : IsOpen U) {ω : E → E �
     simp only [a, Nat.lt_succ_of_lt hk_lt, Nat.succ_lt_succ hk_lt, dite_true] at hs
     exact ⟨le_trans (unitInterval.nonneg _) hs.1, le_trans hs.2 (unitInterval.le_one _)⟩
 
+/-- Agreement of `openPathIntegral` with Mathlib'''s `curveIntegral` (`∫ᶜ x in γ.map Subtype.val, ω x`)
+along any `C¹` curve `Γ : ℝ → E` in `U` representing the path `γ`. -/
+theorem openPathIntegral_eq_curveIntegral {U : Set E} (hU : IsOpen U) {ω : E → E →L[ℝ] ℝ}
+    (hω : ContDiffOn ℝ 1 ω U) (hclosed : ∀ x ∈ U, extDeriv (toAltOneForm ω) x = 0)
+    {Γ : ℝ → E} (hΓ_mem : ∀ t ∈ Set.Icc (0 : ℝ) 1, Γ t ∈ U)
+    (hΓ_sm : ∀ t ∈ Set.Icc (0 : ℝ) 1, ContDiffAt ℝ 1 Γ t)
+    (γ : Path ⟨Γ 0, hΓ_mem 0 ⟨le_rfl, zero_le_one⟩⟩ ⟨Γ 1, hΓ_mem 1 ⟨zero_le_one, le_rfl⟩⟩)
+    (hγ : ∀ t : unitInterval, (γ t).1 = Γ t) :
+    openPathIntegral hU hω hclosed γ = ∫ᶜ x in γ.map continuous_subtype_val, ω x := by
+  rw [openPathIntegral_eq_integral hU hω hclosed hΓ_mem hΓ_sm γ hγ, curveIntegral_def]
+  refine intervalIntegral.integral_congr fun t ht => ?_
+  rw [Set.uIcc_of_le zero_le_one] at ht
+  have heqOn : Set.EqOn (γ.map continuous_subtype_val).extend Γ (Set.Icc (0 : ℝ) 1) := by
+    intro s hs
+    have hval : (γ.map continuous_subtype_val).extend s = (γ.map continuous_subtype_val) ⟨s, hs⟩ :=
+      Path.extend_apply (γ.map continuous_subtype_val) hs
+    exact hval.trans (hγ ⟨s, hs⟩)
+  have hderiv : derivWithin (γ.map continuous_subtype_val).extend (Set.Icc (0 : ℝ) 1) t =
+      deriv Γ t := by
+    rw [derivWithin_congr heqOn (heqOn ht)]
+    exact ((hΓ_sm t ht).differentiableAt one_ne_zero).hasDerivAt.hasDerivWithinAt.derivWithin
+      (uniqueDiffOn_Icc zero_lt_one t ht)
+  rw [curveIntegralFun_def, heqOn ht, hderiv]
+
 /-- Period homomorphism `FundamentalGroup U x₀ →* Multiplicative ℝ` of a `C¹` closed `1`-form `ω`
 on an open set `U ⊆ E`. -/
 noncomputable def openPeriodHom {U : Set E} (hU : IsOpen U) {ω : E → E →L[ℝ] ℝ}
@@ -466,15 +492,16 @@ theorem isExactOn_contDiffOn_iff_openPeriodHom_eq_one {U : Set E} (hU : IsOpen U
         ∀ y ∈ Metric.ball x r, F y = g y + c := by
       intro x hx
       obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hU x hx
-      let g : E → ℝ := radialPrimitive ω x
+      let g : E → ℝ := fun y => ∫ᶜ z in Path.segment x y, ω z
       have hstar : StarConvex ℝ x (Metric.ball x r) :=
         (convex_ball x r).starConvex (Metric.mem_ball_self hr)
       have hcl_ball : ∀ y ∈ Metric.ball x r, extDeriv (toAltOneForm ω) y = 0 :=
         fun y hy => hclosed y (hball hy)
       have hg_sm : ContDiffOn ℝ ((n + 1 : ℕ) : WithTop ℕ∞) g (Metric.ball x r) :=
-        contDiffOn_radialPrimitive Metric.isOpen_ball hstar hn (hω.mono hball) hcl_ball
+        contDiffOn_curveIntegral_segment_of_starConvex Metric.isOpen_ball hstar hn (hω.mono hball) hcl_ball
       have hg_fd : ∀ y ∈ Metric.ball x r, HasFDerivAt g (ω y) y :=
-        fun y hy => hasFDerivAt_radialPrimitive Metric.isOpen_ball hstar (hω1.mono hball) hcl_ball hy
+        fun y hy => hasFDerivAt_curveIntegral_segment_of_starConvex Metric.isOpen_ball hstar
+          (hω1.mono hball) hcl_ball hy
       let V : Set U := Subtype.val ⁻¹' Metric.ball x r
       have hV_open : IsOpen V := Metric.isOpen_ball.preimage continuous_subtype_val
       have hV_pc : IsPathConnected V := isPathConnected_preimage_ball hr hball

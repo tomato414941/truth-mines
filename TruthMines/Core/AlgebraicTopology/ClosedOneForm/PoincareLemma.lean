@@ -8,6 +8,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 public import Mathlib.Analysis.Convex.Star
+public import Mathlib.MeasureTheory.Integral.CurveIntegral.Basic
+public import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Topology.LocallyConstant.Basic
 
@@ -27,11 +29,10 @@ exterior derivative `extDeriv` and the converse that every exact `C¹` `1`-form 
   `extDeriv` on a `1`-form showing that `dω(x) = 0` is equivalent to symmetry of `fderiv ℝ ω x`.
 * `extDeriv_toAltOneForm_eq_zero_of_hasFDerivAt`: converse — every exact differentiable `1`-form
   is closed (`d(df) = 0`).
-* `radialPrimitive`: the radial line integral `f(x) = ∫ t in 0..1, ω (x₀ + t • (x - x₀)) (x - x₀)`.
-* `hasFDerivAt_radialPrimitive`, `contDiffOn_radialPrimitive`, `contDiffOn_infty_radialPrimitive`:
-  Poincaré lemma on any star-shaped open subset `U` of an arbitrary real normed space `E` (without
-  requiring finite dimensionality), proving `HasFDerivAt f (ω x) x` on `U` and `C^{n+1}` / `C^∞`
-  regularity.
+* `hasFDerivAt_curveIntegral_segment_of_starConvex`, `contDiffOn_curveIntegral_segment_of_starConvex`,
+  `contDiffOn_infty_curveIntegral_segment_of_starConvex`: star-shaped extension of Mathlib'''s
+  convex segment integral `fun x => ∫ᶜ y in Path.segment x₀ x, ω y` on any star-shaped open subset
+  `U` of an arbitrary real normed space `E`, proving `HasFDerivAt` and `C^{n+1}` / `C^∞` regularity.
 * `poincareLemma_starConvex`, `poincareLemma_convex`, `poincareLemma_ball`, and
   `poincareLemma_altOneForm_starConvex`: packaged exactness statements in both continuous-linear-map
   and `ContinuousAlternatingMap` (`extDeriv`) form.
@@ -184,15 +185,16 @@ section RadialPoincare
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- The radial line integral of a `1`-form `ω` from `x₀` to `x`:
-`radialPrimitive ω x₀ x = ∫ t in 0..1, ω (x₀ + t • (x - x₀)) (x - x₀)`. -/
-noncomputable def radialPrimitive (ω : E → E →L[ℝ] ℝ) (x₀ x : E) : ℝ :=
-  ∫ t in (0 : ℝ)..1, ω (x₀ + t • (x - x₀)) (x - x₀)
+/-- Express Mathlib'''s segment curve integral `∫ᶜ y in Path.segment x₀ x, ω y` explicitly as the
+radial interval integral `∫ t in 0..1, ω (x₀ + t • (x - x₀)) (x - x₀)`. -/
+private lemma curveIntegral_segment_eq_radial (ω : E → E →L[ℝ] ℝ) (x₀ x : E) :
+    ∫ᶜ y in Path.segment x₀ x, ω y = ∫ t in (0 : ℝ)..1, ω (x₀ + t • (x - x₀)) (x - x₀) := by
+  rw [curveIntegral_segment]
+  refine intervalIntegral.integral_congr fun t _ => ?_
+  simp only [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, add_comm]
 
-@[simp]
-lemma radialPrimitive_self (ω : E → E →L[ℝ] ℝ) (x₀ : E) :
-    radialPrimitive ω x₀ x₀ = 0 := by
-  simp [radialPrimitive]
+private lemma curveIntegral_segment_self (ω : E → E →L[ℝ] ℝ) (x₀ : E) :
+    ∫ᶜ y in Path.segment x₀ x₀, ω y = 0 := by simp
 
 /-- Compactness (tube-lemma) uniform bound on `U` along the segment `[0, 1]`: for a continuous map
 `G : E → ℝ → ℝ` on an open set containing `{x} × [0, 1]` and a star-shaped open set `U` at `x₀`,
@@ -268,13 +270,17 @@ private lemma exists_ball_segment_subset_and_bound
 (J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., GTM 218, Ch. 11, Theorem 11.49,
 generalized to arbitrary real normed spaces):
 If `U` is a star-shaped open subset of a real normed space `E`, and `ω : E → (E →L[ℝ] ℝ)` is
-`C¹` and closed on `U`, then `radialPrimitive ω x₀` has Fréchet derivative `ω x` at every `x ∈ U`. -/
-theorem hasFDerivAt_radialPrimitive
+`C¹` and closed on `U`, then `(fun y => ∫ᶜ z in Path.segment x₀ y, ω z)` has Fréchet derivative `ω x` at every `x ∈ U`. -/
+theorem hasFDerivAt_curveIntegral_segment_of_starConvex
     {U : Set E} (hU : IsOpen U) {x₀ : E} (hstar : StarConvex ℝ x₀ U)
     {ω : E → E →L[ℝ] ℝ} (hω : ContDiffOn ℝ 1 ω U)
     (hclosed : ∀ x ∈ U, extDeriv (toAltOneForm ω) x = 0)
     {x : E} (hx : x ∈ U) :
-    HasFDerivAt (radialPrimitive ω x₀) (ω x) x := by
+    HasFDerivAt (fun y => ∫ᶜ z in Path.segment x₀ y, ω z) (ω x) x := by
+  have hfun_eq : (fun y => ∫ᶜ z in Path.segment x₀ y, ω z) =
+      fun y => ∫ t in (0 : ℝ)..1, ω (x₀ + t • (y - x₀)) (y - x₀) := by
+    funext y; exact curveIntegral_segment_eq_radial ω x₀ y
+  rw [hfun_eq]
   let γ : E → ℝ → E := fun y t => x₀ + t • (y - x₀)
   let F : E → ℝ → ℝ := fun y t => ω (γ y t) (y - x₀)
   let F' : E → ℝ → E →L[ℝ] ℝ := fun y t =>
@@ -356,7 +362,7 @@ theorem hasFDerivAt_radialPrimitive
       ContinuousLinearMap.apply_apply, ContinuousLinearMap.flip_apply, ContinuousLinearMap.id_apply,
       smul_eq_mul, map_smul]
     ring
-  have hfd : HasFDerivAt (radialPrimitive ω x₀) (∫ t in (0 : ℝ)..1, F' x t) x :=
+  have hfd : HasFDerivAt (fun y => ∫ t in (0 : ℝ)..1, F y t) (∫ t in (0 : ℝ)..1, F' x t) x :=
     intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le
       (𝕜 := ℝ) hball_nhds hF_meas hF_int hF'_meas h_bound intervalIntegrable_const h_diff
   have hint_eq : (∫ t in (0 : ℝ)..1, F' x t) = ω x := by
@@ -394,33 +400,33 @@ theorem hasFDerivAt_radialPrimitive
     simp [g, γ]
   rwa [hint_eq] at hfd
 
-/-- Higher finite regularity of `radialPrimitive`: if `ω` is `C^n` (`1 ≤ n`) and closed on a
-star-shaped open set `U`, then `radialPrimitive ω x₀` is `C^{n+1}` on `U`. -/
-theorem contDiffOn_radialPrimitive
+/-- Higher finite regularity of Mathlib's segment curve integral: if `ω` is `C^n` (`1 ≤ n`) and closed on a
+star-shaped open set `U`, then `(fun y => ∫ᶜ z in Path.segment x₀ y, ω z)` is `C^{n+1}` on `U`. -/
+theorem contDiffOn_curveIntegral_segment_of_starConvex
     {U : Set E} (hU : IsOpen U) {x₀ : E} (hstar : StarConvex ℝ x₀ U)
     {ω : E → E →L[ℝ] ℝ} {n : ℕ} (hn : 1 ≤ n) (hω : ContDiffOn ℝ n ω U)
     (hclosed : ∀ x ∈ U, extDeriv (toAltOneForm ω) x = 0) :
-    ContDiffOn ℝ ((n + 1 : ℕ) : WithTop ℕ∞) (radialPrimitive ω x₀) U := by
+    ContDiffOn ℝ ((n + 1 : ℕ) : WithTop ℕ∞) ((fun y => ∫ᶜ z in Path.segment x₀ y, ω z)) U := by
   have hω1 : ContDiffOn ℝ 1 ω U := hω.of_le (by exact_mod_cast hn)
-  have hfd : ∀ x ∈ U, HasFDerivAt (radialPrimitive ω x₀) (ω x) x :=
-    fun x hx => hasFDerivAt_radialPrimitive hU hstar hω1 hclosed hx
+  have hfd : ∀ x ∈ U, HasFDerivAt ((fun y => ∫ᶜ z in Path.segment x₀ y, ω z)) (ω x) x :=
+    fun x hx => hasFDerivAt_curveIntegral_segment_of_starConvex hU hstar hω1 hclosed hx
   have hiff := contDiffOn_succ_iff_fderiv_of_isOpen (𝕜 := ℝ) (n := (n : WithTop ℕ∞)) hU
-    (f := radialPrimitive ω x₀)
+    (f := (fun y => ∫ᶜ z in Path.segment x₀ y, ω z))
   rw [Nat.cast_add, Nat.cast_one]
   refine hiff.mpr ⟨fun x hx => (hfd x hx).differentiableAt.differentiableWithinAt,
     fun h => (WithTop.coe_ne_top h).elim, ?_⟩
   exact hω.congr fun x hx => (hfd x hx).fderiv
 
 /-- Smoothness (`C^∞`) of `radialPrimitive`: if `ω` is smooth (`C^∞`) and closed on a star-shaped
-open set `U`, then `radialPrimitive ω x₀` is `C^∞` on `U`. -/
-theorem contDiffOn_infty_radialPrimitive
+open set `U`, then `(fun y => ∫ᶜ z in Path.segment x₀ y, ω z)` is `C^∞` on `U`. -/
+theorem contDiffOn_infty_curveIntegral_segment_of_starConvex
     {U : Set E} (hU : IsOpen U) {x₀ : E} (hstar : StarConvex ℝ x₀ U)
     {ω : E → E →L[ℝ] ℝ} (hω : ContDiffOn ℝ (⊤ : ℕ∞) ω U)
     (hclosed : ∀ x ∈ U, extDeriv (toAltOneForm ω) x = 0) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (radialPrimitive ω x₀) U := by
+    ContDiffOn ℝ (⊤ : ℕ∞) ((fun y => ∫ᶜ z in Path.segment x₀ y, ω z)) U := by
   have hω1 : ContDiffOn ℝ 1 ω U := hω.of_le (by simp)
-  have hfd : ∀ x ∈ U, HasFDerivAt (radialPrimitive ω x₀) (ω x) x :=
-    fun x hx => hasFDerivAt_radialPrimitive hU hstar hω1 hclosed hx
+  have hfd : ∀ x ∈ U, HasFDerivAt ((fun y => ∫ᶜ z in Path.segment x₀ y, ω z)) (ω x) x :=
+    fun x hx => hasFDerivAt_curveIntegral_segment_of_starConvex hU hstar hω1 hclosed hx
   refine (contDiffOn_infty_iff_fderiv_of_isOpen hU).mpr
     ⟨fun x hx => (hfd x hx).differentiableAt.differentiableWithinAt, ?_⟩
   exact hω.congr fun x hx => (hfd x hx).fderiv
@@ -433,35 +439,41 @@ theorem poincareLemma_starConvex
     {ω : E → E →L[ℝ] ℝ} (hω : ContDiffOn ℝ (⊤ : ℕ∞) ω U)
     (hclosed : ∀ x ∈ U, extDeriv (toAltOneForm ω) x = 0) :
     ∃ f : E → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) f U ∧ f x₀ = 0 ∧ ∀ x ∈ U, HasFDerivAt f (ω x) x :=
-  ⟨radialPrimitive ω x₀, contDiffOn_infty_radialPrimitive hU hstar hω hclosed,
-    radialPrimitive_self ω x₀,
-    fun _ hx => hasFDerivAt_radialPrimitive hU hstar (hω.of_le (by simp)) hclosed hx⟩
+  ⟨(fun y => ∫ᶜ z in Path.segment x₀ y, ω z), contDiffOn_infty_curveIntegral_segment_of_starConvex hU hstar hω hclosed,
+    curveIntegral_segment_self ω x₀,
+    fun _ hx => hasFDerivAt_curveIntegral_segment_of_starConvex hU hstar (hω.of_le (by simp)) hclosed hx⟩
 
-/-- **Poincaré Lemma on Convex Open Sets**: every smooth closed `1`-form on a convex open subset
-`U` of a real normed space `E` is exact on `U`. -/
+/-- **Poincaré Lemma on Convex Open Sets** (smooth regularity upgrade of Mathlib'''s
+`Convex.exists_forall_hasFDerivAt_of_fderiv_symmetric`): every smooth closed `1`-form on a convex
+open subset `U` of a real normed space `E` has a `C^∞` primitive on `U`. -/
 theorem poincareLemma_convex
     {U : Set E} (hU : IsOpen U) (hconv : Convex ℝ U)
     {ω : E → E →L[ℝ] ℝ} (hω : ContDiffOn ℝ (⊤ : ℕ∞) ω U)
     (hclosed : ∀ x ∈ U, extDeriv (toAltOneForm ω) x = 0) :
     ∃ f : E → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) f U ∧ ∀ x ∈ U, HasFDerivAt f (ω x) x := by
-  by_cases hne : U.Nonempty
-  · rcases hne with ⟨x₀, hx₀⟩
-    obtain ⟨f, hf_sm, _, hf_deriv⟩ := poincareLemma_starConvex hU (hconv.starConvex hx₀) hω hclosed
-    exact ⟨f, hf_sm, hf_deriv⟩
-  · rw [Set.not_nonempty_iff_eq_empty] at hne
-    subst hne
-    exact ⟨fun _ => 0, contDiffOn_const, fun _ hx => hx.elim⟩
+  have hsym : ∀ a ∈ U, ∀ x y, fderiv ℝ ω a x y = fderiv ℝ ω a y x := fun a ha =>
+    (extDeriv_toAltOneForm_eq_zero_iff
+      ((hω.contDiffAt (hU.mem_nhds ha)).differentiableAt (by simp))).mp (hclosed a ha)
+  obtain ⟨f, hf⟩ := hconv.exists_forall_hasFDerivAt_of_fderiv_symmetric hU
+    (hω.differentiableOn (by simp)) hsym
+  have hf_sm : ContDiffOn ℝ (⊤ : ℕ∞) f U :=
+    (contDiffOn_infty_iff_fderiv_of_isOpen hU).mpr
+      ⟨fun x hx => (hf x hx).differentiableAt.differentiableWithinAt,
+        hω.congr fun x hx => (hf x hx).fderiv⟩
+  exact ⟨f, hf_sm, hf⟩
 
-/-- **Poincaré Lemma on Open Balls**: every smooth closed `1`-form on `Metric.ball x₀ r` in a real
-normed space `E` has a smooth primitive vanishing at `x₀`. -/
+/-- **Poincaré Lemma on Open Balls** (derived from Mathlib'''s
+`Convex.exists_forall_hasFDerivAt_of_fderiv_symmetric`): every smooth closed `1`-form on
+`Metric.ball x₀ r` in a real normed space `E` has a smooth primitive vanishing at `x₀`. -/
 theorem poincareLemma_ball
-    {x₀ : E} {r : ℝ} (hr : 0 < r)
+    {x₀ : E} {r : ℝ} (_hr : 0 < r)
     {ω : E → E →L[ℝ] ℝ} (hω : ContDiffOn ℝ (⊤ : ℕ∞) ω (Metric.ball x₀ r))
     (hclosed : ∀ x ∈ Metric.ball x₀ r, extDeriv (toAltOneForm ω) x = 0) :
     ∃ f : E → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) f (Metric.ball x₀ r) ∧ f x₀ = 0 ∧
-      ∀ x ∈ Metric.ball x₀ r, HasFDerivAt f (ω x) x :=
-  poincareLemma_starConvex Metric.isOpen_ball
-    ((convex_ball x₀ r).starConvex (Metric.mem_ball_self hr)) hω hclosed
+      ∀ x ∈ Metric.ball x₀ r, HasFDerivAt f (ω x) x := by
+  obtain ⟨f, hf_sm, hf⟩ := poincareLemma_convex Metric.isOpen_ball (convex_ball x₀ r) hω hclosed
+  exact ⟨fun x => f x - f x₀, hf_sm.sub contDiffOn_const, sub_self _,
+    fun x hx => (hf x hx).sub_const (f x₀)⟩
 
 /-- **Poincaré Lemma in Mathlib's `extDeriv` Formulation**:
 If `α : E → E [⋀^Fin 1]→L[ℝ] ℝ` is a smooth `1`-form on a star-shaped open set `U` satisfying
