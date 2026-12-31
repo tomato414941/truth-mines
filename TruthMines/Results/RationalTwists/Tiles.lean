@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.RationalTwists.Area
 public import TruthMines.Results.RationalTwists.Tests
-public import TruthMines.Results.RationalTwists.Intervals
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormIntervals
 
 /-!
 # Disjoint cells with a fixed residue class
@@ -13,7 +13,7 @@ signs. Each cell has limiting density d²/m² in each residue class.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 open scoped Classical Topology
 
 noncomputable section

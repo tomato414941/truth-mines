@@ -19,13 +19,12 @@ There are no splitting or local-solubility assumptions.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes
 open scoped Classical Topology
 
 noncomputable section
 
 namespace IntegralTwists
-
 
 private lemma normalized {N : ℝ → ℝ} {a r c : ℝ} (hr : r < a)
     (h : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ D : ℝ, 1 ≤ D →

@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.RationalTwists.Directions
-public import TruthMines.Results.RationalTwists.Intervals
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormDirections
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormIntervals
 
 /-!
 # Lattice points near real roots in a prescribed residue class
@@ -13,7 +13,7 @@ take over.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
@@ -62,7 +62,7 @@ private lemma narrow {K : ℝ} {p : Point} {r : Direction} (hk : 0 < K) (hn : 3 
   field_simp
   linarith
 
-open IntegralTwists (geometric geometric_pos)
+open TruthMines.Core.NumberTheory.PowerFree.FiniteCounting (geometric geometric_pos)
 
 theorem sublevel_tail (hf : Simple F) (hn : F.natDegree ≤ n) (hu : n ≤ F.natDegree+1)
     (h6 : 6 ≤ n) :

@@ -20,7 +20,6 @@ noncomputable section
 
 namespace IntegralTwists
 
-
 private lemma rounding {R E E' b N t m B : ℝ} (hb : 0 ≤ b ∧ b ≤ 1) (hm : 0 ≤ m)
     (hm' : m ≤ 1) (hB : 0 ≤ B) (hN : t+B < N ∧ N ≤ t+B+1)
     (he : |R - (E + b*E')| ≤ 6*B+3) :

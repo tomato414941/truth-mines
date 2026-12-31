@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.RationalTwists.Transport
-public import TruthMines.Results.RationalTwists.Sizes
+public import TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 
 /-!
 # An averaged count including all square divisors
@@ -14,7 +14,7 @@ the moment comparison for power divisors.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section
