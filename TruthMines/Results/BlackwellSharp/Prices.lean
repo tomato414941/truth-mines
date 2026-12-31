@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BlackwellSharp.Support
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Rates
 
 /-!
 # From forecasts to directional rate bounds

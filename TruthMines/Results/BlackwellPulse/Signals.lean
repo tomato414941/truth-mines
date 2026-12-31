@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 
 /-!

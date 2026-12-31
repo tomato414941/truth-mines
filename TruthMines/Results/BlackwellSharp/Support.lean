@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.BlackwellConverse.Paths
-public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Rates
 
 /-!
 # Support lines by one-sided input prediction
@@ -20,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Sharp
 
-open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Finset Filter Real
+open Finset Filter Real
 open scoped Classical
 
 open Converse
