@@ -258,7 +258,7 @@ theorem intervalIntegrable_torus_prod_indicator {S : Set (UnitAddTorus (Fin 2))}
   have hjoint_meas : Measurable joint := by
     refine Finset.measurable_prod _ fun a _ => hfR_meas.comp ?_
     refine measurable_snd.add ?_
-    exact (continuous_torusProj.comp
+    exact ((TruthMines.Core.Geometry.EuclideanPeriodization.continuous_torusProj 2).comp
       ((continuous_const_smul c).comp
         (continuous_orthoMap_angle σ (p a)))).measurable.comp measurable_fst
   have hjoint_int : Integrable joint (μI.prod volume) := by
