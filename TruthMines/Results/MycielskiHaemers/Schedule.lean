@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Mycielski
 public import TruthMines.Results.MycielskiHaemers.Allocation
 public import TruthMines.Results.MycielskiHaemers.Balance
 
@@ -13,7 +14,7 @@ open Finset
 open scoped Classical
 namespace TruthMines.Results.MycielskiHaemers
 
-open Use
+open TruthMines.Core.Combinatorics Use
 
 variable {V : Type} {G : SimpleGraph V} {r a b : ℕ}
 

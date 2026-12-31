@@ -28,7 +28,7 @@ allows every positive number of layers. The nonempty vertex assumption
 ensures $t\ge1$. For the null graph the proposed denominator can vanish.
 
 * [Statement.lean](Statement.lean) (with helper lemmas in
-  [Basic.lean](Basic.lean)) defines `mycielski` with the numbering in
+  [Core Basic](../../Core/Combinatorics/FractionalHaemers/README.md)) defines `mycielski` with the numbering in
   Csonka's Definition 1 reversed. Layer 0 touches the apex. Layer $r$
   induces $G$. Between successive layers there are edges exactly for
   adjacent labels in $G$.

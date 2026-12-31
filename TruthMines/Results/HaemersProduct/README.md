@@ -72,7 +72,7 @@ under automorphisms, with repetitions. Take the direct sum of the
 arrangements over these automorphisms. Transitivity makes all three
 dimensions constant, say $x,s,b$. Work over the algebraic closure.
 
-* [Slice.lean](Slice.lean) intersects the entire arrangement with a
+* [Project.lean](Project.lean) intersects the entire arrangement with a
   common complement to the local intersections. Each pair becomes
   disjoint with dimensions $x-b,s-b$.
 * [Project.lean](Project.lean) takes the quotient by a common
@@ -109,7 +109,7 @@ Theorems `complete_factor` and `clique_threshold` in
 [Solution.lean](Solution.lean) (specified as `Claim.complete_factor` and
 `Claim.clique_threshold` in [Statement.lean](Statement.lean) under
 `TruthMines.Results.HaemersProduct`) use the factorized definition
-`MycielskiHaemers.bound` from [Bukh and Cox, Proposition 5](https://arxiv.org/abs/1802.00476)
+`TruthMines.Core.Combinatorics.FractionalHaemers.bound` from [Bukh and Cox, Proposition 5](https://arxiv.org/abs/1802.00476)
 applied to the complement. Each vertex of an $(n,d)$-representation
 has $d$ columns in dimension $n$ and $d$ rows pairing to the
 identity there and to zero across edges.

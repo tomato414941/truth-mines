@@ -14,7 +14,7 @@ open scoped Classical
 
 namespace TruthMines.Results.HaemersProduct
 
-open MycielskiHaemers
+open TruthMines.Core.Combinatorics.FractionalHaemers
 
 public theorem complete_factor.{u_1} : Claim.complete_factor.{u_1} := by
   intro V m _ _ G K _ hm

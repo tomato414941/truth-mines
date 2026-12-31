@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MycielskiHaemers.Basic
+public import TruthMines.Core.Combinatorics.FractionalHaemers.Basic
 public import Mathlib.Data.Matrix.Block
 
 /-! Block allocations for the upper bound. In one copy of the input
@@ -13,7 +13,7 @@ open Finset
 open scoped Classical
 namespace TruthMines.Results.MycielskiHaemers
 
-open Matrix
+open TruthMines.Core.Combinatorics.FractionalHaemers Matrix
 
 inductive Use (V : Type)
   | idle

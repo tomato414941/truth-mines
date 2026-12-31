@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MycielskiHaemers.Statement
+public import TruthMines.Core.Combinatorics.FractionalHaemers.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 
 /-!
@@ -17,20 +17,16 @@ open scoped Classical
 
 namespace TruthMines.Results.HaemersProduct
 
-open MycielskiHaemers
+open TruthMines.Core.Combinatorics.FractionalHaemers
 
 variable {V W : Type}
 
-/-- The categorical product with the complete graph on m labels. -/
-def withClique (G : SimpleGraph V) (m : ℕ) : SimpleGraph (V × Fin m) where
-  Adj x y := G.Adj x.1 y.1 ∧ x.2 ≠ y.2
-  symm.symm _ _ h := ⟨h.1.symm, h.2.symm⟩
-  loopless.irrefl _ h := h.2 rfl
+def categorical (G : SimpleGraph V) (H : SimpleGraph W) : SimpleGraph (V × W) :=
+  G.comap Prod.fst ⊓ H.comap Prod.snd
 
-def categorical (G : SimpleGraph V) (H : SimpleGraph W) : SimpleGraph (V × W) where
-  Adj x y := G.Adj x.1 y.1 ∧ H.Adj x.2 y.2
-  symm.symm _ _ h := ⟨h.1.symm, h.2.symm⟩
-  loopless.irrefl _ h := G.loopless.irrefl _ h.1
+/-- The categorical product with the complete graph on m labels. -/
+def withClique (G : SimpleGraph V) (m : ℕ) : SimpleGraph (V × Fin m) :=
+  categorical G ⊤
 
 def TransitiveOnVertices (G : SimpleGraph V) : Prop :=
   ∀ u v, ∃ σ : G ≃g G, σ u = v

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MycielskiHaemers.Operations
+public import TruthMines.Core.Combinatorics.FractionalHaemers.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.Data.Matrix.Composition
@@ -14,7 +14,7 @@ restriction of scalars multiplies demand and ambient size equally. -/
 
 open Finset
 open scoped Classical
-namespace TruthMines.Results.MycielskiHaemers
+namespace TruthMines.Core.Combinatorics.FractionalHaemers
 
 open Matrix
 
@@ -80,4 +80,9 @@ theorem bound_le_closure [Fintype V] (R : Rep G (AlgebraicClosure K) A B)
     mul_div_mul_right _ _ (by exact_mod_cast hpos.ne')] at b
   exact b
 
-end TruthMines.Results.MycielskiHaemers
+theorem closure_lower [Fintype V] : bound G K ≤ bound G (AlgebraicClosure K) := by
+  refine le_csInf (costs_nonempty _ _) ?_
+  rintro _ ⟨A, B, _, _, _, ha, ⟨R⟩, rfl⟩
+  exact bound_le_closure R ha
+
+end TruthMines.Core.Combinatorics.FractionalHaemers

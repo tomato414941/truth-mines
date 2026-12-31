@@ -13,7 +13,7 @@ open Finset
 open scoped Classical
 namespace TruthMines.Results.MycielskiHaemers
 
-open Matrix
+open TruthMines.Core.Combinatorics.FractionalHaemers TruthMines.Core.LinearAlgebra.SplitPair Matrix
 
 def width (a b r : ℕ) (i : Fin (r+1)) : ℕ :=
   a ^ (r - i.val) * (b-a) ^ i.val
@@ -61,8 +61,8 @@ theorem make_layers [Nonempty V] (R : Rep G K A B) (r : ℕ) :
         rw [Fintype.card_prod, Fintype.card_fin]; exact hn)
       let P := (R.copies (Fin m)).relabel f g
       exact ⟨P.X, P.Y, P.self, fun _ _ _ e => P.edge e⟩
-    · exact ⟨fun _ => (pick K (home c i))ᵀ, fun _ => pick K (home c i),
-        fun _ => pick_self (home_inj c i), fun e => (hi e).elim⟩
+    · exact ⟨fun _ => (rowSelector K (home c i))ᵀ, fun _ => rowSelector K (home c i),
+        fun _ => rowSelector_self (home_inj c i), fun e => (hi e).elim⟩
   choose X Y h h' using aux
   exact ⟨⟨X, Y, h, h'⟩⟩
 
