@@ -317,7 +317,7 @@ theorem finite_preimage_inter_of_isRegularValue {n : ℕ}
   rw [(hU_prop a ha_S).2] at hmem
   rwa [mem_singleton_iff.mp hmem]
 
-/-- **Heinz Integral Representation** (Fonseca–Gangbo Theorem 1.2; Deimling Ch. 1;
+/-- **Heinz Integral Representation** (Fonseca–Gangbo Ch. 1; Deimling Ch. 1;
 Outerelo–Ruiz Ch. IV §1): For bounded open `Ω ⊂ ℝⁿ`, `f ∈ C(closure Ω) ∩ C¹(Ω)`, and a
 regular value `y ∉ f '' frontier Ω`, there exists `δ > 0` such that for every continuous
 function `ρ : ℝⁿ → ℝ` with `Function.support ρ ⊆ ball 0 δ` and `∫ z, ρ z = 1`,

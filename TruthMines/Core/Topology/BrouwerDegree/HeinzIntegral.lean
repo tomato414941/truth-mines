@@ -75,21 +75,6 @@ private lemma tsupport_comp_sub_right {n : ℕ}
   rw [tsupport, h1, ← (Homeomorph.subRight y).preimage_closure]
   rfl
 
-/-- Helper: finite product of `ContDiffAt` real-valued functions is `ContDiffAt`. -/
-private lemma contDiffAt_finset_prod {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {m : WithTop ℕ∞} {x : E} (s : Finset ι) {g : ι → E → ℝ}
-    (hg : ∀ i ∈ s, ContDiffAt ℝ m (g i) x) :
-    ContDiffAt ℝ m (fun z => ∏ i ∈ s, g i z) x := by
-  induction s using Finset.induction_on with
-  | empty =>
-    simpa using (contDiffAt_const (c := (1 : ℝ)))
-  | insert a s ha ih =>
-    have hfun : (fun z => ∏ i ∈ insert a s, g i z) = fun z => g a z * ∏ i ∈ s, g i z := by
-      funext z; exact Finset.prod_insert ha
-    rw [hfun]
-    exact (hg a (Finset.mem_insert_self a s)).mul
-      (ih fun i hi => hg i (Finset.mem_insert_of_mem hi))
-
 /-- Helper: `cofactorVector f v` is `C¹` at `x` whenever `f` is `C²` at `x` and `v` is `C¹`
 at `f x`. -/
 private lemma contDiffAt_cofactorVector {n : ℕ}
@@ -117,7 +102,7 @@ private lemma contDiffAt_cofactorVector {n : ℕ}
       ext z; exact Matrix.det_apply' _
     rw [hdet]
     refine ContDiffAt.sum fun σ _ => ContDiffAt.mul contDiffAt_const ?_
-    refine contDiffAt_finset_prod Finset.univ fun r _ => ?_
+    refine contDiffAt_prod fun r _ => ?_
     by_cases hri : σ r = i
     · have hconst : (fun z => ((jacobianMatrix f z).updateRow i (Pi.single j 1)) (σ r) r) =
           fun _ => Pi.single (M := fun _ => ℝ) j 1 r := by
@@ -187,7 +172,7 @@ private lemma integrableOn_heinz_integrand {n : ℕ}
     exact Filter.Eventually.of_forall hzero_diff
   exact (integrable_zero _ _ _).congr hae.symm
 
-/-- **Heinz Vanishing Lemma** (Fonseca–Gangbo Theorem 1.19; Deimling Ch. 1; Outerelo–Ruiz Ch. IV):
+/-- **Heinz Vanishing Lemma** (Fonseca–Gangbo Ch. 1; Deimling Ch. 1; Outerelo–Ruiz Ch. IV):
 If `Ω ⊂ ℝⁿ` is bounded and open, `f ∈ C(closure Ω) ∩ C²(Ω)`, `Metric.ball c r` is disjoint from
 `f '' frontier Ω`, and `φ` is smooth with `tsupport φ ⊆ Metric.ball c r` and `∫ z, φ z = 0`,
 then `∫ x in Ω, φ (f x) * (fderiv ℝ f x).det = 0`. -/
@@ -542,7 +527,7 @@ theorem smoothDegree_eq_of_ball_disjoint {n : ℕ}
 
 /-! ### Smooth Homotopy Invariance -/
 
-/-- **Smooth Homotopy Invariance** (Fonseca–Gangbo Theorem 1.21; Deimling Ch. 1;
+/-- **Smooth Homotopy Invariance** (Fonseca–Gangbo Ch. 1; Deimling Ch. 1;
 Outerelo–Ruiz Ch. IV):
 If `H : ℝ × ℝⁿ → ℝⁿ` is continuous on `[0, 1] × closure Ω`, each slice `H (t, ·)` is `C²` on `Ω`,
 the spatial derivative `(t, x) ↦ D_x H(t, x)` is continuous on `[0, 1] × Ω`, and

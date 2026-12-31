@@ -23,17 +23,18 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Topology.MetricSpace.ProperSpace
+import TruthMines.Core.Analysis.ParametricIntervalIntegral
 
 /-!
 # Smooth Divergence Surjectivity on Open Boxes and Open Balls
 
 This module proves that on any open box or open ball in `EuclideanSpace ℝ (Fin n)`, every smooth
 compactly supported scalar function `φ` with `∫ x, φ x = 0` is the divergence of a smooth
-compactly supported vector field `v` supported in the same box or ball (Fonseca–Gangbo Lemma 1.18;
+compactly supported vector field `v` supported in the same box or ball (Fonseca–Gangbo Ch. 1;
 Deimling Ch. 1; Outerelo–Ruiz Ch. IV §1):
 
-1. `contDiff_parametric_intervalIntegral` and `contDiff_parametric_intervalIntegral_right`:
-   smoothness (`C^∞`) of fixed- and variable-upper-limit parametric interval integrals.
+1. `contDiff_parametric_intervalIntegral_right`: smoothness (`C^∞`) of variable-upper-limit
+   parametric interval integrals (via `TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim`).
 2. `exists_divergence_eq_on_box`: inductive proof on open coordinate boxes `openBox a b`.
 3. `exists_divergence_eq_on_ball`: extension to any open ball `Metric.ball c r` via a finite
    smooth partition of unity on `tsupport φ` and straight-line chains of overlapping cubes.
@@ -105,75 +106,11 @@ lemma closedBall_subset_openCube {n : ℕ} (p : EuclideanSpace ℝ (Fin n)) {r s
 
 /-! ### Smoothness of Parametric Interval Integrals -/
 
-/-- A parametric interval integral `x ↦ ∫ t in a..b, g (x, t)` of a `C^k` function `g` on a
-proper normed space `E` is `C^k` (for every finite `k : ℕ`). -/
-private lemma contDiff_parametric_intervalIntegral_nat
-    {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
-    (a b : ℝ) :
-    ∀ (k : ℕ) {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-      {g : E × ℝ → F}, ContDiff ℝ k g →
-      ContDiff ℝ k (fun x => ∫ t in a..b, g (x, t)) := by
-  intro k
-  induction k with
-  | zero =>
-    intro F _ _ _ g hg
-    rw [Nat.cast_zero, contDiff_zero] at hg ⊢
-    exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-      (f := fun x t => g (x, t)) hg a b
-  | succ k ih =>
-    intro F _ _ _ g hg
-    have hg_cont : Continuous g := hg.continuous
-    have hg_diff : Differentiable ℝ g := hg.differentiable (by simp)
-    let G : E × ℝ → E →L[ℝ] F := fun p => (fderiv ℝ g p).comp (ContinuousLinearMap.inl ℝ E ℝ)
-    have hG_cd : ContDiff ℝ k G := by
-      have hfd : ContDiff ℝ k (fderiv ℝ g) := hg.fderiv_right (by norm_cast)
-      exact ((ContinuousLinearMap.compL ℝ E (E × ℝ) F).flip
-        (ContinuousLinearMap.inl ℝ E ℝ)).contDiff.comp hfd
-    have hG_cont : Continuous G := hG_cd.continuous
-    have hfd_eq : ∀ x₀ : E,
-        HasFDerivAt (fun x => ∫ t in a..b, g (x, t)) (∫ t in a..b, G (x₀, t)) x₀ := by
-      intro x₀
-      have hcomp : IsCompact (closedBall x₀ 1 ×ˢ uIcc a b) :=
-        (isCompact_closedBall x₀ 1).prod isCompact_uIcc
-      obtain ⟨M, hM⟩ := hcomp.exists_bound_of_continuousOn hG_cont.continuousOn
-      refine hasFDerivAt_integral_of_dominated_of_fderiv_le''
-        (s := closedBall x₀ 1) (F := fun x t => g (x, t)) (F' := fun x t => G (x, t))
-        (bound := fun _ => M) (closedBall_mem_nhds x₀ zero_lt_one)
-        (Filter.Eventually.of_forall fun x =>
-          (hg_cont.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable)
-        ((hg_cont.comp (continuous_const.prodMk continuous_id)).intervalIntegrable a b)
-        ((hG_cont.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable)
-        (by
-          rw [ae_restrict_iff' measurableSet_uIoc]
-          exact Filter.Eventually.of_forall fun t ht x hx =>
-            hM (x, t) ⟨hx, uIoc_subset_uIcc ht⟩)
-        intervalIntegrable_const
-        (Filter.Eventually.of_forall fun t x _ => by
-          have h1 : HasFDerivAt (fun y : E => (y, t)) (ContinuousLinearMap.inl ℝ E ℝ) x :=
-            hasFDerivAt_prodMk_left x t
-          exact (hg_diff (x, t)).hasFDerivAt.comp x h1)
-    have hdiff_int : Differentiable ℝ (fun x => ∫ t in a..b, g (x, t)) :=
-      fun x₀ => (hfd_eq x₀).differentiableAt
-    have hfd_fun : fderiv ℝ (fun x => ∫ t in a..b, g (x, t)) = fun x => ∫ t in a..b, G (x, t) := by
-      ext x₀; rw [(hfd_eq x₀).fderiv]
-    rw [Nat.cast_add, Nat.cast_one, contDiff_succ_iff_fderiv]
-    refine ⟨hdiff_int, fun h => absurd h (by simp), ?_⟩
-    rw [hfd_fun]
-    exact ih hG_cd
-
-/-- A parametric interval integral `x ↦ ∫ t in a..b, g (x, t)` of a smooth (`C^∞`) function
-on a proper normed space is smooth (`C^∞`). -/
-private lemma contDiff_parametric_intervalIntegral
-    {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-    (a b : ℝ) {g : E × ℝ → F} (hg : ContDiff ℝ (⊤ : ℕ∞) g) :
-    ContDiff ℝ (⊤ : ℕ∞) (fun x => ∫ t in a..b, g (x, t)) :=
-  contDiff_infty.mpr fun k => contDiff_parametric_intervalIntegral_nat a b k (hg.of_le (by simp))
-
 /-- A variable-upper-limit parametric interval integral `(x, s) ↦ ∫ t in a..s, g (x, t)` of a
-smooth (`C^∞`) function is smooth (`C^∞`), proved via the linear substitution `t = (s - a) * u + a`. -/
+smooth (`C^∞`) function is smooth (`C^∞`), proved via the linear substitution `t = (s - a) * u + a`
+and `TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim`. -/
 private lemma contDiff_parametric_intervalIntegral_right
-    {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
+    {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (a : ℝ) {g : E × ℝ → ℝ} (hg : ContDiff ℝ (⊤ : ℕ∞) g) :
     ContDiff ℝ (⊤ : ℕ∞) (fun p : E × ℝ => ∫ t in a..p.2, g (p.1, t)) := by
   have heq : (fun p : E × ℝ => ∫ t in a..p.2, g (p.1, t)) =
@@ -190,7 +127,9 @@ private lemma contDiff_parametric_intervalIntegral_right
     refine hg.comp ?_
     refine ContDiff.prodMk (contDiff_fst.comp contDiff_fst) ?_
     exact (((contDiff_snd.comp contDiff_fst).sub contDiff_const).mul contDiff_snd).add contDiff_const
-  exact h1.mul (contDiff_parametric_intervalIntegral (0 : ℝ) 1 hinner)
+  exact h1.mul (contDiffOn_univ.mp
+    (TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim
+      (U := Set.univ) isOpen_univ (zero_le_one (α := ℝ)) zero_lt_one hinner.contDiffOn))
 
 /-! ### Directional Derivative & Dimension-Splitting Helpers -/
 
@@ -291,7 +230,7 @@ private lemma exists_closed_subbox_of_compact {n : ℕ} {a b : Fin n → ℝ}
 
 /-! ### Box Divergence Surjectivity -/
 
-/-- **Box Divergence Surjectivity** (Fonseca–Gangbo Lemma 1.18; Outerelo–Ruiz Ch. IV §1):
+/-- **Box Divergence Surjectivity** (Fonseca–Gangbo Ch. 1; Outerelo–Ruiz Ch. IV §1):
 On any nonempty open box `openBox a b ⊂ ℝⁿ`, every smooth function `φ` with
 `tsupport φ ⊆ openBox a b` and `∫ x, φ x = 0` is the divergence of a smooth vector field `v`
 with `tsupport v ⊆ openBox a b`. -/
@@ -368,7 +307,9 @@ theorem exists_divergence_eq_on_box :
       hφ_cd.comp (e.symm.contDiff.comp (contDiff_snd.prodMk contDiff_fst))
     let ψ : EuclideanSpace ℝ (Fin n) → ℝ := fun y => ∫ t in (a 0)..(b 0), φ_slice (y, t)
     have hψ_cd : ContDiff ℝ (⊤ : ℕ∞) ψ :=
-      contDiff_parametric_intervalIntegral (a 0) (b 0) hφ_slice_cd
+      contDiffOn_univ.mp
+        (TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim
+          (U := Set.univ) isOpen_univ (hab 0).le zero_lt_one hφ_slice_cd.contDiffOn)
     have hφ_slice_zero_t : ∀ y t, t ∉ Icc (a₁ 0) (b₁ 0) → φ_slice (y, t) = 0 := by
       intro y t ht
       dsimp only [φ_slice]
@@ -887,7 +828,7 @@ private lemma exists_divergence_eq_sub_center_bump {n : ℕ}
       hw_init_div x, hw_chain_div x, hw_end_div x]
     ring
 
-/-- **Ball Divergence Surjectivity** (Fonseca–Gangbo Lemma 1.18; Deimling Ch. 1;
+/-- **Ball Divergence Surjectivity** (Fonseca–Gangbo Ch. 1; Deimling Ch. 1;
 Outerelo–Ruiz Ch. IV §1): On any open ball `Metric.ball c r ⊂ ℝⁿ` (`r > 0`), every smooth
 function `φ` with `tsupport φ ⊆ Metric.ball c r` and `∫ x, φ x = 0` equals `divergence v` for a
 smooth vector field `v` with `tsupport v ⊆ Metric.ball c r`. -/

@@ -33,7 +33,7 @@ Sperner's lemma in `TruthMines/Core/Topology/BrouwerFixedPoint.lean`; we do not 
 
 ## References
 
-- I. Fonseca and W. Gangbo, *Degree Theory in Analysis and Applications*, Ch. 2.
+- I. Fonseca and W. Gangbo, *Degree Theory in Analysis and Applications*, Chs. 2–3.
 - K. Deimling, *Nonlinear Functional Analysis*, Ch. 1, §3.
 - J. W. Milnor, *Topology from the Differentiable Viewpoint*.
 -/
@@ -339,7 +339,9 @@ theorem hairy_ball_theorem_subtype {k : ℕ}
 
 /-- **Brouwer No-Retraction Theorem**: For every `n : ℕ`, there is no continuous retraction from
 the closed unit ball `Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) 1` onto the unit sphere
-`Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1`. -/
+`Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1`. (See also `brouwer_fixed_point_closedBall` in
+`TruthMines/Core/Topology/SchauderFixedPoint/CompactConvexBrouwer.lean` for the fixed-point
+consequence on closed balls.) -/
 theorem no_retraction_closedBall_sphere {n : ℕ}
     {r : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (hr_cont : ContinuousOn r (Metric.closedBall 0 1))
@@ -372,7 +374,7 @@ theorem no_retraction_closedBall_sphere {n : ℕ}
 
 /-! ### Acute-Angle Zero Existence and Coercive Surjectivity -/
 
-/-- **Acute-Angle Theorem** (Deimling Thm. 3.1 / Fonseca–Gangbo Cor. 2.3):
+/-- **Acute-Angle Theorem** (Deimling Ch. 1 §3; Fonseca–Gangbo Ch. 2):
 If `f` is continuous on `Metric.closedBall 0 r` (`r > 0`) and `0 ≤ ⟪x, f x⟫_ℝ` for all
 `x ∈ Metric.sphere 0 r`, then `f` has a zero in `Metric.closedBall 0 r`. -/
 theorem exists_zero_of_inner_nonneg {n : ℕ} {r : ℝ} (hr : 0 < r)

@@ -27,10 +27,10 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Topology.MetricSpace.ProperSpace
 
 /-!
-# Piola Identity, Divergence Theorem, and Ball/Box Divergence Surjectivity
+# Piola Identity and Compactly Supported Divergence Theorem
 
-This module provides the PDE and calculus infrastructure for Heinz's analytic proof of Brouwer
-degree invariance (Fonseca–Gangbo Ch. 1; Deimling Ch. 1; Outerelo–Ruiz Ch. IV §1):
+This module provides the divergence theorem and Piola cofactor identity for Heinz's analytic proof
+of Brouwer degree invariance (Fonseca–Gangbo Ch. 1; Deimling Ch. 1; Outerelo–Ruiz Ch. IV §1):
 
 1. `divergence`: the divergence `∑ i, ∂_i v_i(x)` of a vector field on `EuclideanSpace ℝ (Fin n)`.
 2. `integral_divergence_eq_zero`: for any compactly supported `C¹` vector field `v`,
@@ -39,9 +39,6 @@ degree invariance (Fonseca–Gangbo Ch. 1; Deimling Ch. 1; Outerelo–Ruiz Ch. I
 3. `piola_adjugate_divergence_eq_zero` and `piola_identity`: for `f ∈ C²` and `v ∈ C¹`,
    `divergence (cofactorVector f v) x = divergence v (f x) * (fderiv ℝ f x).det`, proved from
    `Matrix.mul_adjugate`, `Matrix.adjugate_apply`, and `ContDiffAt.isSymmSndFDerivAt`.
-4. `exists_divergence_eq_on_box` and `exists_divergence_eq_on_ball`: on any open box or open ball,
-   every smooth compactly supported scalar function `φ` with `∫ φ = 0` is the divergence of a
-   smooth compactly supported vector field `v` supported in the same box or ball.
 -/
 
 set_option autoImplicit false
@@ -229,31 +226,6 @@ theorem integral_divergence_eq_zero {n : ℕ}
 
 /-! ### Piola Identity -/
 
-/-- Product rule for `HasFDerivAt` on a finite product of scalar functions. -/
-private lemma hasFDerivAt_finset_prod {ι E : Type*} [DecidableEq ι]
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (s : Finset ι) {g : ι → E → ℝ} {g' : ι → E →L[ℝ] ℝ} {x : E}
-    (hg : ∀ i ∈ s, HasFDerivAt (g i) (g' i) x) :
-    HasFDerivAt (fun z => ∏ i ∈ s, g i z)
-      (∑ i ∈ s, (∏ j ∈ s.erase i, g j x) • g' i) x := by
-  induction s using Finset.induction_on with
-  | empty =>
-    simpa using hasFDerivAt_const (1 : ℝ) x
-  | insert a s ha ih =>
-    have hga : HasFDerivAt (g a) (g' a) x := hg a (Finset.mem_insert_self a s)
-    have hgs := ih (fun i hi => hg i (Finset.mem_insert_of_mem hi))
-    have hmul := hga.fun_mul hgs
-    have hfun : (fun z => ∏ i ∈ insert a s, g i z) = fun z => g a z * ∏ i ∈ s, g i z := by
-      ext z; exact Finset.prod_insert ha
-    rw [hfun]
-    convert hmul using 1
-    rw [Finset.sum_insert ha, Finset.erase_insert ha, Finset.smul_sum, add_comm]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro i hi
-    have hne : i ≠ a := fun h => ha (h ▸ hi)
-    rw [Finset.erase_insert_of_ne hne.symm, Finset.prod_insert (by simp [ha]), smul_smul]
-
 /-- Explicit Leibniz expansion of the `(j, i)` entry of `A.adjugate`. -/
 private lemma adjugate_apply_eq_sum_filter {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) :
     A.adjugate j i =
@@ -324,7 +296,7 @@ theorem piola_adjugate_divergence_eq_zero {n : ℕ}
                   (fderiv ℝ (fderiv ℝ f) x))) x := by
       apply HasFDerivAt.fun_sum
       intro σ _
-      exact (hasFDerivAt_finset_prod (Finset.univ.erase i)
+      exact (HasFDerivAt.finsetProd (u := Finset.univ.erase i)
         (fun r _ => hasFDerivAt_jacobianMatrix_entry hf r (σ r))).const_mul _
     rw [hfd.fderiv]
     simp only [FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply,
@@ -415,7 +387,7 @@ theorem piola_adjugate_divergence_eq_zero {n : ℕ}
       _ = -(∑ σ : Equiv.Perm (Fin n), T σ) := Finset.sum_neg_distrib (f := T)
   linarith
 
-/-- **Piola Identity** (Fonseca–Gangbo Lemma 1.15; Deimling Ch. 1; Outerelo–Ruiz Ch. IV):
+/-- **Piola Identity** (Fonseca–Gangbo Ch. 1; Deimling Ch. 1; Outerelo–Ruiz Ch. IV):
 If `f` is `C²` at `x` and `v` is `C¹` at `f x`, then
 `divergence (cofactorVector f v) x = divergence v (f x) * (fderiv ℝ f x).det`. -/
 theorem piola_identity {n : ℕ}
@@ -434,7 +406,7 @@ theorem piola_identity {n : ℕ}
       ext z; exact adjugate_apply_eq_sum_filter (jacobianMatrix f z) i j
     rw [hfun]
     exact (HasFDerivAt.fun_sum fun σ _ =>
-      (hasFDerivAt_finset_prod (Finset.univ.erase i)
+      (HasFDerivAt.finsetProd (u := Finset.univ.erase i)
         (fun r _ => hasFDerivAt_jacobianMatrix_entry hf r (σ r))).const_mul _).differentiableAt
   have hvf_diff : ∀ i : Fin n, DifferentiableAt ℝ (fun z => v (f z) i) x := by
     intro i
