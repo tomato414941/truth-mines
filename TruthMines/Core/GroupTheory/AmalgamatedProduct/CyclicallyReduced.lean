@@ -22,7 +22,7 @@ theory of syllable length, cyclically reduced words, and Solitar's conjugacy the
   `PushoutI.Reduced` word representing the element.
 * `IsCyclicallyReduced`: predicate for a `PushoutI.Reduced` word whose first and last letters
   lie in distinct factors whenever the length is at least `2`.
-* `exists_conj_cyclicallyReduced`: every element of `Monoid.PushoutI φ` is conjugate either to
+* `exists_conj_base_or_of_or_cyclicallyReduced`: every element of `Monoid.PushoutI φ` is conjugate either to
   an element of `(base φ).range`, an element of `(PushoutI.of i).range`, or `ofCoprodI w.prod`
   for a cyclically reduced word `w` of length at least `2`.
 * `syllableLength_pow_of_cyclicallyReduced`, `not_isOfFinOrder_of_cyclicallyReduced`: for a
@@ -692,27 +692,16 @@ theorem exists_conj_base_or_of_or_cyclicallyReduced (hφ : ∀ i, Function.Injec
 
 /-! ### Cyclic Permutations of Cyclically Reduced Words -/
 
-/-- One-step left cyclic rotation of a list: `a :: t ↦ t ++ [a]`. -/
-def listRot1 {α : Type*} : List α → List α
-  | [] => []
-  | a :: t => t ++ [a]
-
-lemma listRot1_eq_rotate_one {α : Type*} (l : List α) : listRot1 l = l.rotate 1 := by
-  cases l with
-  | nil => simp [listRot1]
-  | cons a t => simp [listRot1, List.rotate_cons_succ]
-
 omit [∀ i, Group (G i)] in
-lemma isChain_rotate_one {l : List (Σ i, G i)}
+private lemma isChain_rotate_one {l : List (Σ i, G i)}
     (hch : l.IsChain (fun a b => a.1 ≠ b.1))
     (hends : ∀ a ∈ l.head?, ∀ b ∈ l.getLast?, a.1 ≠ b.1) :
     (l.rotate 1).IsChain (fun a b => a.1 ≠ b.1) ∧
       (∀ a ∈ (l.rotate 1).head?, ∀ b ∈ (l.rotate 1).getLast?, a.1 ≠ b.1) := by
-  rw [← listRot1_eq_rotate_one]
   cases l with
-  | nil => simp [listRot1]
+  | nil => simp
   | cons a t =>
-    simp only [listRot1]
+    simp only [List.rotate_cons_succ, List.rotate_zero]
     cases t with
     | nil =>
       simp only [List.nil_append, List.isChain_singleton, true_and]
@@ -792,14 +781,14 @@ lemma isConj_listProd_rotate (l : List (Σ i, G i)) (k : ℕ) :
   induction k with
   | zero => simpa only [List.rotate_zero] using IsConj.refl (listProd (φ := φ) l)
   | succ m ih =>
-    rw [← List.rotate_rotate, ← listRot1_eq_rotate_one]
+    rw [← List.rotate_rotate]
     refine IsConj.trans ?_ ih
     cases h : l.rotate m with
-    | nil => simp [listRot1]
+    | nil => simp
     | cons a t =>
       rw [isConj_iff]
       refine ⟨PushoutI.of a.1 a.2, ?_⟩
-      simp [listRot1, mul_assoc]
+      simp [List.rotate_cons_succ, List.rotate_zero, mul_assoc]
 
 lemma isConj_ofCoprodI_cyclicRotate {w : Word G} (hw : IsCyclicallyReduced φ w)
     (hlen : 2 ≤ w.toList.length) (k : ℕ) :
@@ -926,8 +915,8 @@ theorem solitar_conjugacy_core (hφ : ∀ i, Function.Injective (φ i))
           have hrot1 : ofCoprodI (φ := φ) (cyclicRotate hw hlen (k + 1)).prod =
               listProd tailW * PushoutI.of firstW.1 firstW.2 := by
             rw [← cyclicRotate_add hw hlen k 1, ofCoprodI_word_prod, cyclicRotate_toList,
-              ← listRot1_eq_rotate_one, show (cyclicRotate hw hlen k).toList = firstW :: tailW from hw'_head_eq]
-            simp [listRot1]
+              show (cyclicRotate hw hlen k).toList = firstW :: tailW from hw'_head_eq]
+            simp [List.rotate_cons_succ, List.rotate_zero]
           have hconj' : u' * ofCoprodI (cyclicRotate hw hlen (k + 1)).prod * u'⁻¹ = y := by
             rw [← huy', hu_eq, hrot1, ofCoprodI_word_prod w', hw'_head_eq, listProd_cons]
             have hinv_a : (PushoutI.of (φ := φ) lastP.1 lastP.2)⁻¹ =

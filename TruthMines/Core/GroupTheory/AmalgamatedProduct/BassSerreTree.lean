@@ -3,6 +3,8 @@ module
 
 public import Mathlib.GroupTheory.PushoutI
 public import Mathlib.GroupTheory.Coset.Defs
+public import Mathlib.Algebra.Group.Action.Sigma
+public import Mathlib.Algebra.Group.Action.Sum
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
@@ -17,10 +19,10 @@ the foundational Bass–Serre theory of amalgamated free products (Serre, *Trees
 ## Main Definitions and Results
 
 * `exists_fixed_vertex_of_finite_action_on_tree` (**Serre's Fixed-Point Theorem**, Serre, *Trees*,
-  Ch. I §4.3, Prop. 19): every finite group acting on a `SimpleGraph.IsTree` by graph automorphisms
+  Ch. I §4.3): every finite group acting on a `SimpleGraph.IsTree` by graph automorphisms
   without edge inversions fixes a vertex.
 * `BassSerreVertex`, `bassSerreGraph` (**Bass–Serre Tree of `Monoid.PushoutI φ`**, Serre, *Trees*,
-  Ch. I §§4.1, 4.5, Thm. 7): the bipartite coset graph on
+  Ch. I §4.1 Thm. 7 & §4.5 Thm. 9): the bipartite coset graph on
   `(PushoutI φ ⧸ (base φ).range) ⊕ (Σ i : ι, PushoutI φ ⧸ (PushoutI.of i).range)` with edges
   connecting `Sum.inl (x · H)` to `Sum.inr ⟨i, x · G i⟩`.
 * `bassSerreGraph_isTree`: `(bassSerreGraph φ).IsTree`, proved via generation of `PushoutI φ` by
@@ -28,7 +30,7 @@ the foundational Bass–Serre theory of amalgamated free products (Serre, *Trees
 * Left `PushoutI φ`-action on `BassSerreVertex φ` by graph automorphisms without edge inversions,
   together with exact vertex stabilizer characterizations.
 * `exists_conj_le_of_range_of_finite` (**Serre's Finite Subgroup Theorem**, Serre, *Trees*,
-  Ch. I §4.3, Thm. 8): every finite subgroup `K ≤ Monoid.PushoutI φ` (with `[Nonempty ι]`) is
+  Ch. I §4.3): every finite subgroup `K ≤ Monoid.PushoutI φ` (with `[Nonempty ι]`) is
   conjugate into some factor `(PushoutI.of i).range`.
 -/
 
@@ -361,7 +363,9 @@ def bassSerreAdj (u v : BassSerreVertex φ) : Prop :=
   | Sum.inr ⟨i, d⟩, Sum.inl c => bassSerreProj (φ := φ) i c = d
   | _, _ => False
 
-/-- The Bass–Serre graph of `Monoid.PushoutI φ` (Serre, *Trees*, Ch. I §§4.1, 4.5). -/
+/-- The Bass–Serre graph of `Monoid.PushoutI φ` (Serre, *Trees*, Ch. I §4.1 Thm. 7 & §4.5 Thm. 9):
+the bipartite tree associated to the star of groups with central group `H` (for two factors, the
+barycentric subdivision of Serre's segment-quotient tree). -/
 def bassSerreGraph (φ : ∀ i, H →* G i) : SimpleGraph (BassSerreVertex φ) where
   Adj := bassSerreAdj
   symm := ⟨by rintro (c | ⟨i, d⟩) (c' | ⟨j, d'⟩) h <;> exact h⟩
@@ -393,31 +397,6 @@ lemma bassSerreGraph_adj_inl_inr_iff_exists (c : PushoutI φ ⧸ (base φ).range
   · rintro ⟨x, hxa, hxb⟩
     rw [← hxa, ← hxb]
     rfl
-
-/-- Left `PushoutI φ`-action on `BassSerreVertex φ` by left multiplication on cosets. -/
-instance bassSerreMulAction : MulAction (PushoutI φ) (BassSerreVertex φ) where
-  smul g v := match v with
-    | Sum.inl c => Sum.inl (g • c)
-    | Sum.inr ⟨i, d⟩ => Sum.inr ⟨i, g • d⟩
-  one_smul v := by
-    cases v with
-    | inl c => exact congrArg Sum.inl (one_smul _ c)
-    | inr p => cases p with | mk i d =>
-      exact congrArg (fun d' => (Sum.inr ⟨i, d'⟩ : BassSerreVertex φ)) (one_smul _ d)
-  mul_smul g₁ g₂ v := by
-    cases v with
-    | inl c => exact congrArg Sum.inl (mul_smul g₁ g₂ c)
-    | inr p => cases p with | mk i d =>
-      exact congrArg (fun d' => (Sum.inr ⟨i, d'⟩ : BassSerreVertex φ)) (mul_smul g₁ g₂ d)
-
-@[simp]
-lemma bassSerre_smul_inl (g : PushoutI φ) (c : PushoutI φ ⧸ (base φ).range) :
-    g • (Sum.inl c : BassSerreVertex φ) = Sum.inl (g • c) := rfl
-
-@[simp]
-lemma bassSerre_smul_inr (g : PushoutI φ) (i : ι)
-    (d : PushoutI φ ⧸ (PushoutI.of (φ := φ) i).range) :
-    g • (Sum.inr ⟨i, d⟩ : BassSerreVertex φ) = Sum.inr ⟨i, g • d⟩ := rfl
 
 /-- The left `PushoutI φ`-action preserves adjacency in `bassSerreGraph φ`. -/
 lemma bassSerre_smul_adj (g : PushoutI φ) ⦃u v : BassSerreVertex φ⦄
@@ -460,7 +439,7 @@ lemma mem_stabilizer_inl_iff (g x : PushoutI φ) :
     g • (Sum.inl (QuotientGroup.mk x : PushoutI φ ⧸ (base φ).range) : BassSerreVertex φ) =
         Sum.inl (QuotientGroup.mk x : PushoutI φ ⧸ (base φ).range) ↔
       x⁻¹ * g * x ∈ (base φ).range := by
-  simp only [bassSerre_smul_inl, Sum.inl.injEq]
+  simp only [Sum.smul_inl, Sum.inl.injEq]
   change (QuotientGroup.mk (g * x) : PushoutI φ ⧸ (base φ).range) =
       (QuotientGroup.mk x : PushoutI φ ⧸ (base φ).range) ↔ _
   rw [QuotientGroup.eq, mul_inv_rev, ← Subgroup.inv_mem_iff]
@@ -472,7 +451,7 @@ lemma mem_stabilizer_inr_iff (g x : PushoutI φ) (i : ι) :
         BassSerreVertex φ) =
         Sum.inr ⟨i, (QuotientGroup.mk x : PushoutI φ ⧸ (PushoutI.of (φ := φ) i).range)⟩ ↔
       x⁻¹ * g * x ∈ (PushoutI.of (φ := φ) i).range := by
-  simp only [bassSerre_smul_inr, Sum.inr.injEq, Sigma.mk.injEq, heq_eq_eq, true_and]
+  simp only [Sum.smul_inr, Sigma.smul_mk, Sum.inr.injEq, Sigma.mk.injEq, heq_eq_eq, true_and]
   change (QuotientGroup.mk (g * x) : PushoutI φ ⧸ (PushoutI.of (φ := φ) i).range) =
       (QuotientGroup.mk x : PushoutI φ ⧸ (PushoutI.of (φ := φ) i).range) ↔ _
   rw [QuotientGroup.eq, mul_inv_rev, ← Subgroup.inv_mem_iff]
@@ -700,7 +679,7 @@ theorem bassSerreGraph_isAcyclic (hφ : ∀ i, Function.Injective (φ i)) :
           simp [c'] at this
         exact not_isTrail_closed_inl hφ c' hc'_trail hc'_ne
 
-/-- **Bass–Serre Tree Theorem** (Serre, *Trees*, Ch. I §§4.1, 4.5, Thm. 7):
+/-- **Bass–Serre Tree Theorem** (Serre, *Trees*, Ch. I §4.1 Thm. 7 & §4.5 Thm. 9):
 for any family of injective group homomorphisms `φ : ∀ i, H →* G i`, the Bass–Serre graph
 `bassSerreGraph φ` is a tree (`SimpleGraph.IsTree`). -/
 theorem bassSerreGraph_isTree (hφ : ∀ i, Function.Injective (φ i)) :
@@ -709,7 +688,7 @@ theorem bassSerreGraph_isTree (hφ : ∀ i, Function.Injective (φ i)) :
 
 /-! ### Serre's Finite Subgroup Theorem -/
 
-/-- **Serre's Finite Subgroup Theorem** (Serre, *Trees*, Ch. I §4.3, Thm. 8):
+/-- **Serre's Finite Subgroup Theorem** (Serre, *Trees*, Ch. I §4.3):
 every finite subgroup `K` of a nonempty amalgamated free product `Monoid.PushoutI φ` is conjugate
 into one of the factors `(PushoutI.of i).range`. -/
 theorem exists_conj_le_of_range_of_finite (hφ : ∀ i, Function.Injective (φ i)) [Nonempty ι]

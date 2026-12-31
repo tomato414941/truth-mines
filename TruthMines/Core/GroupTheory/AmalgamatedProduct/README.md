@@ -2,7 +2,7 @@
 
 ## Overview
 
-This package provides graduate-level combinatorial and geometric group theory for indexed amalgamated free products of groups, extending Mathlib's `Monoid.PushoutI` and `SimpleGraph.IsTree` directly with zero duplication.
+This package provides graduate-level combinatorial and geometric group theory for indexed amalgamated free products of groups, building directly on Mathlib's `Monoid.PushoutI`, `SimpleGraph.IsTree`, and standard `Quotient`/`Sigma`/`Sum` group actions.
 
 All theorems are universe-polymorphic over an arbitrary index type `ι : Type*`, family of groups `G : ι → Type*`, amalgamated base group `H : Type*`, and injective homomorphisms `φ : ∀ i, H →* G i`.
 
@@ -14,7 +14,7 @@ Mathlib does not yet formalize syllable-length invariance, cyclically reduced wo
 
 ## Literature References
 
-- J.-P. Serre, *Trees*, Springer (1980), Ch. I, §1.3 Cor. 1 (element torsion), §§4.1 & 4.5 Thm. 7 (Bass–Serre tree of an amalgam / star of groups), §4.3 Prop. 19 (fixed-point theorem for finite groups acting on trees), and §4.3 Thm. 8 (finite subgroups of amalgamated products).
+- J.-P. Serre, *Trees*, Springer (1980), Ch. I, §1.3 Cor. 1 (element torsion), §4.1 Thm. 7 & §4.5 Thm. 9 (Bass–Serre tree of an amalgam / star of groups), and §4.3 (fixed-point theorem for finite groups acting on trees and finite subgroups of amalgamated products).
 - R. C. Lyndon and P. E. Schupp, *Combinatorial Group Theory*, Springer (1977), Ch. IV, §2, Thms. 2.6–2.8 (normal forms, torsion, and Solitar's conjugacy theorem).
 - W. Magnus, A. Karrass, and D. Solitar, *Combinatorial Group Theory*, Interscience (1966), §§4.2–4.3, Thms. 4.5–4.6 (center theorem and conjugacy theorem).
 
@@ -24,7 +24,7 @@ Mathlib does not yet formalize syllable-length invariance, cyclically reduced wo
 | --- | --- |
 | `CyclicallyReduced.lean` | `syllableLength`, `syllableLength_eq_normalWord_length`, `syllableLength_ofCoprodI`, `syllableLength_eq_zero_iff`, `syllableLength_eq_one_iff`, `IsCyclicallyReduced`, `IsCyclicallyReducedElem`, `exists_conj_cyclicallyReduced`, `syllableLength_pow_of_cyclicallyReduced`, `not_isOfFinOrder_of_cyclicallyReduced`, `cyclicRotate`, `solitar_conjugacy_core`, `not_isConj_of_range_of_cyclicallyReduced`, `solitar_conjugacy_cyclicallyReduced_iff`, `length_eq_of_isConj_cyclicallyReduced`, `solitar_conjugacy_factor_not_conj_base`, `AmalgamConjStep`, `solitar_conjugacy_base_of`, `solitar_conjugacy_base_iff` |
 | `TorsionAndCenter.lean` | `exists_isConj_base_or_of_of_isOfFinOrder`, `exists_isConj_of_isOfFinOrder`, `not_isOfFinOrder_of_torsionFree`, `not_isOfFinOrder_of_torsionFree_general`, `center_le_range_base`, `base_mem_center_iff`, `mem_center_iff` |
-| `BassSerreTree.lean` | `treePath`, `exists_fixed_vertex_of_finite_action_on_tree`, `bassSerreProj`, `BassSerreVertex`, `bassSerreAdj`, `bassSerreGraph`, `bassSerreMulAction`, `bassSerre_smul_adj`, `bassSerre_no_edge_inversion`, `mem_stabilizer_inl_iff`, `mem_stabilizer_inr_iff`, `bassSerreGraph_connected`, `bassSerreGraph_isAcyclic`, `bassSerreGraph_isTree`, `exists_conj_le_of_range_of_finite`, `exists_map_conj_le_of_range_of_finite` |
+| `BassSerreTree.lean` | `treePath`, `exists_fixed_vertex_of_finite_action_on_tree`, `bassSerreProj`, `BassSerreVertex`, `bassSerreAdj`, `bassSerreGraph`, `bassSerre_smul_adj`, `bassSerre_no_edge_inversion`, `mem_stabilizer_inl_iff`, `mem_stabilizer_inr_iff`, `bassSerreGraph_connected`, `bassSerreGraph_isAcyclic`, `bassSerreGraph_isTree`, `exists_conj_le_of_range_of_finite`, `exists_map_conj_le_of_range_of_finite` |
 
 ## License
 
