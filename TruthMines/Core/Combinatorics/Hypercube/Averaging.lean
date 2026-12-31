@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.Combinatorics.Hypercube.Geometry
-public import TruthMines.Core.Verification.KroneckerPackingSoundness
 public import Mathlib.Tactic.Positivity
 
 /-!
@@ -31,12 +30,6 @@ lemma extendQ2ToQ3_comp {m n : ℕ} (E : OrientedSubcube m n) (F : OrientedSubcu
   · simp only [hx2, ↓reduceIte, E.vertex_flip]
   · simp only [hx2, Bool.false_eq_true, ↓reduceIte]
 
-private lemma ite_congr_prop {α : Type*} {p q : Prop} [Decidable p] [Decidable q] {a b : α}
-    (h : p ↔ q) : (if p then a else b) = if q then a else b := by
-  by_cases hp : p
-  · rw [ite_eq_left hp, ite_eq_left (h.mp hp)]
-  · rw [ite_eq_right hp, ite_eq_right (fun hq => hp (h.mpr hq))]
-
 lemma q1Bit_comp {m n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.Adj]
     (E : OrientedSubcube m n) (F : OrientedSubcube 1 m) :
     q1Bit G (E.comp F) = q1Bit (E.pullback G) F := by
@@ -48,12 +41,12 @@ lemma extQ1Mask_comp {m n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.Adj
     extQ1Mask G (E.comp F) (E.dirs c) = extQ1Mask (E.pullback G) F c := by
   unfold extQ1Mask
   refine congrArg₂ (· + ·) (congrArg₂ (· + ·) ?_ ?_) ?_
-  · exact ite_congr_prop (by
-      simp only [OrientedSubcube.comp, OrientedSubcube.pullback, E.vertex_flip, SimpleGraph.comap_adj])
-  · exact ite_congr_prop (by
-      simp only [OrientedSubcube.comp, OrientedSubcube.pullback, Function.Embedding.trans_apply, E.vertex_flip, SimpleGraph.comap_adj])
-  · exact ite_congr_prop (by
-      simp only [OrientedSubcube.comp, OrientedSubcube.pullback, Function.Embedding.trans_apply, E.vertex_flip, SimpleGraph.comap_adj])
+  · exact if_congr (by
+      simp only [OrientedSubcube.comp, OrientedSubcube.pullback, E.vertex_flip, SimpleGraph.comap_adj]) rfl rfl
+  · exact if_congr (by
+      simp only [OrientedSubcube.comp, OrientedSubcube.pullback, Function.Embedding.trans_apply, E.vertex_flip, SimpleGraph.comap_adj]) rfl rfl
+  · exact if_congr (by
+      simp only [OrientedSubcube.comp, OrientedSubcube.pullback, Function.Embedding.trans_apply, E.vertex_flip, SimpleGraph.comap_adj]) rfl rfl
 
 /-! ## Bijection 1: `OrientedSubcube 4 n × OrientedSubcube 1 4` -/
 

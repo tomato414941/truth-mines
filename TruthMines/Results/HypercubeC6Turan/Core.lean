@@ -5,7 +5,7 @@ public import TruthMines.Core.Verification.HypercubeMask
 public import TruthMines.Core.Verification.IntervalChainEngine
 
 /-!
-# Zero-Import Pure-Kernel Core for the Clean-`Q₄` Hypercube `C₆` Turán Bound (`≤ 179/500`)
+# Zero-Mathlib Pure-Kernel Core for the Clean-`Q₄` Hypercube `C₆` Turán Bound (`≤ 179/500`)
 
 This module imports only the pure-kernel `KroneckerPacking`, `HypercubeMask`,
 and `IntervalChainEngine` modules of `TruthMines.Core.Verification`, so all downstream `decide +kernel` shards
@@ -17,7 +17,7 @@ It defines:
   and `c6Spec : TruthMines.Core.Verification.KroneckerPacking.PackingSpec`.
 * Exact bitwise-free hypercube `Q₂`, `Q₃`, and `Q₄` face/edge incidence tables.
 * Clean-`Q₃` predicate, `Q₂ → Q₃` global row indexing, `Q₁ → Q₂` scoring, and `Q₃` upper-bound evaluators.
-* Pure-GMP `PTree Nat` (`ChunkTree`) table accessors and the unrolled 24-face `KroneckerSDP` leaf checker.
+* Pure-GMP `PTree Nat` (`ChunkTree`) table accessors and the unrolled 24-face `KroneckerPacking` leaf checker.
 * Table-consistency, symmetry, and branch-and-bound coverage checkers verified in `CertTablesCheck.lean`.
 -/
 
@@ -58,7 +58,7 @@ def UB_BASE : Nat := 16777216
 def CLEAN_Q3_COUNT : Nat := 768
 def GLOBAL_ROW_COUNT : Nat := 259
 
-/-- `KroneckerSDP` packing specification for the 7-column clean `Q₂ → Q₃` integer Gram factors. -/
+/-- `KroneckerPacking` packing specification for the 7-column clean `Q₂ → Q₃` integer Gram factors. -/
 def c6Spec : TruthMines.Core.Verification.KroneckerPacking.PackingSpec :=
   ⟨Q2_DIM, Q2_BIAS, Q2_CBASE, Q2_RBASE, Q2_SHIFTDIV⟩
 
@@ -176,7 +176,7 @@ def getQ3Base (q3BaseTbl : ChunkTree) (c : Nat) : Nat :=
 def getQ3Faces (q3FacesTbl : ChunkTree) (c : Nat) : Nat :=
   ptreeGetSlot q3FacesTbl 8 FACE_BASE c
 
-/-- Inner canonicalized pure-GMP `KroneckerSDP` signed-parts evaluator; receives canonical `Nat`
+/-- Inner canonicalized pure-GMP `KroneckerPacking` signed-parts evaluator; receives canonical `Nat`
 literals `ia, ib` from `kdotPartsFast` so the kernel WHNF cache shares every `(ia, ib)` inner
 product across all 24 shared `Q₂` faces and branch-and-bound pairs, returning forced `(pv, nv)`. -/
 def kdotPartsCanon (polyAscTbl polyDescTbl sumBiasedTbl : ChunkTree) (ia ib : Nat) : Nat × Nat :=
@@ -192,7 +192,7 @@ def kdotPartsCanon (polyAscTbl polyDescTbl sumBiasedTbl : ChunkTree) (ia ib : Na
     forceNatK (0, 0) parts.2 fun nv =>
     (pv, nv)
 
-/-- Fast pure-GMP `KroneckerSDP` signed-parts inner product with strict argument canonicalization
+/-- Fast pure-GMP `KroneckerPacking` signed-parts inner product with strict argument canonicalization
 and zero-row short-circuit (`ga = 0` or `gb = 0`). -/
 def kdotPartsFast (polyAscTbl polyDescTbl sumBiasedTbl : ChunkTree) (ga gb : Nat) : Nat × Nat :=
   forceNatK (0, 0) ga fun ia =>
@@ -334,7 +334,7 @@ theorem checkAllP_append
   simp only [checkAllP, List.all_append, Bool.and_eq_true]
   exact ⟨h1, h2⟩
 
-/-! ## Table-Consistency, `KroneckerSDP` `u₂`, Invariance, and Coverage Checkers -/
+/-! ## Table-Consistency, `KroneckerPacking` `u₂`, Invariance, and Coverage Checkers -/
 
 /-- Row record for `TruthMines.Core.Verification.KroneckerPacking.checkUpperRange` verification of `M₂ ≤ u₂(a) + u₂(b)`. -/
 structure U2CheckRow where
@@ -343,7 +343,7 @@ structure U2CheckRow where
   u2Val : Int
   packed : TruthMines.Core.Verification.KroneckerPacking.PackedVec
 
-/-- Check `M₂(a, b) ≤ u₂(a) + u₂(b)` (and `M₂(a, a) ≤ D2_INT` on the diagonal) via `KroneckerSDP`. -/
+/-- Check `M₂(a, b) ≤ u₂(a) + u₂(b)` (and `M₂(a, a) ≤ D2_INT` on the diagonal) via `KroneckerPacking`. -/
 def checkU2Pair (r1 r2 : U2CheckRow) : Bool :=
   let dot := TruthMines.Core.Verification.KroneckerPacking.kdotSigned c6Spec r1.packed r2.packed
   let okU2 := decide (dot ≤ r1.u2Val + r2.u2Val)

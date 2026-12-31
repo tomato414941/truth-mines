@@ -690,21 +690,7 @@ lemma AutQ.comap_le_hypercube {d : ℕ} (g : AutQ d) {K : SimpleGraph (QVert d)}
 lemma AutQ.comap_edgeCount {d : ℕ} (g : AutQ d) (K : SimpleGraph (QVert d)) [DecidableRel K.Adj] :
     edgeCount (g.comap K) = edgeCount K := by
   unfold edgeCount
-  refine Finset.card_bij (fun e _ => Sym2.map g.equiv e) ?_ ?_ ?_
-  · intro e he
-    rw [SimpleGraph.mem_edgeFinset] at he ⊢
-    induction e using Sym2.ind with
-    | _ u v => simpa [AutQ.comap, AutQ.equiv] using he
-  · intro e1 _ e2 _ heq
-    exact Sym2.map.injective g.equiv.injective heq
-  · intro e he
-    rw [SimpleGraph.mem_edgeFinset] at he
-    refine ⟨Sym2.map g.equiv.symm e, ?_, ?_⟩
-    · rw [SimpleGraph.mem_edgeFinset]
-      induction e using Sym2.ind with
-      | _ u v => simpa [AutQ.comap, AutQ.equiv, AutQ.apply_apply_inv] using he
-    · induction e using Sym2.ind with
-      | _ u v => simp
+  exact (SimpleGraph.Iso.comap g.equiv K).card_edgeFinset_eq
 
 /-- Action of `g : AutQ d` on `OrientedSubcube k d`: maps `dirs` via `g.perm.symm` and resets
 the active coordinates of `g.apply E.base` to `false`. -/

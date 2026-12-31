@@ -268,12 +268,6 @@ theorem q1ScoreQ3_eq_sum_edge1 (K3 : SimpleGraph (QVert 3)) [DecidableRel K3.Adj
   dsimp only
   rw [hbitBase, hextA, hextB]
 
-lemma comap_isC10Free {d : ℕ} (g : AutQ d) {K : SimpleGraph (QVert d)}
-    (hK : IsC10Free K) : IsC10Free (g.comap K) := by
-  refine ⟨g.comap_le_hypercube hK.1, ?_⟩
-  rintro ⟨f, hf⟩
-  exact hK.2 ⟨f.trans g.equiv.toEmbedding, fun k => hf k⟩
-
 lemma comap_hasP5InQ3_imp (g : AutQ 3) {K3 : SimpleGraph (QVert 3)}
     (h : HasP5InQ3 (g.comap K3)) : HasP5InQ3 K3 := by
   rcases h with ⟨f, a0, hf5, hA, hB, hC, hD, hE⟩

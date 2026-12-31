@@ -33,11 +33,12 @@ and copositive matrix certificates with `decide +kernel`.
 - `checkListRange pred lo hi items` checks `pred items[i] = true` for every index `i` with
   `lo ≤ i < hi`.
 
-## Soundness theorems in `KroneckerPackingSoundness.lean` (same namespace)
-
 - `ValidSpec spec` bundles `1 ≤ spec.dim`, `spec.bias < spec.cBase`,
   `spec.dim * spec.cBase * spec.cBase < spec.rBase`, and
   `spec.shiftDiv = spec.rBase ^ (spec.dim - 1)`.
+
+## Soundness theorems in `KroneckerPackingSoundness.lean` (same namespace)
+
 - `kronecker_dot_eq` proves that Kronecker packing recovers `∑ k, lhs k * rhs k` at slot
   `dim - 1`.
 - `unpackRow_spec`, `signed_dot_from_biased`, `kdotBiased_eq`, `kdotSignedParts_eq`, and

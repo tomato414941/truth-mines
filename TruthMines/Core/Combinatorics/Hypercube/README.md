@@ -23,7 +23,7 @@ zero-Mathlib integer packing/checker engine and
 [KroneckerPackingSoundness](../../Verification/KroneckerPackingSoundness.lean)
 its established arithmetic and Gram theorems, including the finite-index all-ones
 Gram sum used by both averaging proofs. The original C₆ Statement vocabulary is
-exported only from its existing Statement/Defs module so the four headline
+exported only from its existing Statement/Defs module so the four C₆/C₁₀ headline
 Statement and Solution files remain byte-identical; the proofs import the
 shared Core directly.
 

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Tactic.FieldSimp
 public import TruthMines.Core.Combinatorics.Hypercube.Averaging
+public import TruthMines.Core.Verification.KroneckerPackingSoundness
 public import TruthMines.Results.HypercubeC10Turan.Sound
 public import TruthMines.Results.HypercubeC10Turan.ZeroDensity
 
@@ -29,12 +30,6 @@ open TruthMines.Core.Verification.HypercubeMask
 
 open TruthMines.Core.Combinatorics.Hypercube
 
-private lemma ite_congr_prop {α : Type*} {p q : Prop} [Decidable p] [Decidable q] {a b : α}
-    (h : p ↔ q) : (if p then a else b) = if q then a else b := by
-  by_cases hp : p
-  · rw [ite_eq_left hp, ite_eq_left (h.mp hp)]
-  · rw [ite_eq_right hp, ite_eq_right (fun hq => hp (h.mpr hq))]
-
 lemma f2RowOfExt_comp {m n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.Adj]
     (E : OrientedSubcube m n) (F : OrientedSubcube 2 m) (c : Fin m) :
     f2RowOfExt G (E.comp F) (E.dirs c) = f2RowOfExt (E.pullback G) F c := by
@@ -44,10 +39,10 @@ lemma f2RowOfExt_comp {m n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.Ad
       (show q2Mask (F.pullback (E.pullback G)) < 2 ^ 4 from q2Mask_lt _) fun k hk => ?_
     rw [q2Mask, bit_graphMaskOfEdges, ite_eq_left (show k < q2Edges.length from hk),
       q2Mask, bit_graphMaskOfEdges, ite_eq_left (show k < q2Edges.length from hk)]
-    exact ite_congr_prop (by simp only [OrientedSubcube.pullback, OrientedSubcube.comp_vertex, SimpleGraph.comap_adj])
+    exact if_congr (by simp only [OrientedSubcube.pullback, OrientedSubcube.comp_vertex, SimpleGraph.comap_adj]) rfl rfl
   · unfold extQ2Mask
     refine Finset.sum_congr rfl fun k _ => ?_
-    exact ite_congr_prop (by simp only [OrientedSubcube.pullback, extendQ2ToQ3_comp, SimpleGraph.comap_adj])
+    exact if_congr (by simp only [OrientedSubcube.pullback, extendQ2ToQ3_comp, SimpleGraph.comap_adj]) rfl rfl
 
 /-! ## Bijection for `Q₃`-Facets: `OrientedSubcube 4 n × Fin 8` -/
 

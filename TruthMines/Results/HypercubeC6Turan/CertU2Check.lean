@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.HypercubeC6Turan.CertData
 
 /-!
-# Pure-Kernel `KroneckerSDP` Verification of `u₂` and Diagonal Bounds
+# Pure-Kernel `KroneckerPacking` Verification of `u₂` and Diagonal Bounds
 
 Verifies `M₂(a, b) ≤ u₂(a) + u₂(b)` and `M₂(a, a) ≤ D2_INT` over all 12,339 upper-triangular
 `(i ≤ j)` clean `Q₂ → Q₃` pairs (258 diagonal + 12,081 off-diagonal) of Types 0, 1, and 3 via

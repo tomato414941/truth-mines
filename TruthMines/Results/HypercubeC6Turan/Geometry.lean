@@ -703,12 +703,7 @@ theorem q4Q1Score_autQ4_inv (g : AutQ 4) (K : SimpleGraph (QVert 4)) [DecidableR
 theorem psiQ4_autQ4_inv (g : AutQ 4) {K : SimpleGraph (QVert 4)} [DecidableRel K.Adj]
     (hK : K ≤ hypercubeGraph 4) :
     psiQ4 (q4Mask (g.comap K)) = psiQ4 (q4Mask K) := by
-  have hK' : g.comap K ≤ hypercubeGraph 4 := by
-    intro u v hxy
-    rcases hK hxy with ⟨i, hi⟩
-    refine ⟨g.perm i, g.equiv.injective ?_⟩
-    change g.apply v = g.apply (flipCoord u (g.perm i))
-    rw [g.apply_flipCoord, Equiv.symm_apply_apply, hi]
+  have hK' : g.comap K ≤ hypercubeGraph 4 := g.comap_le_hypercube hK
   unfold psiQ4 q3BaseInt
   simp only [Finset.sum_add_distrib, Int.ofNat_eq_natCast]
   have hedge :

@@ -13,7 +13,7 @@ public import TruthMines.Core.Verification.KroneckerPackingSoundness
 
 This file proves the soundness infrastructure for the pure-kernel `n = 9` (`K = 256`,
 `f = 4199 / 1000`, `B = 100000`) exact integer Cholesky lower-bound certificate by instantiating
-`TruthMines.Results.KroneckerSDP`:
+`TruthMines.Core.Verification.KroneckerPackingSoundness`:
 
 * `alpernSpec_valid`: verifies `TruthMines.Core.Verification.KroneckerPacking.ValidSpec alpernSpec`.
 * `dirHalf_trajOf_eq`, `dirHalf_negTrajOf_eq`: equivalence between the fast shifted-`List ℕ`
@@ -430,7 +430,7 @@ private lemma indexedRows_getElem (s : ℕ) (xs : List (ℕ × ℕ)) (m : ℕ) (
       have hshift : s + 1 + rem = s + (rem + 1) := by omega
       rw [hshift]
 
-/-- Soundness of sharded `KroneckerSDP.checkUpperRange` over `indexedRows 0 data`. -/
+/-- Soundness of sharded `KroneckerPacking.checkUpperRange` over `indexedRows 0 data`. -/
 theorem checkUpperRange_indexedRows_sound (data : List (ℕ × ℕ)) (lo hi : ℕ)
     (hchk : TruthMines.Core.Verification.KroneckerPacking.checkUpperRange RowData.idx checkPair lo hi
       (indexedRows 0 data) = true)
