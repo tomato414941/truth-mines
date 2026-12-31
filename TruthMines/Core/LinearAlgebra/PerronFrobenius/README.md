@@ -3,7 +3,7 @@
 This package formalizes the classical Perron–Frobenius spectral theory for
 irreducible and primitive nonnegative real matrices, including Wielandt's
 variational compactness proof, the Collatz–Wielandt min-max characterization,
-existence and uniqueness of strictly positive right and left Perron
+existence and uniqueness (up to positive scaling) of strictly positive right and left Perron
 eigenvectors, spectral radius bounds, geometric and algebraic simplicity of the
 Perron root, strict monotonicity, strict spectral dominance for primitive
 matrices, rank-$1$ ergodic convergence $\rho^{-k} A^k \to v w^\top$, and
@@ -67,7 +67,7 @@ matrix spectral theory.
 | `norm_lt_perronRoot_of_isPrimitive`, `norm_lt_perronRoot_of_mem_spectrum_of_isPrimitive`, `norm_lt_perronRoot_of_pos_entries` | `PrimitiveConvergence` | Horn–Johnson Thms. 8.2.11, 8.5.1; Seneta Thm. 1.1 | Strict spectral dominance $\|\mu\| < \rho(A)$ for every complex eigenvalue $\mu \ne \rho(A)$ of a primitive or positive matrix. |
 | `tendsto_pow_zero_of_eigenvalues_norm_lt_one` | `PrimitiveConvergence` | Horn–Johnson Thm. 5.6.12 | Every real matrix whose complex eigenvalues all have modulus $< 1$ satisfies $M^k \to 0$. |
 | `exists_normalized_perron_eigenvectors`, `tendsto_inv_perronRoot_pow_smul_pow`, `tendsto_inv_perronRoot_pow_mul_pow_apply` | `PrimitiveConvergence` | Horn–Johnson Thm. 8.5.1; Seneta Thm. 1.2 | Rank-$1$ ergodic convergence $\rho(A)^{-k} A^k \to v w^\top$ for normalized biorthogonal Perron eigenvectors $w^\top v = 1$. |
-| `perronRoot_eq_one_of_rowStochastic`, `existsUnique_stationary_of_isIrreducible_rowStochastic`, `tendsto_pow_of_isPrimitive_rowStochastic` | `PrimitiveConvergence` | Horn–Johnson §8.7; Seneta Thm. 1.2, Ch. 4 | Unique strictly positive stationary distribution $\pi$ and ergodic convergence $A^k \to \mathbf{1}\pi^\top$ for primitive row-stochastic matrices. |
+| `perronRoot_eq_one_of_rowStochastic`, `existsUnique_stationary_of_isIrreducible_rowStochastic`, `tendsto_pow_of_isPrimitive_rowStochastic` | `PrimitiveConvergence` | Horn–Johnson §8.7; Seneta Thm. 1.2, Ch. 4 | Unique stationary probability distribution $\pi$ (among all nonnegative distributions $\pi \ge 0$), automatic strict positivity $\pi > 0$, and ergodic convergence $A^k \to \mathbf{1}\pi^\top$ for primitive row-stochastic matrices. |
 
 ## References
 

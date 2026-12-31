@@ -552,7 +552,8 @@ theorem perronRoot_eq_one_of_rowStochastic {A : Matrix n n ℝ} (hA : A.IsIrredu
 `π` (`π ≥ 0`, `∑ i, π i = 1`, `π ᵥ* A = π`), and every coordinate of `π` is strictly positive. -/
 theorem existsUnique_stationary_of_isIrreducible_rowStochastic {A : Matrix n n ℝ}
     (hA : A.IsIrreducible) (hrow : ∀ i, ∑ j, A i j = 1) :
-    ∃! π : n → ℝ, (∀ i, 0 < π i) ∧ (∑ i, π i = 1) ∧ π ᵥ* A = π := by
+    ∃ π : n → ℝ, (∀ i, 0 < π i) ∧ (∑ i, π i = 1) ∧ π ᵥ* A = π ∧
+      ∀ π' : n → ℝ, (∀ i, 0 ≤ π' i) → ∑ i, π' i = 1 → π' ᵥ* A = π' → π' = π := by
   have hρ1 : perronRoot A = 1 := perronRoot_eq_one_of_rowStochastic hA hrow
   obtain ⟨w, hw_pos, hw_eig⟩ := exists_pos_left_eigenvector_of_isIrreducible hA
   rw [hρ1, one_smul] at hw_eig
@@ -568,8 +569,8 @@ theorem existsUnique_stationary_of_isIrreducible_rowStochastic {A : Matrix n n �
   have hπ_stat : π ᵥ* A = π := by
     dsimp only [π]
     rw [smul_vecMul, hw_eig]
-  refine ⟨π, ⟨hπ_pos, hπ_sum, hπ_stat⟩, ?_⟩
-  rintro π' ⟨hπ'_pos, hπ'_sum, hπ'_stat⟩
+  refine ⟨π, hπ_pos, hπ_sum, hπ_stat, ?_⟩
+  intro π' _hπ'_nn hπ'_sum hπ'_stat
   have hπ'_T : Aᵀ *ᵥ π' = perronRoot Aᵀ • π' := by
     rw [mulVec_transpose, perronRoot_transpose hA, hρ1, one_smul]
     exact hπ'_stat
