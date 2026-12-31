@@ -29,7 +29,9 @@ theorem no_feedback_bound [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
     {u : A → Word Bool n} {v : B → Word Bool n} (h : NoFeedback u v) :
     log (Fintype.card A) + log (Fintype.card B) ≤ 2 * n * log (3/2) := by
   rw [← Fintype.card_fin n]
-  exact cancellative_bound (silent ∘ u) (silent ∘ v) h.silent_left h.silent_right
+  refine cancellative_bound (silent ∘ u) (silent ∘ v)
+    (fun b a a' e ↦ h.silent_left b ?_) (fun a b b' e ↦ h.silent_right a ?_)
+  all_goals ext i; simpa using Finset.ext_iff.mp e i
 
 theorem noFeedbackCapacity_le : noFeedbackCapacity ≤ log (3/2) / log 2 := by
   apply csSup_le ⟨0,NoFeedbackAchievable.zero⟩
@@ -42,7 +44,7 @@ theorem noFeedbackCapacity_le : noFeedbackCapacity ≤ log (3/2) / log 2 := by
   let _ : NeZero b := ⟨hb.ne'⟩
   calc
     _ ≤ 2 * n * log (3/2) := by simpa [Fintype.card_fin] using no_feedback_bound huv
-    _ = _ := by field_simp [ln2_pos.ne']; ring
+    _ = _ := by field_simp [ln2_pos.ne']
 
 open TruthMines.Core.InformationTheory.Grid
 
