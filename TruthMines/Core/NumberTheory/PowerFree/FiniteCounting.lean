@@ -4,6 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Topology.Order.Basic
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Algebra.BigOperators.Ring.Finset

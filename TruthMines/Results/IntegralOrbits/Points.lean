@@ -23,7 +23,6 @@ namespace IntegralOrbits
 
 open ThreeOrbits (substitution)
 open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box mem_box)
-open TruthMines.Core.NumberTheory.PowerFree.BinaryForms (form bin_one prim)
 
 def base (g : ℕ) := (36*last g)^(2*g+1)
 

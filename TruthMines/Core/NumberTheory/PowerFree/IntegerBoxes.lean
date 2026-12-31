@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Tactic.Linarith

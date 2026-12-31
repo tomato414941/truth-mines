@@ -26,6 +26,7 @@ noncomputable section
 
 namespace IntegralTwists
 
+
 private lemma normalized {N : ℝ → ℝ} {a r c : ℝ} (hr : r < a)
     (h : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ D : ℝ, 1 ≤ D →
       |N D - c * D^a| ≤ C * D^(r+ε)) :

@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.RationalTwists.Transport
-public import TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 
 /-!
 # An averaged count including all square divisors

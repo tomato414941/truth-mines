@@ -20,6 +20,7 @@ noncomputable section
 
 namespace IntegralTwists
 
+
 variable {F : ℤ[X]} {k : ℕ}
 
 theorem distinct_estimate (hF : Simple F) (hn : 2 ≤ F.natDegree) (hk : 2 ≤ k)

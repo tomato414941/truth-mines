@@ -64,8 +64,7 @@ theorem bin_eq_sum (F : ℤ[X]) (n : ℕ) (x y : R) :
   intro i hi
   rw [MvPolynomial.eval_monomial, Finsupp.update_eq_add_single, Finsupp.prod_add_index',
     Finsupp.prod_single_index, Finsupp.prod_single_index]
-  all_goals simp [Polynomial.coeff_map, mul_assoc]
-
+  all_goals simp [Polynomial.coeff_map, mul_assoc, pow_add]
 
 lemma bin_map {S : Type*} [CommRing S] (f : R →+* S) (F : ℤ[X]) (n : ℕ) (x y : R) :
     f (bin F n x y) = bin F n (f x) (f y) := by

@@ -20,7 +20,7 @@ noncomputable section
 
 namespace RationalTwists
 
-open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box mem_box card_box)
+open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box mem_box)
 
 def bucket (L : ℝ) (a : ℤ) := ⌊(a : ℝ)/L⌋
 

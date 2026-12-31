@@ -22,8 +22,6 @@ noncomputable section
 
 namespace IntegralOrbits
 
-open RationalTwists (Point Bound)
-
 theorem count {g : ℕ} (hg : 2 ≤ g) :
     ∃ C M : ℝ, 0 < M ∧ ∀ (n : ℕ) (D : ℝ), (base g : ℝ)^n ≤ D →
       (n:ℝ) ≤ C + #(labels (curve g) D)*M := by

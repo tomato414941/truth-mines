@@ -32,7 +32,7 @@ private lemma monotone_twists (F : ℤ[X]) (m : ℕ) :
   apply card_le_card
   intro d hd
   obtain ⟨hb,hh⟩ := mem_filter.mp hd
-  exact mem_filter.mpr ⟨TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes.mem_box.mpr ((TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes.mem_box.mp hb).trans he),hh⟩
+  exact mem_filter.mpr ⟨mem_box.mpr ((mem_box.mp hb).trans he),hh⟩
 
 /-- Count distinct signed m-free integers d with |d| ≤ D for which
 d y^m = F(x) has a rational solution with y ≠ 0. No height restriction

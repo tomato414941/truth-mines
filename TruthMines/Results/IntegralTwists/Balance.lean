@@ -20,6 +20,7 @@ noncomputable section
 
 namespace IntegralTwists
 
+
 lemma balance_gt {k r : ℝ} (hg : r < k-1) : cost r < balance k r := by
   unfold balance
   linarith
