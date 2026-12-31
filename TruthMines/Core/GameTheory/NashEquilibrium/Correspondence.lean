@@ -378,18 +378,73 @@ section BergeMaximumTheorem
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- The optimal value function `V(x) = sup_{y ∈ Φ(x)} u(x, y)` of a parametric optimization
-problem with payoff `u : X × Y → ℝ` and constraint correspondence `Φ : X → Set Y`. -/
+problem with payoff `u : X × Y → ℝ` and constraint correspondence `Φ : X → Set Y`.
+
+This equals the genuine supremum whenever `Φ x` is nonempty and `u (x, ·)` is bounded above on
+`Φ x` (for example, when `Φ x` is nonempty and compact and `u (x, ·)` is continuous); outside that
+domain Lean's junk-value convention for `Real.sSup` applies. -/
 noncomputable def optimalValue (u : X × Y → ℝ) (Φ : X → Set Y) (x : X) : ℝ :=
   sSup (u '' ({x} ×ˢ Φ x))
 
-/-- The argmax (maximizer) correspondence `M(x) = {y ∈ Φ(x) | u(x, y) = optimalValue u Φ x}`. -/
+/-- The argmax (maximizer) correspondence
+`M(x) = {y ∈ Φ(x) | IsMaxOn (fun y' => u (x, y')) (Φ x) y}` (Border, *Fixed Point Theorems with
+Applications to Economics and Game Theory*, §12; Aliprantis & Border §17.5). Using `IsMaxOn`
+ensures `argmaxCorrespondence u Φ x` contains only genuine maximizers even when `u (x, ·)` is
+unbounded above on `Φ x`. -/
 def argmaxCorrespondence (u : X × Y → ℝ) (Φ : X → Set Y) (x : X) : Set Y :=
-  {y ∈ Φ x | u (x, y) = optimalValue u Φ x}
+  {y ∈ Φ x | IsMaxOn (fun y' => u (x, y')) (Φ x) y}
 
 omit [TopologicalSpace X] [TopologicalSpace Y] in
 lemma argmaxCorrespondence_subset (u : X × Y → ℝ) (Φ : X → Set Y) (x : X) :
     argmaxCorrespondence u Φ x ⊆ Φ x :=
   fun _ hy => hy.1
+
+omit [TopologicalSpace X] [TopologicalSpace Y] in
+/-- Every maximizer `y ∈ argmaxCorrespondence u Φ x` attains `optimalValue u Φ x`. -/
+lemma optimalValue_eq_of_mem_argmaxCorrespondence {u : X × Y → ℝ} {Φ : X → Set Y} {x : X} {y : Y}
+    (hy : y ∈ argmaxCorrespondence u Φ x) :
+    optimalValue u Φ x = u (x, y) := by
+  have hne : (u '' ({x} ×ˢ Φ x)).Nonempty := ⟨u (x, y), ⟨(x, y), ⟨rfl, hy.1⟩, rfl⟩⟩
+  have hbdd : BddAbove (u '' ({x} ×ˢ Φ x)) := by
+    refine ⟨u (x, y), ?_⟩
+    rintro _ ⟨⟨x', y'⟩, ⟨hx', hy'⟩, rfl⟩
+    simp only [mem_singleton_iff] at hx'
+    subst hx'
+    exact hy.2 hy'
+  apply le_antisymm
+  · refine csSup_le hne ?_
+    rintro _ ⟨⟨x', y'⟩, ⟨hx', hy'⟩, rfl⟩
+    simp only [mem_singleton_iff] at hx'
+    subst hx'
+    exact hy.2 hy'
+  · exact le_csSup hbdd ⟨(x, y), ⟨rfl, hy.1⟩, rfl⟩
+
+omit [TopologicalSpace X] [TopologicalSpace Y] in
+/-- Under boundedness above of `u (x, ·)` on `Φ x`, membership in `argmaxCorrespondence u Φ x`
+coincides with attaining `optimalValue u Φ x`. -/
+lemma mem_argmaxCorrespondence_iff_eq_optimalValue {u : X × Y → ℝ} {Φ : X → Set Y} {x : X} {y : Y}
+    (hbdd : BddAbove ((fun y' => u (x, y')) '' Φ x)) :
+    y ∈ argmaxCorrespondence u Φ x ↔ y ∈ Φ x ∧ u (x, y) = optimalValue u Φ x := by
+  have himg : u '' ({x} ×ˢ Φ x) = (fun y' => u (x, y')) '' Φ x := by
+    ext r
+    simp
+  constructor
+  · intro hy
+    exact ⟨hy.1, (optimalValue_eq_of_mem_argmaxCorrespondence hy).symm⟩
+  · rintro ⟨hyΦ, heq⟩
+    refine ⟨hyΦ, fun y' hy' => ?_⟩
+    show u (x, y') ≤ u (x, y)
+    rw [heq, optimalValue, himg]
+    exact le_csSup hbdd ⟨y', hy', rfl⟩
+
+omit [TopologicalSpace X] [TopologicalSpace Y] in
+/-- Set-level supremum characterization of `argmaxCorrespondence` when `u (x, ·)` is bounded above
+on `Φ x`. -/
+lemma argmaxCorrespondence_eq_of_bddAbove {u : X × Y → ℝ} {Φ : X → Set Y} {x : X}
+    (hbdd : BddAbove ((fun y' => u (x, y')) '' Φ x)) :
+    argmaxCorrespondence u Φ x = {y ∈ Φ x | u (x, y) = optimalValue u Φ x} := by
+  ext y
+  exact mem_argmaxCorrespondence_iff_eq_optimalValue hbdd
 
 lemma le_optimalValue_of_continuousOn
     {S : Set X} {u : X × Y → ℝ} (hu : ContinuousOn u (S ×ˢ Set.univ))
@@ -414,24 +469,21 @@ lemma argmaxCorrespondence_nonempty_and_compact
   have hslice_cont : Continuous (fun y' : Y => u (x, y')) :=
     hu.comp_continuous (continuous_const.prodMk continuous_id) (fun _ => ⟨hx, trivial⟩)
   obtain ⟨y₀, hy₀_mem, hy₀_max⟩ := hΦ_comp.exists_isMaxOn hΦ_ne hslice_cont.continuousOn
-  have hval_eq : optimalValue u Φ x = u (x, y₀) := by
-    apply le_antisymm
-    · refine csSup_le ⟨u (x, y₀), ⟨(x, y₀), ⟨rfl, hy₀_mem⟩, rfl⟩⟩ ?_
-      rintro r ⟨⟨x', y'⟩, ⟨hx', hy'⟩, rfl⟩
-      simp only [mem_singleton_iff] at hx'
-      subst hx'
-      exact hy₀_max hy'
-    · exact le_optimalValue_of_continuousOn hu hx hΦ_comp hy₀_mem
-  refine ⟨⟨y₀, hy₀_mem, hval_eq.symm⟩, ?_⟩
+  have hbdd : BddAbove ((fun y' : Y => u (x, y')) '' Φ x) :=
+    (hΦ_comp.image hslice_cont).bddAbove
+  refine ⟨⟨y₀, hy₀_mem, hy₀_max⟩, ?_⟩
   have heq : argmaxCorrespondence u Φ x =
       Φ x ∩ (fun y' : Y => u (x, y')) ⁻¹' {optimalValue u Φ x} := by
+    rw [argmaxCorrespondence_eq_of_bddAbove hbdd]
     ext y
-    simp [argmaxCorrespondence]
+    simp
   rw [heq]
   exact hΦ_comp.inter_right (isClosed_singleton.preimage hslice_cont)
 
-/-- **Berge's Maximum Theorem (Berge 1959; Aliprantis & Border Theorem 17.31):**
-Let `X, Y` be topological spaces, `S ⊆ X`, `u : X × Y → ℝ` continuous on `S ×ˢ Set.univ`, and
+/-- **Berge's Maximum Theorem (Berge 1959; Aliprantis & Border Theorem 17.31, product-continuity
+form):**
+Let `X, Y` be topological spaces, `S ⊆ X`, `u : X × Y → ℝ` continuous on `S ×ˢ Set.univ` (continuity
+on the product; continuity restricted solely to the graph of `Φ` is a separate refinement), and
 `Φ : X → Set Y` a correspondence that is both upper and lower hemicontinuous on `S` with nonempty
 compact values on `S`. Then:
 1. For every `x ∈ S`, the maximizer set `argmaxCorrespondence u Φ x` is nonempty and compact.
@@ -480,13 +532,16 @@ theorem berge_maximum_theorem
       have h_ev_G : ∀ᶠ x in 𝓝[S] x₀, x ∈ G :=
         nhdsWithin_le_nhds (hG_open.mem_nhds hx₀G)
       filter_upwards [h_ev_Φ, h_ev_G, self_mem_nhdsWithin] with x hxΦ hxG hxS
-      obtain ⟨y, hy_mem, hy_eq⟩ := (h_ne_comp x hxS).1
+      obtain ⟨y, hy⟩ := (h_ne_comp x hxS).1
+      have hy_eq : optimalValue u Φ x = u (x, y) := optimalValue_eq_of_mem_argmaxCorrespondence hy
       have hxO : (⟨x, hxS⟩ : S) ∈ O := hG_eq ▸ hxG
-      have hlt : u (x, y) < M + ε := hOV (show ((⟨x, hxS⟩ : S), y) ∈ O ×ˢ V from ⟨hxO, hxΦ hy_mem⟩)
+      have hlt : u (x, y) < M + ε := hOV (show ((⟨x, hxS⟩ : S), y) ∈ O ×ˢ V from ⟨hxO, hxΦ hy.1⟩)
       linarith
     -- Lower semicontinuity of `optimalValue u Φ` at `x₀` within `S`
     have h_lower : ∀ᶠ x in 𝓝[S] x₀, M - ε < optimalValue u Φ x := by
-      obtain ⟨y₀, hy₀Φ, hy₀_eq⟩ := (h_ne_comp x₀ hx₀).1
+      obtain ⟨y₀, hy₀⟩ := (h_ne_comp x₀ hx₀).1
+      have hy₀Φ : y₀ ∈ Φ x₀ := hy₀.1
+      have hy₀_eq : M = u (x₀, y₀) := optimalValue_eq_of_mem_argmaxCorrespondence hy₀
       have h_open : IsOpen {p : S × Y | M - ε < u (p.1.1, p.2)} := isOpen_Ioi.preimage hu_sub
       have h_mem : (⟨x₀, hx₀⟩, y₀) ∈ {p : S × Y | M - ε < u (p.1.1, p.2)} := by
         show M - ε < u (x₀, y₀)
@@ -515,7 +570,19 @@ theorem berge_maximum_theorem
       (hV_cont.comp_continuous continuous_subtype_val (fun x => x.2)).comp continuous_fst
     have hG_closed : IsClosed {p : S × Y | u (p.1.1, p.2) = optimalValue u Φ p.1.1} :=
       isClosed_eq hu_sub hV_sub
-    exact upperHemicontinuousOn_inter_isClosed_graph hΦ_uhc hΦ_comp hG_closed
+    have hinter_uhc : UpperHemicontinuousOn
+        (fun x => {y ∈ Φ x | u (x, y) = optimalValue u Φ x}) S :=
+      upperHemicontinuousOn_inter_isClosed_graph hΦ_uhc hΦ_comp hG_closed
+    have hEqOn : ∀ x ∈ S, argmaxCorrespondence u Φ x = {y ∈ Φ x | u (x, y) = optimalValue u Φ x} := by
+      intro x hx
+      have hslice : Continuous (fun y' : Y => u (x, y')) :=
+        hu.comp_continuous (continuous_const.prodMk continuous_id) (fun _ => ⟨hx, trivial⟩)
+      exact argmaxCorrespondence_eq_of_bddAbove ((hΦ_comp x hx).image hslice).bddAbove
+    rw [upperHemicontinuousOn_iff_forall_isOpen] at hinter_uhc ⊢
+    intro x hx U hU hsub
+    have h_ev := hinter_uhc x hx U hU (hEqOn x hx ▸ hsub)
+    filter_upwards [h_ev, self_mem_nhdsWithin] with x' hx' hx'S
+    rwa [hEqOn x' hx'S]
   exact ⟨h_ne_comp, hV_cont, hM_uhc⟩
 
 end BergeMaximumTheorem

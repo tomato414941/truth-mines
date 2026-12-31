@@ -130,19 +130,14 @@ theorem debreu_glicksberg_fan
         bestResponse K u i x = Subtype.val '' argmaxCorrespondence v Φ x := by
       intro x hx
       ext y
-      simp only [bestResponse, argmaxCorrespondence, mem_image, mem_ofPred_eq, Φ, mem_univ,
-        true_and, Subtype.exists, exists_and_right, exists_eq_right]
+      simp only [bestResponse, argmaxCorrespondence, IsMaxOn, IsMaxFilter, Filter.eventually_principal,
+        mem_image, mem_ofPred_eq, Φ, mem_univ, true_and, Subtype.exists, exists_and_right,
+        exists_eq_right, v]
       constructor
       · rintro ⟨hyK, hmax⟩
-        refine ⟨hyK, le_antisymm
-          (le_optimalValue_of_continuousOn hv_cont hx (hΦ_comp x hx) (y := ⟨y, hyK⟩) trivial) ?_⟩
-        obtain ⟨⟨y₀, hy₀K⟩, -, hy₀_eq⟩ := (hM_ne_comp x hx).1
-        rw [← hy₀_eq]
-        exact hmax y₀ hy₀K
-      · rintro ⟨hyK, heq⟩
-        refine ⟨hyK, fun z hzK => ?_⟩
-        have hle := le_optimalValue_of_continuousOn hv_cont hx (hΦ_comp x hx) (y := ⟨z, hzK⟩) trivial
-        simpa [v, heq] using hle
+        exact ⟨hyK, fun z _ => hmax z.1 z.2⟩
+      · rintro ⟨hyK, hmax⟩
+        exact ⟨hyK, fun z hzK => hmax ⟨z, hzK⟩ trivial⟩
     have hBR_uhc : UpperHemicontinuousOn (bestResponse K u i) Kprod := by
       have himg_uhc : UpperHemicontinuousOn (fun x => Subtype.val '' argmaxCorrespondence v Φ x) Kprod :=
         upperHemicontinuousOn_image hM_uhc continuous_subtype_val
@@ -162,10 +157,14 @@ theorem debreu_glicksberg_fan
       -- Express `bestResponse K u i x` as a superlevel set of the quasiconcave unilateral payoff.
       let m : ℝ := optimalValue v Φ x
       have hsuper : bestResponse K u i x = {y ∈ K i | m ≤ u i (Function.update x i y)} := by
+        have hslice : Continuous (fun y' : K i => v (x, y')) :=
+          hv_cont.comp_continuous (continuous_const.prodMk continuous_id) (fun _ => ⟨hx, trivial⟩)
+        have hbdd : BddAbove ((fun y' : K i => v (x, y')) '' Φ x) :=
+          ((hΦ_comp x hx).image hslice).bddAbove
         ext y
-        rw [hBR_eq x hx]
-        simp only [argmaxCorrespondence, mem_image, mem_ofPred_eq, Φ, mem_univ, true_and,
-          Subtype.exists, exists_and_right, exists_eq_right]
+        rw [hBR_eq x hx, argmaxCorrespondence_eq_of_bddAbove hbdd]
+        simp only [mem_image, mem_ofPred_eq, Φ, mem_univ, true_and,
+          Subtype.exists, exists_and_right, exists_eq_right, v]
         constructor
         · rintro ⟨hyK, heq⟩
           exact ⟨hyK, le_of_eq heq.symm⟩

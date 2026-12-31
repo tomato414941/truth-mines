@@ -6,6 +6,7 @@ public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Topology.Semicontinuity.Hemicontinuity
 public import TruthMines.Core.GameTheory.NashEquilibrium.Correspondence
 import Mathlib.Analysis.Convex.Combination
+import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.MetricSpace.Bounded
 import Mathlib.Topology.Sequences
@@ -75,41 +76,11 @@ section KakutaniFanGlicksberg
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- The open `r`-neighborhood `⋃ z ∈ C, Metric.ball z r` of a convex set `C` in a real normed
-space is convex. -/
-private lemma convex_biUnion_ball {C : Set E} (hC : Convex ℝ C) {r : ℝ} :
-    Convex ℝ (⋃ z ∈ C, Metric.ball z r) := by
-  intro u₁ hu₁ u₂ hu₂ a b ha hb hab
-  simp only [mem_iUnion, Metric.mem_ball, dist_eq_norm] at hu₁ hu₂ ⊢
-  obtain ⟨z₁, hz₁, h₁⟩ := hu₁
-  obtain ⟨z₂, hz₂, h₂⟩ := hu₂
-  refine ⟨a • z₁ + b • z₂, hC hz₁ hz₂ ha hb hab, ?_⟩
-  have heq : (a • u₁ + b • u₂) - (a • z₁ + b • z₂) = a • (u₁ - z₁) + b • (u₂ - z₂) := by
-    simp only [smul_sub]
-    abel
-  rw [heq]
-  have htri : ‖a • (u₁ - z₁) + b • (u₂ - z₂)‖ ≤ a * ‖u₁ - z₁‖ + b * ‖u₂ - z₂‖ := by
-    calc ‖a • (u₁ - z₁) + b • (u₂ - z₂)‖
-        ≤ ‖a • (u₁ - z₁)‖ + ‖b • (u₂ - z₂)‖ := norm_add_le _ _
-      _ = |a| * ‖u₁ - z₁‖ + |b| * ‖u₂ - z₂‖ := by simp [norm_smul, Real.norm_eq_abs]
-      _ = a * ‖u₁ - z₁‖ + b * ‖u₂ - z₂‖ := by rw [abs_of_nonneg ha, abs_of_nonneg hb]
-  have hlt : a * ‖u₁ - z₁‖ + b * ‖u₂ - z₂‖ < r := by
-    rcases lt_or_eq_of_le ha with ha_pos | rfl
-    · have h1 : a * ‖u₁ - z₁‖ < a * r := mul_lt_mul_of_pos_left h₁ ha_pos
-      have h2 : b * ‖u₂ - z₂‖ ≤ b * r := mul_le_mul_of_nonneg_left h₂.le hb
-      calc a * ‖u₁ - z₁‖ + b * ‖u₂ - z₂‖
-          < a * r + b * r := add_lt_add_of_lt_of_le h1 h2
-        _ = (a + b) * r := (add_mul a b r).symm
-        _ = r := by rw [hab, one_mul]
-    · have hb1 : b = 1 := by linarith
-      subst hb1
-      simpa using h₂
-  exact lt_of_le_of_lt htri hlt
-
 /-- **Kakutani–Fan–Glicksberg Fixed-Point Theorem (normed spaces):**
 Let `K` be a nonempty compact convex subset of a real normed space `E`, and let `F : E → Set E`
 be upper hemicontinuous on `K` with nonempty closed convex values contained in `K`. Then there
-exists a fixed point `x ∈ K` with `x ∈ F x`. -/
+exists a fixed point `x ∈ K` with `x ∈ F x`. (This is the real normed-space case; the general
+locally convex Hausdorff topological vector space generalization is not formalized here.) -/
 theorem kakutani_fan_glicksberg
     {K : Set E} (hK_ne : K.Nonempty) (hK_compact : IsCompact K) (hK_conv : Convex ℝ K)
     {F : E → Set E}
@@ -225,7 +196,8 @@ theorem kakutani_fan_glicksberg
   intro δ hδ
   set U : Set E := ⋃ z ∈ F x_star, Metric.ball z (δ / 2)
   have hU_open : IsOpen U := isOpen_biUnion fun _ _ => Metric.isOpen_ball
-  have hU_conv : Convex ℝ U := convex_biUnion_ball (hF_conv x_star hx_star_K)
+  have hU_conv : Convex ℝ U := by
+    simpa [U, Metric.thickening_eq_biUnion_ball] using (hF_conv x_star hx_star_K).thickening (δ / 2)
   have hFx_sub_U : F x_star ⊆ U := fun z hz =>
     mem_biUnion hz (Metric.mem_ball_self (half_pos hδ))
   have h_ev_uhc : ∀ᶠ z in 𝓝[K] x_star, F z ⊆ U :=

@@ -52,9 +52,11 @@ duplicating existing definitions or theorems:
   continuous approximate selections on finite $\varepsilon$-nets (neither
   Brouwer's nor Schauder's fixed-point theorem is re-proved here).
 
-Mathlib v4.35.0 includes `UpperHemicontinuousOn`/`LowerHemicontinuousOn` and
-Sion's minimax theorem (`Mathlib.Topology.Sion`), but does not contain the
-general closed-graph characterization of upper hemicontinuity, finite products
+Mathlib v4.35.0 includes `UpperHemicontinuousOn`/`LowerHemicontinuousOn` (along
+with pointwise sequential lemmas `UpperHemicontinuousAt.mem_of_tendsto` and
+`UpperHemicontinuousAt.of_sequences`) and Sion's minimax theorem
+(`Mathlib.Topology.Sion`), but does not contain the general closed-graph
+characterization of upper hemicontinuity, finite products
 of upper hemicontinuous correspondences, Berge's Maximum Theorem, the
 Kakutani–Fan–Glicksberg fixed-point theorem, the Debreu–Glicksberg–Fan theorem,
 or Nash's equilibrium existence theorem.
