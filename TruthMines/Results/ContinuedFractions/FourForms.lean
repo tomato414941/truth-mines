@@ -19,7 +19,7 @@ open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Filter Core.Combinatorics.Words Matrix
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
-  Core.NumberTheory.Transcendence.CurvePeriods
+open Core.NumberTheory.Transcendence.CurvePeriods
 
 variable {b H n : ℕ} {d : ℕ → ℤ} {x : ℕ → ℝ}
 
