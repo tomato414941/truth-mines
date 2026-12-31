@@ -34,6 +34,7 @@ def boxRank (R : ResidueFamily C) (x : ι → ℕ → ℚ) (D m : ℕ) : ℕ :=
 
 theorem boxRank_pos (R : ResidueFamily C) (x : ι → ℕ → ℚ) (D m : ℕ) :
     0 < boxRank R x D m := by
+  classical
   obtain ⟨i, hi⟩ := R.one m
   exact rank_pos (v := fun p : Powers ι D × R.I m => mixed R x p)
     ⟨(0, i), by simp [mixed, hi]⟩

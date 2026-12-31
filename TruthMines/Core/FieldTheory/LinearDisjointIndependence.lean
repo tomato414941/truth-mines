@@ -31,6 +31,6 @@ theorem algebraicIndependent_of_disjoint {A B : IntermediateField K E} (hd : A.L
   rw [algebraicIndependent_iff_monomials] at hy ⊢
   apply baseChange hd _ hy
   intro a
-  exact A.prod_mem (fun i _ => A.pow_mem (h i) (a i))
+  exact A.prod_mem (fun i _ => _root_.pow_mem (h i) (a i))
 
 end TruthMines.Core.FieldTheory

@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.EFunctions.Frames
 import TruthMines.Core.LinearAlgebra.Determinant.Cyclic
+import Mathlib.Algebra.Module.Torsion.Pi
 
 /-!
 # An integral frame for a cyclic differential module
