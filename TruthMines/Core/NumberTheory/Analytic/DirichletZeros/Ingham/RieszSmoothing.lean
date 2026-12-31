@@ -23,10 +23,13 @@ open Complex Finset MeasureTheory Set
 open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 
+/-- Polynomial growth on the fixed closed strip `1/8 ≤ re z ≤ 3`. -/
 def stripPolynomial (F : ℂ → ℂ) (m : ℕ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ w : ℂ, 1 / 8 ≤ w.re → w.re ≤ 3 →
     ‖F w‖ ≤ C * (1 + |w.im|) ^ m
 
+/-- Shift from the right line to `u - s.re` with `1/8 ≤ u < 1/2 < s.re ≤ 1`.
+This fixed range stays at least `1/8` away from the next kernel pole at -1. -/
 theorem smooth_shift {F : ℂ → ℂ} (hf : Differentiable ℂ F)
     {m k : ℕ} (hg : stripPolynomial F m) (hk : m + 2 ≤ k)
     {Y : ℝ} (hY : 1 ≤ Y) {s : ℂ} (hs : 1 / 2 < s.re) (hs' : s.re ≤ 1)
@@ -107,6 +110,7 @@ private theorem pointwise_decay (F : ℂ → ℂ) {k r : ℕ} (hk : r + 2 ≤ k)
     (by positivity) (by positivity)).trans (le_of_eq ?_)
   field_simp
 
+/-- The first-moment constant including the reciprocal pole gap `(2 * b - 1)⁻¹`. -/
 def smoothingConstant (k : ℕ) (b : ℝ) : ℝ := (2 * b - 1)⁻¹ * intBound * rieszBound k
 
 theorem smoothingConstant_nonneg (k : ℕ) {b : ℝ} (hb : 1 / 2 < b) : 0 ≤ smoothingConstant k b :=
