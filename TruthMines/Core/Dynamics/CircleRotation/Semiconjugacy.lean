@@ -6,6 +6,7 @@ public import Mathlib.Topology.Connected.TotallyDisconnected
 public import Mathlib.Topology.GDelta.Basic
 public import Mathlib.Topology.Perfect
 public import TruthMines.Core.Dynamics.CircleRotation.PeriodicOrbits
+import Mathlib.Topology.Order.MonotoneContinuity
 
 set_option autoImplicit false
 
@@ -14,7 +15,7 @@ set_option autoImplicit false
 
 This module establishes Poincaré's classification theorem for orientation-preserving circle
 homeomorphisms with irrational rotation number (Katok–Hasselblatt 1995, Theorem 11.2.7 and
-Corollary 11.2.8; de Melo–van Strien 1993, Chapter I, §1; Brin–Stuck 2002, §7.2), resolving the
+Corollary 11.2.8; de Melo–van Strien 1993, Chapter I, §1; Brin–Stuck 2002, §7.1 (Prop. 7.1.7, Thm. 7.1.9)), resolving the
 continuous-semiconjugacy TODO left open in Mathlib's
 `Mathlib.Dynamics.Circle.RotationNumber.TranslationNumber`:
 
@@ -318,34 +319,6 @@ theorem dense_tail_nat_nsmul_add_of_irrational {α : ℝ} (hα : Irrational α)
 
 /-! ### Automatic continuity, surjectivity, and uniqueness of monotone semiconjugacies -/
 
-/-- Every monotone function `H : ℝ → ℝ` with dense range is continuous. -/
-theorem continuous_of_monotone_denseRange {H : ℝ → ℝ} (hmono : Monotone H)
-    (hdense : Dense (Set.range H)) : Continuous H := by
-  rw [Metric.continuous_iff]
-  intro x₀ ε hε
-  obtain ⟨y₁, hy₁_mem, ⟨x₁, rfl⟩⟩ :=
-    hdense.inter_open_nonempty (Set.Ioo (H x₀ - ε) (H x₀)) isOpen_Ioo
-      ⟨H x₀ - ε / 2, by linarith, by linarith⟩
-  obtain ⟨y₂, hy₂_mem, ⟨x₂, rfl⟩⟩ :=
-    hdense.inter_open_nonempty (Set.Ioo (H x₀) (H x₀ + ε)) isOpen_Ioo
-      ⟨H x₀ + ε / 2, by linarith, by linarith⟩
-  have hx₁_lt : x₁ < x₀ := by
-    by_contra h
-    exact absurd (hmono (not_lt.mp h)) (not_le.mpr hy₁_mem.2)
-  have hx₀_lt : x₀ < x₂ := by
-    by_contra h
-    exact absurd (hmono (not_lt.mp h)) (not_le.mpr hy₂_mem.1)
-  refine ⟨min (x₀ - x₁) (x₂ - x₀), lt_min (sub_pos.mpr hx₁_lt) (sub_pos.mpr hx₀_lt), fun x hx => ?_⟩
-  have hdist : |x - x₀| < min (x₀ - x₁) (x₂ - x₀) := by simpa [Real.dist_eq] using hx
-  have hlt1 : |x - x₀| < x₀ - x₁ := lt_of_lt_of_le hdist (min_le_left _ _)
-  have hlt2 : |x - x₀| < x₂ - x₀ := lt_of_lt_of_le hdist (min_le_right _ _)
-  have hx_ge : x₁ ≤ x := by linarith [(abs_lt.mp hlt1).1]
-  have hx_le : x ≤ x₂ := by linarith [(abs_lt.mp hlt2).2]
-  have hHx_lo : H x₀ - ε < H x := lt_of_lt_of_le hy₁_mem.1 (hmono hx_ge)
-  have hHx_hi : H x < H x₀ + ε := lt_of_le_of_lt (hmono hx_le) hy₂_mem.2
-  rw [Real.dist_eq, abs_lt]
-  exact ⟨by linarith, by linarith⟩
-
 private lemma dense_pair_int_comb_of_irrational {τ : ℝ} (hτ : Irrational τ) :
     Dense (Set.range fun p : ℤ × ℤ => (p.1 : ℝ) * τ + (p.2 : ℝ)) := by
   have hd : Dense (AddSubgroup.closure ({τ, 1} : Set ℝ) : Set ℝ) := by
@@ -408,7 +381,7 @@ theorem continuous_of_semiconj_irrational (F : CircleDeg1Liftˣ)
     (H : CircleDeg1Lift)
     (hH : ∀ x : ℝ, H (F x) = H x + (F : CircleDeg1Lift).translationNumber) :
     Continuous H := by
-  apply continuous_of_monotone_denseRange H.monotone
+  apply H.monotone.continuous_of_denseRange
   have hd := dense_pair_int_comb_of_irrational hτ
   have hd_shift : Dense (Set.range fun p : ℤ × ℤ =>
       H 0 + (p.1 : ℝ) * (F : CircleDeg1Lift).translationNumber + (p.2 : ℝ)) := by

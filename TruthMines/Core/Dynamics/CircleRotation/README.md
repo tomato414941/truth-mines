@@ -7,7 +7,7 @@ its `C⁰` continuity, Poincaré's periodic orbit structure, uniform minimal per
 periodicity for rational rotation numbers, and Poincaré's continuous monotone semiconjugacy,
 unique minimal set, Cantor/circle dichotomy, and topological conjugacy theorem for irrational
 rotation numbers (Katok–Hasselblatt 1995, Chapter 11, §§11.1–11.2; de Melo–van Strien 1993,
-Chapter I, §1; Brin–Stuck 2002, Chapter 7, §§7.1–7.2).
+Chapter I, §1; Brin–Stuck 2002, Chapter 7, §7.1).
 
 ## Gap in Mathlib v4.35.0 and `TruthMines/Core/`
 
@@ -15,7 +15,7 @@ Mathlib v4.35.0 provides `CircleDeg1Lift` / `CircleDeg1Liftˣ`, the lift-level t
 `CircleDeg1Lift.translationNumber`, `CircleDeg1Lift.translationNumber_eq_rat_iff`, and a
 possibly discontinuous monotone semiconjugacy `CircleDeg1Lift.units_semiconj_of_translationNumber_eq`
 (`Mathlib/Dynamics/Circle/RotationNumber/TranslationNumber.lean`), together with `AddCircle (1 : ℝ)`,
-`AddCircle.isCoveringMap_coe`, `AddCircle.denseRange_zsmul_coe_iff`, `Function.IsPeriodicPt`,
+`AddCircle.isCoveringMap_coe`, `AddCircle.addOrderOf_coe_rat`, `Monotone.continuous_of_denseRange`, `dense_addSubgroupClosure_pair_iff`, `Function.IsPeriodicPt`,
 `Function.minimalPeriod`, `omegaLimit`, `Perfect`, `IsNowhereDense`, and `IsTotallyDisconnected`.
 All of these are reused directly here without duplication.
 
@@ -31,7 +31,7 @@ Mathlib v4.35.0 does **not** formalize:
    rotation numbers (Katok–Hasselblatt, Proposition 11.1.6).
 3. The **Uniform Minimal Period Theorem** (every periodic point has minimal period
    `addOrderOf (rotationNumber f hf)`, Katok–Hasselblatt Proposition 11.1.4) and **Asymptotic
-   Periodicity** for rational rotation numbers (every forward/backward orbit converges to a
+   Periodicity** for rational rotation numbers (every forward circle orbit and forward/backward lifted orbit converges to a
    periodic orbit, Katok–Hasselblatt Proposition 11.2.2).
 4. **Poincaré's Classification Theorem for irrational rotation number** (Katok–Hasselblatt
    Theorem 11.2.7 and Corollary 11.2.8): orbit order preservation, automatic continuity,
@@ -77,4 +77,4 @@ Mathlib v4.35.0 does **not** formalize:
 - W. de Melo and S. van Strien, *One-Dimensional Dynamics*, Ergebnisse der Mathematik und ihrer
   Grenzgebiete (3) 25, Springer (1993), Chapter I, §1.
 - M. Brin and G. Stuck, *Introduction to Dynamical Systems*, Cambridge University Press (2002),
-  Chapter 7, §§7.1–7.2.
+  Chapter 7, §7.1.

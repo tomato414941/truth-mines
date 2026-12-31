@@ -29,8 +29,8 @@ de Melo–van Strien 1993, Chapter I, §1; Brin–Stuck 2002, §7.1), built on t
   `tendsto_zpow_neg_mul_add_of_translationNumber_eq_div`,
   `exists_minimalPeriod_tendsto_iterate_mul`, and
   `omegaLimit_eq_periodicOrbit_of_isOfFinAddOrder` (**Asymptotic Periodicity**, Katok–Hasselblatt
-  Prop. 11.2.2): when `rotationNumber f hf` has finite order `q`, every forward orbit
-  `n ↦ f^[n * q] z` and every backward orbit `n ↦ f.symm^[n * q] z` converges to a `q`-periodic
+  Prop. 11.2.2): when `rotationNumber f hf` has finite order `q`, every forward circle orbit
+  `n ↦ f^[n * q] z` (and both forward and backward lifted orbits) converges to a `q`-periodic
   point, and the `ω`-limit set of every point is a single periodic orbit of period `q`.
 -/
 
@@ -142,32 +142,6 @@ theorem minimalPeriod_eq_of_translationNumber_eq_div (F : CircleDeg1Liftˣ)
   have hndvdq : n ∣ q := hper_q.minimalPeriod_dvd
   exact Nat.dvd_antisymm hndvdq ⟨k, hk⟩
 
-lemma addOrderOf_coe_div_eq {p : ℤ} {q : ℕ} (hq : 0 < q) (hcop : Int.gcd p q = 1) :
-    addOrderOf (((p : ℝ) / q : ℝ) : AddCircle (1 : ℝ)) = q := by
-  have hqne : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne'
-  refine addOrderOf_eq_iff hq |>.mpr ⟨?_, ?_⟩
-  · rw [← AddCircle.coe_nsmul, nsmul_eq_mul, mul_div_cancel₀ _ hqne, AddCircle.coe_eq_zero_iff]
-    exact ⟨p, by simp⟩
-  · intro m hm_lt hm_pos hm_zero
-    rw [← AddCircle.coe_nsmul, nsmul_eq_mul, AddCircle.coe_eq_zero_iff] at hm_zero
-    obtain ⟨k, hk⟩ := hm_zero
-    simp only [zsmul_eq_mul, mul_one] at hk
-    have hmulR : (k : ℝ) * (q : ℝ) = (m : ℝ) * (p : ℝ) := by
-      have := congrArg (· * (q : ℝ)) hk
-      rw [mul_div_assoc', div_mul_cancel₀ _ hqne] at this
-      exact this
-    have hmulZ : k * (q : ℤ) = (m : ℤ) * p := by exact_mod_cast hmulR
-    have hqdvdZ : (q : ℤ) ∣ (m : ℤ) * p := ⟨k, by linarith⟩
-    have hcopNat : Nat.Coprime q p.natAbs := by
-      rw [Nat.coprime_comm]
-      simpa [Int.gcd] using hcop
-    have hqdvd_m : q ∣ m := by
-      have h1 : q ∣ m * p.natAbs := by
-        have habs := Int.natAbs_dvd_natAbs.mpr hqdvdZ
-        simpa [Int.natAbs_mul] using habs
-      exact hcopNat.dvd_of_dvd_mul_right h1
-    exact absurd (Nat.le_of_dvd hm_pos hqdvd_m) (not_le.mpr hm_lt)
-
 /-- Every periodic point of an orientation-preserving circle homeomorphism `f` has minimal period
 equal to the additive order of `rotationNumber f hf` in `AddCircle (1 : ℝ)`. -/
 theorem minimalPeriod_eq_addOrderOf_rotationNumber
@@ -180,8 +154,8 @@ theorem minimalPeriod_eq_addOrderOf_rotationNumber
   have hr' : (F : CircleDeg1Lift).translationNumber = (r.num : ℝ) / r.den := by
     rw [hr, Rat.cast_def]
   have hcop : Int.gcd r.num r.den = 1 := r.reduced
-  rw [minimalPeriod_eq_of_translationNumber_eq_div F r.pos hcop hr' hz, hr',
-    addOrderOf_coe_div_eq r.pos hcop]
+  rw [minimalPeriod_eq_of_translationNumber_eq_div F r.pos hcop hr' hz, hr]
+  simpa only [mul_one] using (AddCircle.addOrderOf_coe_rat (p := (1 : ℝ)) (q := r)).symm
 
 /-- All periodic points of an orientation-preserving circle homeomorphism have the same minimal
 period. -/
@@ -384,7 +358,8 @@ theorem exists_minimalPeriod_tendsto_iterate_mul
   have hr' : (F : CircleDeg1Lift).translationNumber = (r.num : ℝ) / r.den := by
     rw [hr, Rat.cast_def]
   have hord_eq : addOrderOf (circleRotationNumber F) = r.den := by
-    rw [circleRotationNumber, hr', addOrderOf_coe_div_eq r.pos r.reduced]
+    rw [circleRotationNumber, hr]
+    simpa only [mul_one] using AddCircle.addOrderOf_coe_rat (p := (1 : ℝ)) (q := r)
   rw [hord_eq]
   obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective z
   obtain ⟨y, hy_fix, hy_tend⟩ :=
