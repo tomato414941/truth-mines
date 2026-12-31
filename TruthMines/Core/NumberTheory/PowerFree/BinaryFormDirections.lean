@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormMetrics
 public import TruthMines.Core.NumberTheory.PowerFree.MomentBounds
 public import Mathlib.FieldTheory.Separable
-public import Mathlib.Analysis.Polynomial.Basic
+public import Mathlib.Topology.Algebra.Polynomial
 public import Mathlib.Tactic.FieldSimp
 
 /-!
