@@ -312,4 +312,3 @@ theorem chartAffineFromLog_frame {Ω δ : ℝ} {g:MetricField} {Γ:E4→ℝ} {k:
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

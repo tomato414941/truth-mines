@@ -96,4 +96,3 @@ theorem generatorPeriod_poincare {f f' : ℝ→ℝ} {P:ℝ} (hP:0<P)
     nlinarith only [h])
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

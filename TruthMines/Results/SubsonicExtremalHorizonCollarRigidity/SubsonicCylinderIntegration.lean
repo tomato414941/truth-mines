@@ -183,4 +183,3 @@ theorem cylIntegral_D_zero {P:ℝ} (hP:0<P) {f:E→ℝ} (hf:CylTest P f) (i:I) :
     simp only [hzero,integral_zero]
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

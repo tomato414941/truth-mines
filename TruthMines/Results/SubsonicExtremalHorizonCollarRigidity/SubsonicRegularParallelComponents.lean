@@ -189,4 +189,3 @@ theorem regularParallelComponents_eq {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

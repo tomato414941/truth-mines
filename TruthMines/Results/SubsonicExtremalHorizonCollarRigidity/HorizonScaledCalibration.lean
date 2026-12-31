@@ -206,4 +206,3 @@ theorem chartScaledCalibration_all {Ω δ : ℝ} {g : MetricField} {Γ : E4→�
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

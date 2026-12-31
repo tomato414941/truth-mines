@@ -79,7 +79,7 @@ lemma mpN_partial {x : E} (hx : 0<rho4 x) (i k : I) :
     have h := hp.fun_mul hinv
     have h' := h.fderiv
     simp only [Function.comp_def] at h'
-    simp only [mpN,mpRadialDir,hk,ite_false,mpDN,div_eq_mul_inv] 
+    simp only [mpN,mpRadialDir,hk,ite_false,mpDN,div_eq_mul_inv]
     unfold D Coordinate.partialAlong
     rw [h']
     simp only [_root_.smul_apply,_root_.add_apply,smul_eq_mul]

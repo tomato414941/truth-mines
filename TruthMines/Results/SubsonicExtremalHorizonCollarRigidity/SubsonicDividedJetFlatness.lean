@@ -75,4 +75,3 @@ theorem radialDivision_preserves_generator_flatness {U:Set E} {R:ℝ} (hU:IsOpen
   exact (mul_eq_zero.mp h).resolve_left (by positivity)
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

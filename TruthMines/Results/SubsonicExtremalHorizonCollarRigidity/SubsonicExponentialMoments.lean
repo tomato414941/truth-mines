@@ -273,4 +273,3 @@ theorem subsonic_exponential_vanishes (hmx : Measurable x) (hG : Measurable G)
 
 end Measure
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

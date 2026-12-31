@@ -186,4 +186,3 @@ theorem subsonicWave_coercivity {δ : ℝ} (hδ : 0<δ) :
 
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

@@ -86,4 +86,3 @@ theorem euclideanMetric_satisfiesVacuum {Ω:ℝ} {g:MetricField}
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

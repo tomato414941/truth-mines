@@ -179,4 +179,3 @@ theorem chartScaledFrame_bracket {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

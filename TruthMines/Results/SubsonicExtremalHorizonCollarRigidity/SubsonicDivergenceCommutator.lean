@@ -399,4 +399,3 @@ theorem cylSkewDerivative_commutator {μ:E→ℝ} {X:E→E} {J:MetricField} {u:E
 
 end Local
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-

@@ -126,4 +126,3 @@ theorem exists_radial_parallel_frame {Ω:ℝ} {g:MetricField}
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
-
