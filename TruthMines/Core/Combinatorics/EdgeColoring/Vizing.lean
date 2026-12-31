@@ -39,7 +39,7 @@ method of Misra & Gries (1992), together with **Vizing's Adjacency Lemma** (Vizi
 * J. Misra and D. Gries, *A constructive proof of Vizing's theorem*, Inform. Process. Lett. 41(3)
   (1992), 131–133.
 * R. Diestel, *Graph Theory*, 5th ed., Springer (2017), Theorem 5.3.2.
-* J. A. Bondy and U. S. R. Murty, *Graph Theory*, Springer (2008), Chapter 17 (Theorems 17.2, 17.6).
+* J. A. Bondy and U. S. R. Murty, *Graph Theory*, Springer (2008), Theorem 17.4.
 -/
 
 set_option autoImplicit false

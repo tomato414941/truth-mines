@@ -3,12 +3,14 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import TruthMines.Core.Combinatorics.EdgeColoring.Basic
-import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Fintype.Card
+import TruthMines.Core.Combinatorics.BipartiteListColoring
 
 /-!
-# König's Line-Coloring Theorem
+# König's Line-Coloring Theorem for `SimpleGraph`
 
-This module proves **König's Line-Coloring Theorem** (König 1916; Diestel, *Graph Theory*,
+This module derives **König's Line-Coloring Theorem** (König 1916; Diestel, *Graph Theory*,
 5th ed., Proposition 5.3.1; Bondy–Murty, *Graph Theory*, Theorem 17.2) for every finite bipartite
 simple graph `G` (`G.IsBipartite`, i.e., `G.Colorable 2`):
 
@@ -16,10 +18,9 @@ simple graph `G` (`G.IsBipartite`, i.e., `G.Colorable 2`):
 * `edgeColorable_maxDegree_of_bipartite`: `EdgeColorable G G.maxDegree`
 * `chromaticIndex_eq_maxDegree_of_bipartite`: `chromaticIndex G = G.maxDegree`
 
-The proof proceeds by edge-extension induction using `(a, b)`-Kempe chain inversion: in a
-bipartite graph, any simple path in `kempeGraph a b` connecting adjacent endpoints `u ~ v` must
-have odd length, so if `u` misses `b` then the final edge at `v` must have color `a`, ruling out
-reachability whenever `v` misses `a`.
+Rather than re-proving König's theorem, we orient each edge of a `2`-colored simple graph from its
+color-`0` endpoint to its color-`1` endpoint and delegate directly to
+`TruthMines.Core.Combinatorics.BipartiteListColoring.konig_bipartite_edge_coloring`.
 
 ## References
 
@@ -39,81 +40,135 @@ open SimpleGraph
 
 section Konig
 
-variable {V α : Type*} {G : SimpleGraph V}
-
-/-- Along any walk in a `2`-colored graph, the endpoints share a color iff the walk has even
-length. -/
-private theorem coloring_fin2_eq_iff_even_length (f : G.Coloring (Fin 2)) :
-    ∀ {u v : V} (p : G.Walk u v), f u = f v ↔ Even p.length := by
-  intro u v p
-  induction p with
-  | nil => simp
-  | @cons x y z hxy q ih =>
-    have hneq : f x ≠ f y := f.valid hxy
-    have hfin : f x = f z ↔ f y ≠ f z := by
-      have hx := (f x).isLt
-      have hy := (f y).isLt
-      have hz := (f z).isLt
-      have hne_val : (f x).val ≠ (f y).val := fun h => hneq (Fin.ext h)
-      constructor
-      · intro hxz hyz
-        exact hneq (hxz.trans hyz.symm)
-      · intro hyz
-        have hyz_val : (f y).val ≠ (f z).val := fun h => hyz (Fin.ext h)
-        exact Fin.ext (by omega)
-    rw [hfin, Ne, ih, Walk.length_cons, Nat.even_add_one]
-
-/-- Bipartite Kempe obstruction: in a `2`-colored graph, if `u ~ v`, `u` misses `b`, and `v`
-misses `a`, then `u` and `v` lie in distinct connected components of `kempeGraph a b`. -/
-theorem bipartite_kempe_not_reachable (f : G.Coloring (Fin 2))
-    (c : PartialEdgeColoring G α) {u v : V} (huv : G.Adj u v)
-    {a b : α} (hu : c.IsMissing u b) (hv : c.IsMissing v a) :
-    ¬ (c.kempeGraph a b).Reachable u v := by
-  classical
-  rintro ⟨w⟩
-  let p := w.toPath
-  have hneq_col : f u ≠ f v := f.valid huv
-  let pG : G.Walk u v := p.1.map (SimpleGraph.Hom.ofLE (c.kempeGraph_le a b))
-  have hnot_even : ¬ Even p.1.length := by
-    intro heven
-    apply hneq_col
-    rw [coloring_fin2_eq_iff_even_length f pG]
-    simpa [pG] using heven
-  have hodd : Odd p.1.length := Nat.not_even_iff_odd.1 hnot_even
-  exact (c.kempe_path_last_color_of_missing_right p.1 p.2 (G.ne_of_adj huv) hu).2 hodd hv
+variable {V : Type*} {G : SimpleGraph V}
 
 /-- **König's Line-Coloring Theorem** (existence form): every finite bipartite simple graph `G`
-admits a proper edge coloring using `G.maxDegree` colors. -/
+admits a proper edge coloring using `G.maxDegree` colors. Derived directly from
+`TruthMines.Core.Combinatorics.BipartiteListColoring.konig_bipartite_edge_coloring`. -/
 theorem exists_properEdgeColoring_maxDegree_of_bipartite
     [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (hbip : G.IsBipartite) :
     Nonempty (ProperEdgeColoring G (Fin G.maxDegree)) := by
+  classical
   rcases hbip with ⟨f⟩
-  refine PartialEdgeColoring.exists_properEdgeColoring_of_step fun c u v huv hnone => ?_
-  have hdeg_u : G.degree u ≤ Fintype.card (Fin G.maxDegree) := by
-    simpa using G.degree_le_maxDegree u
-  have hdeg_v : G.degree v ≤ Fintype.card (Fin G.maxDegree) := by
-    simpa using G.degree_le_maxDegree v
-  obtain ⟨b, hb⟩ := c.exists_missing_of_uncolored_edge huv hnone hdeg_u
-  have hnone' : c.color.get v u huv.symm = none := by
-    rw [c.color.get_comm u v huv.symm]
-    exact hnone
-  obtain ⟨a, ha⟩ := c.exists_missing_of_uncolored_edge huv.symm hnone' hdeg_v
-  have hnr : ¬ (c.kempeGraph a b).Reachable u v :=
-    bipartite_kempe_not_reachable f c huv hb ha
-  let c₁ := c.swapKempeComponent a b u
-  have hc₁_u : c₁.IsMissing u a := by
-    rw [c.swapKempeComponent_isMissing_of_reachable a b a u u (Reachable.refl u)]
-    simpa using hb
-  have hc₁_v : c₁.IsMissing v a := by
-    rwa [c.swapKempeComponent_isMissing_of_not_reachable a b a u v hnr]
-  have hc₁_none : c₁.color.get u v huv = none :=
-    (c.swapKempeComponent_get_eq_none_iff a b u u v huv).2 hnone
-  let c₂ := c₁.set huv a hc₁_u hc₁_v
-  refine ⟨c₂, ?_⟩
-  rw [c₁.set_coloredCount_of_none huv a hc₁_u hc₁_v hc₁_none,
-    c.swapKempeComponent_coloredCount a b u]
-  omega
+  let A := {v : V // f v = 0}
+  let B := {v : V // f v = 1}
+  have hsplit : ∀ v : V, f v = 0 ∨ f v = 1 := fun v => by
+    have hlt := (f v).isLt
+    by_cases h0 : (f v).val = 0
+    · exact Or.inl (Fin.ext h0)
+    · exact Or.inr (Fin.ext (by omega))
+  have hexA : ∀ e : G.edgeSet, ∃ a : A, a.1 ∈ (e : Sym2 V) := by
+    rintro ⟨s, hs⟩
+    induction s using Sym2.inductionOn with
+    | _ u v =>
+      have hadj : G.Adj u v := hs
+      have hne : f u ≠ f v := f.valid hadj
+      rcases hsplit u with hu | hu
+      · exact ⟨⟨u, hu⟩, Sym2.mem_mk_left u v⟩
+      · rcases hsplit v with hv | hv
+        · exact ⟨⟨v, hv⟩, Sym2.mem_mk_right u v⟩
+        · exact (hne (hu.trans hv.symm)).elim
+  have hexB : ∀ e : G.edgeSet, ∃ b : B, b.1 ∈ (e : Sym2 V) := by
+    rintro ⟨s, hs⟩
+    induction s using Sym2.inductionOn with
+    | _ u v =>
+      have hadj : G.Adj u v := hs
+      have hne : f u ≠ f v := f.valid hadj
+      rcases hsplit u with hu | hu
+      · rcases hsplit v with hv | hv
+        · exact (hne (hu.trans hv.symm)).elim
+        · exact ⟨⟨v, hv⟩, Sym2.mem_mk_right u v⟩
+      · exact ⟨⟨u, hu⟩, Sym2.mem_mk_left u v⟩
+  let src : G.edgeSet → A := fun e => Classical.choose (hexA e)
+  let dst : G.edgeSet → B := fun e => Classical.choose (hexB e)
+  have hsrc_mem : ∀ e : G.edgeSet, (src e).1 ∈ (e : Sym2 V) :=
+    fun e => Classical.choose_spec (hexA e)
+  have hdst_mem : ∀ e : G.edgeSet, (dst e).1 ∈ (e : Sym2 V) :=
+    fun e => Classical.choose_spec (hexB e)
+  have hsrc_ne_dst : ∀ e : G.edgeSet, (src e).1 ≠ (dst e).1 := fun e heq => by
+    have h0 : f (src e).1 = 0 := (src e).2
+    have h1 : f (dst e).1 = 1 := (dst e).2
+    rw [heq] at h0
+    exact absurd (h0.symm.trans h1) (by decide)
+  have hedge_eq : ∀ e : G.edgeSet, (e : Sym2 V) = s((src e).1, (dst e).1) := by
+    rintro ⟨s, hs⟩
+    induction s using Sym2.inductionOn with
+    | _ u v =>
+      have h1 := hsrc_mem ⟨s(u, v), hs⟩
+      have h2 := hdst_mem ⟨s(u, v), hs⟩
+      have hne := hsrc_ne_dst ⟨s(u, v), hs⟩
+      simp only [Sym2.mem_iff] at h1 h2
+      rcases h1 with ha | ha <;> rcases h2 with hb | hb
+      · exact (hne (ha.trans hb.symm)).elim
+      · rw [ha, hb]
+      · rw [ha, hb]; exact Sym2.eq_swap
+      · exact (hne (ha.trans hb.symm)).elim
+  have hadj_sd : ∀ e : G.edgeSet, G.Adj (src e).1 (dst e).1 := fun e => by
+    have hm : s((src e).1, (dst e).1) ∈ G.edgeSet := hedge_eq e ▸ e.2
+    exact (G.mem_edgeSet).1 hm
+  have hsrc_uniq : ∀ (e : G.edgeSet) (a : A), a.1 ∈ (e : Sym2 V) → src e = a := by
+    intro e a ha
+    rw [hedge_eq e, Sym2.mem_iff] at ha
+    rcases ha with h | h
+    · exact Subtype.ext h.symm
+    · exfalso
+      have h0 : f a.1 = 0 := a.2
+      have h1 : f (dst e).1 = 1 := (dst e).2
+      rw [h] at h0
+      exact absurd (h0.symm.trans h1) (by decide)
+  have hdst_uniq : ∀ (e : G.edgeSet) (b : B), b.1 ∈ (e : Sym2 V) → dst e = b := by
+    intro e b hb
+    rw [hedge_eq e, Sym2.mem_iff] at hb
+    rcases hb with h | h
+    · exfalso
+      have h0 : f (src e).1 = 0 := (src e).2
+      have h1 : f b.1 = 1 := b.2
+      rw [h] at h1
+      exact absurd (h0.symm.trans h1) (by decide)
+    · exact Subtype.ext h.symm
+  have hdegL : ∀ a : A,
+      (Finset.univ.filter (fun e : G.edgeSet => src e = a)).card ≤ G.maxDegree := by
+    intro a
+    have hcard :
+        (Finset.univ.filter (fun e : G.edgeSet => src e = a)).card ≤
+          (G.neighborFinset a.1).card := by
+      refine Finset.card_le_card_of_injOn (fun e => (dst e).1) ?_ ?_
+      · intro e he
+        have hse : src e = a := (Finset.mem_filter.mp he).2
+        exact (G.mem_neighborFinset a.1 (dst e).1).2 (hse ▸ hadj_sd e)
+      · intro e₁ he₁ e₂ he₂ hd
+        have hs₁ : src e₁ = a := (Finset.mem_filter.mp he₁).2
+        have hs₂ : src e₂ = a := (Finset.mem_filter.mp he₂).2
+        apply Subtype.ext
+        dsimp only at hd; rw [hedge_eq e₁, hedge_eq e₂, hs₁, hs₂, hd]
+    rw [SimpleGraph.card_neighborFinset_eq_degree] at hcard
+    exact hcard.trans (G.degree_le_maxDegree a.1)
+  have hdegR : ∀ b : B,
+      (Finset.univ.filter (fun e : G.edgeSet => dst e = b)).card ≤ G.maxDegree := by
+    intro b
+    have hcard :
+        (Finset.univ.filter (fun e : G.edgeSet => dst e = b)).card ≤
+          (G.neighborFinset b.1).card := by
+      refine Finset.card_le_card_of_injOn (fun e => (src e).1) ?_ ?_
+      · intro e he
+        have hde : dst e = b := (Finset.mem_filter.mp he).2
+        exact (G.mem_neighborFinset b.1 (src e).1).2 (hde ▸ (hadj_sd e).symm)
+      · intro e₁ he₁ e₂ he₂ hs
+        have hd₁ : dst e₁ = b := (Finset.mem_filter.mp he₁).2
+        have hd₂ : dst e₂ = b := (Finset.mem_filter.mp he₂).2
+        apply Subtype.ext
+        dsimp only at hs; rw [hedge_eq e₁, hedge_eq e₂, hd₁, hd₂, hs]
+    rw [SimpleGraph.card_neighborFinset_eq_degree] at hcard
+    exact hcard.trans (G.degree_le_maxDegree b.1)
+  obtain ⟨rank, hrank⟩ :=
+    TruthMines.Core.Combinatorics.BipartiteListColoring.konig_bipartite_edge_coloring
+      src dst G.maxDegree hdegL hdegR
+  refine ⟨ProperEdgeColoring.ofIncident rank ?_⟩
+  intro e₁ e₂ hne ⟨v, hv₁, hv₂⟩
+  rcases hsplit v with hv0 | hv1
+  · exact (hrank hne).1 ((hsrc_uniq e₁ ⟨v, hv0⟩ hv₁).trans (hsrc_uniq e₂ ⟨v, hv0⟩ hv₂).symm)
+  · exact (hrank hne).2 ((hdst_uniq e₁ ⟨v, hv1⟩ hv₁).trans (hdst_uniq e₂ ⟨v, hv1⟩ hv₂).symm)
 
 /-- Every finite bipartite simple graph is `G.maxDegree`-edge-colorable. -/
 theorem edgeColorable_maxDegree_of_bipartite

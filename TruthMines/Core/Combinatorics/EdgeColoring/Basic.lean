@@ -2,8 +2,10 @@
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
+public import Mathlib.Combinatorics.SimpleGraph.LineGraph
 public import Mathlib.Combinatorics.SimpleGraph.Matching
 public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Data.ENat.Lattice
@@ -20,8 +22,10 @@ Mathlib's `SimpleGraph`, `SimpleGraph.EdgeLabeling`, `SimpleGraph.Subgraph.IsMat
 `SimpleGraph.maxDegree`:
 
 * `ProperEdgeColoring G α`: an `EdgeLabeling G α` assigning distinct colors to distinct incident
-  edges, together with its equivalence to incident-edge properness and to decomposing `G.edgeSet`
-  into matchings (`colorClassSubgraph_isMatching`, `exists_properEdgeColoring_iff_matching_cover`).
+  edges, together with its equivalence to incident-edge properness, to decomposing `G.edgeSet`
+  into matchings (`colorClassSubgraph_isMatching`, `exists_properEdgeColoring_iff_matching_cover`),
+  and to vertex colorings of Mathlib's line graph (`equivLineGraphColoring`,
+  `edgeColorable_iff_lineGraph_colorable`, `chromaticIndex_eq_lineGraph_chromaticNumber`).
 * `EdgeColorable G k` and `chromaticIndex G : ℕ∞`: defined in direct analogy with Mathlib's
   `SimpleGraph.Colorable` and `SimpleGraph.chromaticNumber`, with monotonicity under subgraph
   inclusion and the degree lower bound `maxDegree_le_chromaticIndex`.
@@ -32,13 +36,9 @@ Mathlib's `SimpleGraph`, `SimpleGraph.EdgeLabeling`, `SimpleGraph.Subgraph.IsMat
 * **Kempe Chains (`kempeGraph`, `swapKempeComponent`)**: swapping two colors `a, b` on a
   connected component of the `(a, b)`-bicolored subgraph preserves properness and colored-edge
   count, fixes all colors outside `{a, b}`, and swaps missingness of `a` and `b` within the
-  component. We prove both structural reachability obstructions:
-  - `kempe_not_reachable_both`: in a graph of maximum degree `≤ 2`, three pairwise distinct
-    vertices of degree `≤ 1` cannot lie in the same connected component (used in Vizing's theorem
-    and Vizing's adjacency lemma).
-  - `kempe_path_last_color_of_missing_right`: along any nontrivial path in `kempeGraph a b`, edge
-    colors strictly alternate so the parity of the path length determines the color of the final
-    edge (used in König's line-coloring theorem).
+  component. We also prove `kempe_not_reachable_both`: in a graph of maximum degree `≤ 2`, three
+  pairwise distinct vertices of degree `≤ 1` cannot lie in the same connected component (used in
+  Vizing's theorem and Vizing's adjacency lemma).
 
 ## References
 
@@ -264,6 +264,17 @@ theorem maxDegree_le_card [Fintype V] [DecidableRel G.Adj] [Fintype α]
       simp [SimpleGraph.maxDegree]
     omega
 
+/-- Canonical equivalence between proper edge colorings of `G` and vertex colorings of its line
+graph `G.lineGraph`. -/
+def equivLineGraphColoring : ProperEdgeColoring G α ≃ G.lineGraph.Coloring α where
+  toFun c := SimpleGraph.Coloring.mk c fun h =>
+    let ⟨hne, hinc⟩ := SimpleGraph.lineGraph_adj_iff_exists.mp h
+    c.proper_of_incident hne hinc
+  invFun f := ProperEdgeColoring.ofIncident (fun e => f e) fun _ _ hne hinc =>
+    f.valid (SimpleGraph.lineGraph_adj_iff_exists.mpr ⟨hne, hinc⟩)
+  left_inv _ := rfl
+  right_inv _ := rfl
+
 end ProperEdgeColoring
 
 /-- A simple graph `G` is `k`-edge-colorable if it admits a proper edge coloring with `Fin k`. -/
@@ -313,6 +324,18 @@ theorem chromaticIndex_eq_maxDegree_of_edgeColorable [Fintype V] [DecidableRel G
     (h : EdgeColorable G G.maxDegree) :
     chromaticIndex G = G.maxDegree :=
   le_antisymm h.chromaticIndex_le maxDegree_le_chromaticIndex
+
+/-- `G` is `k`-edge-colorable iff its line graph `G.lineGraph` is `k`-colorable. -/
+theorem edgeColorable_iff_lineGraph_colorable {k : ℕ} :
+    EdgeColorable G k ↔ G.lineGraph.Colorable k :=
+  ⟨fun ⟨c⟩ => ⟨ProperEdgeColoring.equivLineGraphColoring c⟩,
+   fun ⟨f⟩ => ⟨ProperEdgeColoring.equivLineGraphColoring.symm f⟩⟩
+
+/-- The chromatic index of `G` equals the chromatic number of its line graph `G.lineGraph`. -/
+theorem chromaticIndex_eq_lineGraph_chromaticNumber :
+    chromaticIndex G = G.lineGraph.chromaticNumber := by
+  simp only [chromaticIndex, SimpleGraph.chromaticNumber, Set.mem_ofPred_eq,
+    edgeColorable_iff_lineGraph_colorable]
 
 end ProperEdgeColoringSection
 
@@ -960,90 +983,6 @@ theorem kempe_not_reachable_both (c : PartialEdgeColoring G α) (a b : α)
       have hp₂' : (Walk.cons h₂ q₂).IsPath := hp₂ ▸ p₂.2
       exact hv₁₂ (eq_end_of_path_deg_le_two (fun _ _ _ _ => c.kempeGraph_deg_le_two a b)
         h₁ q₁ hp₁' (hdeg1 hv₁) q₂ hp₂' (hdeg1 hv₂))
-
-/-- **Alternating-Path Parity Lemma**: along any nontrivial simple path in `kempeGraph a b`,
-edge colors strictly alternate between `a` and `b`, so the parity of the path length determines
-the color of the final edge. -/
-private theorem kempe_path_last_color_aux (c : PartialEdgeColoring G α) {a b : α} :
-    ∀ {x y : V} (p : (c.kempeGraph a b).Walk x y), p.IsPath →
-    ∀ {z : V} {q : (c.kempeGraph a b).Walk z y} {h : (c.kempeGraph a b).Adj x z},
-      p = Walk.cons h q →
-      (c.color.get x z h.1 = some a →
-        (Even p.length → ¬ c.IsMissing y b) ∧ (Odd p.length → ¬ c.IsMissing y a)) ∧
-      (c.color.get x z h.1 = some b →
-        (Even p.length → ¬ c.IsMissing y a) ∧ (Odd p.length → ¬ c.IsMissing y b)) := by
-  intro x y p
-  induction p with
-  | nil =>
-    intro _ _ _ _ hEq
-    cases hEq
-  | @cons u v w huv q ih =>
-    intro hpath z q' h' hEq
-    cases hEq
-    cases q with
-    | nil =>
-      constructor
-      · intro hcol
-        refine ⟨fun heven => by simp at heven, fun _ hmiss => ?_⟩
-        exact hmiss u huv.1.symm (by rw [c.color.get_comm u v huv.1.symm]; exact hcol)
-      · intro hcol
-        refine ⟨fun heven => by simp at heven, fun _ hmiss => ?_⟩
-        exact hmiss u huv.1.symm (by rw [c.color.get_comm u v huv.1.symm]; exact hcol)
-    | @cons _ t _ hvt q'' =>
-      have huv_ne : u ≠ t := by
-        intro hut
-        rw [Walk.cons_isPath_iff] at hpath
-        have hu_mem : u ∈ (Walk.cons hvt q'').support := by
-          rw [Walk.support_cons, List.mem_cons]
-          exact Or.inr (hut ▸ q''.start_mem_support)
-        exact hpath.2 hu_mem
-      have hq_path : (Walk.cons hvt q'').IsPath := (Walk.cons_isPath_iff _ _).1 hpath |>.1
-      have hih := ih hq_path rfl
-      have hlen_even : Even (Walk.cons huv (Walk.cons hvt q'')).length ↔
-          Odd (Walk.cons hvt q'').length := by
-        rw [Walk.length_cons, Nat.even_add_one, Nat.not_even_iff_odd]
-      have hlen_odd : Odd (Walk.cons huv (Walk.cons hvt q'')).length ↔
-          Even (Walk.cons hvt q'').length := by
-        rw [Walk.length_cons, Nat.odd_add_one, Nat.not_odd_iff_even]
-      constructor
-      · intro hcol
-        have hvt_b : c.color.get v t hvt.1 = some b := by
-          rcases hvt.2 with ha | hb
-          · exfalso
-            have hvu : c.color.get v u huv.1.symm = some a := by
-              rw [c.color.get_comm u v huv.1.symm]
-              exact hcol
-            exact huv_ne (c.proper huv.1.symm hvt.1 hvu ha)
-          · exact hb
-        exact ⟨fun he => (hih.2 hvt_b).2 (hlen_even.1 he),
-               fun ho => (hih.2 hvt_b).1 (hlen_odd.1 ho)⟩
-      · intro hcol
-        have hvt_a : c.color.get v t hvt.1 = some a := by
-          rcases hvt.2 with ha | hb
-          · exact ha
-          · exfalso
-            have hvu : c.color.get v u huv.1.symm = some b := by
-              rw [c.color.get_comm u v huv.1.symm]
-              exact hcol
-            exact huv_ne (c.proper huv.1.symm hvt.1 hvu hb)
-        exact ⟨fun he => (hih.1 hvt_a).2 (hlen_even.1 he),
-               fun ho => (hih.1 hvt_a).1 (hlen_odd.1 ho)⟩
-
-/-- Along any nontrivial simple path in `kempeGraph a b` starting from a vertex `x` that misses
-color `b`, the final edge has color `a` if the path length is odd and color `b` if the path length
-is even. -/
-theorem kempe_path_last_color_of_missing_right (c : PartialEdgeColoring G α) {a b : α}
-    {x y : V} (p : (c.kempeGraph a b).Walk x y)
-    (hp : p.IsPath) (hxy : x ≠ y) (hx : c.IsMissing x b) :
-    (Even p.length → ¬ c.IsMissing y b) ∧ (Odd p.length → ¬ c.IsMissing y a) := by
-  cases p with
-  | nil => exact (hxy rfl).elim
-  | @cons _ z _ hxz q =>
-    have hcol : c.color.get x z hxz.1 = some a := by
-      rcases hxz.2 with ha | hb
-      · exact ha
-      · exact (hx z hxz.1 hb).elim
-    exact (c.kempe_path_last_color_aux (Walk.cons hxz q) hp rfl).1 hcol
 
 end Kempe
 
