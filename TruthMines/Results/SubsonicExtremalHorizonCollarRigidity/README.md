@@ -43,3 +43,55 @@ For every smooth 5D pure-vacuum traveling-wave degenerate Gaussian-null collar $
    Differentiating the curvature-frame wave–transport system once by $\partial_v$ gives a linear homogeneous coupled system for $(U, \mathcal{W})$ with $(v, x)$-independent atlas transitions:
    - Only $U = \partial_v\mathcal{R}$ uses the zero-$v$-mean Poincaré inequality; the transport vector $\mathcal{W} = (\partial_v L, \partial_v A, E_i\partial_v L, E_i\partial_v A)$ needs **no** zero-$v$-mean property and closes solely via the 1D radial transport Carleman estimate $((f')^2 + f'' > \alpha^2$ for $\epsilon < \beta$).
    - Pairing $L_f = \mathcal{S} + \mathcal{A}$ with the lower-order shift $-2\langle \mathcal{S} U, a U\rangle$ ($a(x) = x f_{\alpha,\epsilon}'(x)$, $f_{\alpha,\epsilon}(x) = \alpha x + \frac{\beta}{\epsilon}\log(1 + \epsilon x)$) cancels the $4 a \operatorname{Re}\langle V_{\mathrm{GN}} U, K U\rangle$ cross term identically and absorbs the negative part of $2 a^2(2 x a' - a)$ via $\int_0^P |V_{\mathrm{GN}} U|^2\,dv \ge \Omega^2 x^2 \int_0^P |U|^2\,dv$ for $\beta / |\Omega|$ small depending only on $\delta$. Inserting an inner smooth cutoff $\chi_R(x)$ (removed via infinite-order horizon flatness $O(x^{-N})$ at fixed $\epsilon > 0$), taking $\epsilon \downarrow 0$, and iterating $\alpha \mapsto \alpha + \beta/2 \to \infty$ on the fixed subcollar $x \ge 2X$ forces $U \equiv 0$ and $\mathcal{W} \equiv 0$, hence $\mathcal{L}_Z g = -\Omega^{-1}\partial_v g \equiv 0$ across `S.collar ε`.
+
+## Formal implementation and scope
+
+The public proof file proves precisely `Claim.smoothCollarRigidity` and
+`Claim.extremalMyersPerryCollarRigidity` from the transparent reviewed
+definitions. In particular, the general claim starts with the explicit
+calibration and subsonicity in `SubsonicExtremalCollarVacuum`; the
+intrinsic elliptic calibration existence theorem discussed above is
+background, not an additional headline proved by this package.
+
+The proof uses the following actual geometric and analytic interfaces:
+
+- The Gaussian-null vacuum horizon identities, periodic field transport,
+  and all-order generator jet vanishing. The MP specialization obtains
+  the second-order lapse matching from the actual vacuum equations
+  (`MPHorizonLapseClosure`).
+- The finite prepared angular cover, true parallel radial basis, exact
+  frame/connection/curvature transformation and flat extension, including
+  the simultaneous rotation-axis twist bound
+  (`HorizonSubsonicUniformBoundChart`, `SubsonicPeriodicCurvatureFlatnessActual`).
+- The differentiated physical wave/transport system with the true
+  signed logarithmic chart and actual normalized wave, not a model
+  equation. The scalar local Carleman estimate
+  `chartLogCarleman_local_signed` is used componentwise with an explicit
+  retained signed helical defect.
+- The actual compact cutoff commutator and positive radial cylinder.
+  The local coupled estimate retains the full variation energy, the
+  separate curvature-only mass, and both radial boundary annuli.
+  `SubsonicCoveredCutoffEstimate` uses two exact finite-overlap
+  Jacobian estimates to absorb the curvature error and the full
+  coupled wave–transport energy.
+- `SubsonicCoveredCutoffLimit` uses the true product measure and
+  all polynomial moments of the flat fields. It removes the outer
+  cutoff at fixed regularizer, then applies the exponential half-step
+  bootstrap. The angular cover converts almost-everywhere tail
+  vanishing to actual vanishing on a smaller two-sided collar.
+  `SubsonicCollarPackaging` converts the vanishing metric derivative
+  to the two literal isometry equations and all-spin MP conclusion.
+
+The explicit reference metrics are not assumed to solve the vacuum
+equations: the regular angular-belt Ricci numerators are checked by
+Lean, transported by the genuine coordinate maps, and extended across
+the axes by smoothness and density. The public
+`referenceMP_Extremal`, `referenceMP_subsonic`,
+`referenceRing_axis_witness` and `referenceRing_free_witness`
+demonstrate the claimed local reference premises, not global
+asymptotic flatness or a global black-hole uniqueness result.
+
+The result has no claim for supersonic twist or an uncalibrated
+general horizon, and does not assert global black-ring or
+Myers–Perry classification. Its smooth local conclusion allows
+rotation axes and the actual periodic single-circle generator.
