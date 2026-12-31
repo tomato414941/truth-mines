@@ -13,11 +13,15 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 variable {q t : ℕ}
 
-namespace Parameter
+namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
+
+open TruthMines.Results.MultiTrace
 
 variable (p : Parameter)
 
@@ -80,7 +84,7 @@ lemma error_growth (q t : ℕ) :
     mul_le_mul_of_nonneg_right (one_le_pow₀ (n := t) p.growth_gt.le)
       (by positivity : (0:ℝ) ≤ (q:ℝ)⁻¹)]
 
-end Parameter
+end
 
 end
 

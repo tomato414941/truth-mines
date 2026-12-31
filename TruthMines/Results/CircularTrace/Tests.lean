@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.CircularTrace.Allocation
-public import TruthMines.Results.AverageTrace.ComplexExpectation
+public import TruthMines.Core.InformationTheory.FiniteExperiment.ComplexExpectation
 
 /-!
 # Bounded tests distinguishing any two circular words
@@ -13,7 +13,9 @@ namespace TruthMines.Results.CircularTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace SyncTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real AverageTrace SyncTrace
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}

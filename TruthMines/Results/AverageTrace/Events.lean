@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.AverageTrace.Channel
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 /-!
 # Events, bounded tests and unions for finite experiments
@@ -12,7 +12,9 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real
 
 variable {α β : Type} {P : Experiment α} {A B : α → Prop}
 

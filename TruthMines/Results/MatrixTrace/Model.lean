@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MatrixTrace.Statement
-public import TruthMines.Results.AverageTrace.Channel
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 /-!
 # Independent row and column deletion
@@ -16,7 +16,9 @@ namespace TruthMines.Results.MatrixTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real
 
 variable {p : Parameter} {n : ℕ}
 

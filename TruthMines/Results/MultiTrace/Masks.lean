@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.Results.MultiTrace.Sample
+public import TruthMines.Results.MultiTrace.Statement
+
+public import TruthMines.Core.InformationTheory.FiniteExperiment.Entropy
 
 /-!
 # Independent deletion masks for a finite set of readers
@@ -12,14 +14,18 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 /-- Common deletion probability, in the nondegenerate range. -/
 def blank (t : ℕ) : Mark t := fun _ => false
 
 variable {t n : ℕ}
 
-namespace Parameter
+namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
+
+open TruthMines.Results.MultiTrace
 
 variable (p : Parameter)
 
@@ -65,7 +71,7 @@ lemma column_entropy (t : ℕ) : entropy (p.column t) = -(t:ℝ) * noise p.d := 
   simp_rw [hs]
   simp
 
-end Parameter
+end
 
 /-- Number of input positions present in the union. -/
 def live : Frames t → ℕ

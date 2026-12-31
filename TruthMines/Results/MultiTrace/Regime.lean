@@ -12,13 +12,17 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 open Filter Topology
 
 variable {q t : ℕ}
 
-namespace Parameter
+namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
+
+open TruthMines.Results.MultiTrace
 
 variable (p : Parameter)
 
@@ -80,7 +84,7 @@ lemma accuracy (hq : 0 < q) (ht : 0 < t) (h : (t:ℝ) ≤ p.slope * log q) :
       change A * √(q:ℝ) / (q:ℝ) = A / √(q:ℝ)
       rw [div_eq_div_iff (by positivity) (by positivity),mul_assoc,mul_self_sqrt (by positivity)]
 
-end Parameter
+end
 
 end
 

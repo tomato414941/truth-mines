@@ -18,6 +18,8 @@ namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.DeletionChannel.Words
+
 open Finset Real
 
 variable {q n : ℕ} {d : ℝ}
@@ -157,7 +159,6 @@ theorem charge (hd : 0 < d) (hd' : d < 1) (a : Fin q) (x y : Word q)
       apply (mul_le_mul_of_nonneg_left (earlier_letter hd hd' a b e x y h) hd.le).trans
       exact (mul_le_of_le_one_left (mul_nonneg hd.le hp) hd'.le).trans
         (mul_le_of_le_one_left hp hd'.le)
-
 
 end
 

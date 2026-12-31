@@ -12,7 +12,9 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 variable {α : Type} {t : ℕ} {d : ℝ}
 

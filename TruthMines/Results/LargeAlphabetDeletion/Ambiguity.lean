@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.Results.LargeAlphabetDeletion.Channel
+public import TruthMines.Results.LargeAlphabetDeletion.Statement
+
+public import TruthMines.Core.InformationTheory.DeletionChannel.Words
 
 /-!
 # Where a deletion can be hidden
@@ -15,6 +17,8 @@ correct first symbol. A neighbouring duplicate gives a lower bound.
 namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
+
+open TruthMines.Core.InformationTheory.DeletionChannel.Words
 
 open Finset Real
 

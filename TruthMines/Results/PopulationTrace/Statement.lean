@@ -1,9 +1,6 @@
 module
 
-public import TruthMines.Results.LargeAlphabetDeletion.Statement
-public import TruthMines.Results.RepeatChannel.Statement
-public import TruthMines.Results.MultiTrace.Statement
-public import TruthMines.Results.AverageTrace.Statement
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 /-!
 # Statements for sparse population recovery from deletion traces
@@ -19,9 +16,9 @@ namespace TruthMines.Results.PopulationTrace
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding channel
-open RepeatChannel hiding rate
-open Finset Real Filter MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words
+
+open Finset Real Filter
 
 variable {n k : ℕ}
 
@@ -38,13 +35,8 @@ def Sparse (P : Population n) (l : ℕ) :=
 def tv (P Q : Population n) : ℝ :=
   (∑ x ∈ words 2 n, |P.mass x - Q.mass x|)/2
 
-def draw (P : Population n) : Experiment Bits where
-  E f := ∑ x ∈ words 2 n, P.mass x * f x
-  const c := by rw [← sum_mul,P.normalized,one_mul]
-  mono h := sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (h _) (P.nonneg _)
-  add f g := by simp only [mul_add,sum_add_distrib]
-  mul c f := by rw [mul_sum]; exact sum_congr rfl fun _ _ => mul_left_comm _ _ _
-  finite := ⟨words 2 n,fun _ _ h => sum_congr rfl fun x hx => by rw [h x hx]⟩
+def draw (P : Population n) : Experiment Bits :=
+  finiteLaw (words 2 n) P.mass (fun x _ => P.nonneg x) P.normalized
 
 /-- Each observation draws a new source word and deletes its bits independently. -/
 def channel (p : Parameter) (P : Population n) : Experiment Bits :=

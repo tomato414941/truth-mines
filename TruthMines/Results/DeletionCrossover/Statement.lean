@@ -15,6 +15,8 @@ namespace TruthMines.Results.DeletionCrossover
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.DeletionChannel.Words
+
 open Real Filter Topology LargeAlphabetDeletion
 
 /-- The gain in nats per surviving symbol at A = (1-d) log q. -/

@@ -12,11 +12,15 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 variable {t : ℕ}
 
-namespace Parameter
+namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
+
+open TruthMines.Results.MultiTrace
 
 variable (p : Parameter)
 
@@ -102,7 +106,7 @@ lemma active_second (ht : 0 < t) : (1-p.d^t) * second (p.active ht) ≤ p.remain
   apply mul_le_mul_of_nonneg_left _ (p.survives ht).le
   exact Experiment.mono _ fun a => pow_le_pow_left₀ (misses_nn _ _) (p.misses_le ht a) 2
 
-end Parameter
+end
 
 end
 

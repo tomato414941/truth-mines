@@ -12,7 +12,9 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real
 
 variable {p : Parameter} {m i W B : ℕ}
 
@@ -55,7 +57,6 @@ variable (s : Scale p)
 def eta := gap s.m / 32
 
 lemma eta_pos : 0 < s.eta := div_pos (gap_pos _) (by norm_num)
-
 
 /-- Hardness simultaneously at all starting points in the common prefix. -/
 def exceptional :=

@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Results.AverageTrace.Statement
+
 public import TruthMines.Results.AverageTrace.Budget
 
 /-!
@@ -12,7 +14,9 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real
 
 open Filter
 

@@ -12,7 +12,9 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 variable {α β : Type} {t : ℕ}
 
@@ -40,7 +42,9 @@ lemma live_le (w : Frames t) : live w ≤ w.length := by
   | nil => simp [live]
   | cons a w ih => rw [live,List.length_cons]; split <;> omega
 
-namespace Parameter
+namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
+
+open TruthMines.Results.MultiTrace
 
 variable (p : Parameter)
 
@@ -65,7 +69,7 @@ lemma active_sandwich (ht : 0 < t) (n : ℕ) :
   change Covers (F w) s (-log ((F w).mass s))
   rw [Covers,neg_neg,exp_log hs]
 
-end Parameter
+end
 
 end
 

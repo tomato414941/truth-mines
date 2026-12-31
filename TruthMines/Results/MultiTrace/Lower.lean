@@ -13,7 +13,9 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 variable {q t n : ℕ}
 
@@ -23,7 +25,9 @@ lemma recover_mass (n : ℕ) (s : Skeleton t) (y : Views t (Fin q)) :
     (recover n y).mass (s,y) = (parse n y).mass s :=
   push_injective _ (fun u => (u,y)) (fun _ _ h => congrArg Prod.fst h) s
 
-namespace Parameter
+namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
+
+open TruthMines.Results.MultiTrace
 
 variable (p : Parameter)
 
@@ -93,7 +97,7 @@ theorem capacity_lower (hq : 0 < q) (ht : 0 < t) :
   rw [le_div_iff₀ (by positivity),mul_comm]
   exact p.iid_lower hq ht _
 
-end Parameter
+end
 
 end
 

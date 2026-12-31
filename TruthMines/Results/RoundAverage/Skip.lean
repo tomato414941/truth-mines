@@ -12,8 +12,9 @@ namespace TruthMines.Results.RoundAverage
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob
-open Finset Real RepeatChannel MultiTrace AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real AverageTrace CircularTrace
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -106,7 +107,7 @@ lemma visits_step (p : Parameter) (R : ℕ) (A : Bits → Prop) (a : Sym) (x : B
   rw [sum_range_succ']
   simp only [prob,skip_step,sum_add_distrib,← mul_sum] at *
   rw [he,skip,Experiment.point_eval]
-  unfold AverageTrace.rate
+  unfold TruthMines.Core.InformationTheory.DeletionChannel.Trace.rate
   ring
 
 /-- Each starting position is reached with probability at least the retention
@@ -138,7 +139,7 @@ lemma visits_cover (p : Parameter) (A : Bits → Prop) (hi : i ≤ R) (h : A (x.
         have he := mul_nonneg p.pos.le (prob_ge (skip p (R+1) x) A)
         by_cases hx : A x
         · rw [show flag (A x) = 1 by simp [flag,hx]] at hb ⊢
-          unfold AverageTrace.rate
+          unfold TruthMines.Core.InformationTheory.DeletionChannel.Trace.rate
           linarith [flag_pos (A (a::x))]
         rw [show flag (A x) = 0 by simp [flag,hx]]
         linarith [flag_pos (A (a::x))]

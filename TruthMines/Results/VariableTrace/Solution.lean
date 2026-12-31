@@ -9,11 +9,11 @@ import TruthMines.Results.VariableTrace.Budget
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words
+
 namespace TruthMines.Results.VariableTrace
 
-open LargeAlphabetDeletion hiding prob channel
-open RepeatChannel hiding rate
-open Finset Real Filter MultiTrace AverageTrace CircularTrace PopulationTrace
+open Finset Real Filter AverageTrace CircularTrace PopulationTrace
 open scoped ComplexConjugate
 
 /-- Uniform recovery when all but k source probabilities are zero or one, with no

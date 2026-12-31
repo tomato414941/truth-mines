@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.RepeatChannel.Statement
-public import TruthMines.Results.AverageTrace.Statement
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 /-!
 # Statements for worst-case trace reconstruction over oblivious synchronization channels
@@ -17,7 +16,9 @@ namespace TruthMines.Results.SyncTrace
 
 noncomputable section
 
-open Real Filter RepeatChannel AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Real Filter
 
 def countMean (P : Experiment Bits) (b : Sym) := P.E fun w => w.count b
 

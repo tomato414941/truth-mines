@@ -1,8 +1,7 @@
 module
 
-public import TruthMines.Results.RepeatChannel.Statement
-public import TruthMines.Results.MultiTrace.Statement
-public import TruthMines.Results.AverageTrace.Statement
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
 public import TruthMines.Results.MatrixTrace.Statement
 
 /-!
@@ -18,7 +17,9 @@ namespace TruthMines.Results.HyperTrace
 
 noncomputable section
 
-open Real Filter RepeatChannel MultiTrace AverageTrace MatrixTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Real Filter MatrixTrace
 
 /-- A zero-dimensional array is one bit. Higher-dimensional arrays
 are lists of parallel slices. -/

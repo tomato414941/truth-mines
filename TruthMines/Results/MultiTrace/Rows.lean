@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Results.LargeAlphabetDeletion.Converse
+
 public import TruthMines.Results.MultiTrace.Read
 
 /-!
@@ -12,11 +14,15 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 variable {q t n : ℕ}
 
-namespace Parameter
+namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
+
+open TruthMines.Results.MultiTrace
 
 variable (p : Parameter)
 
@@ -89,7 +95,7 @@ lemma given_lower (i : Fin t) (x : Word q) :
   rw [given_entropy,Experiment.mul,given_one]
   linarith only [mul_le_mul_of_nonneg_left (row_le p.pos p.lt x) (Nat.cast_nonneg (α := ℝ) t)]
 
-end Parameter
+end
 
 end
 

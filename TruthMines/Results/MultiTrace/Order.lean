@@ -14,7 +14,9 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 open Filter Topology
 
@@ -35,7 +37,9 @@ lemma log_succ_small :
   simp only [Function.comp_def]
   field_simp
 
-namespace Parameter
+namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
+
+open TruthMines.Results.MultiTrace
 
 variable (p : Parameter)
 
@@ -99,7 +103,7 @@ theorem loss_bounds (ht : 0 < t) :
   simp only [div_eq_mul_inv] at hl hm ⊢
   constructor <;> linarith only [hl,hu,hh,hm]
 
-end Parameter
+end
 
 end
 

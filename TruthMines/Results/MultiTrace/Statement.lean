@@ -1,15 +1,15 @@
 module
 
 public import TruthMines.Results.LargeAlphabetDeletion.Statement
-public import TruthMines.Results.RepeatChannel.Statement
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 /-!
 # Statements for large-alphabet capacity of multiple deletion traces
 
-Declares `push`, `joint`, `entropy`, `law`, `fair`, `sample`, `Parameter`, `Mark`,
-`Frames`, `Views`, `Parameter.bit`, `Parameter.weight`, `Parameter.column`,
+Uses the shared Core finite experiment and deletion probability. Declares `Mark`,
+`Frames`, `Views`, `Parameter.weight`, `Parameter.column`,
 `Parameter.masks`, `front`, `put`, `read`, `Skeleton`, `shape`, `Parameter.given`,
-`Source`, `letter`, `Parameter.output`, `Parameter.information`, `Parameter.block`,
+`Source`, `Parameter.output`, `Parameter.information`, `Parameter.block`,
 `Parameter.capacity`, `Parameter.skeleton`, `Parameter.alignmentRate`,
 `Parameter.base`, `Parameter.growth`, `Parameter.slope`, and the headline claims
 `Claim.capacity_limit` and `Claim.capacity_many`.
@@ -21,38 +21,11 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real Filter Topology LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real Filter Topology LargeAlphabetDeletion
 
 variable {α β : Type} {q t n : ℕ}
-
-def push (P : Experiment α) (f : α → β) := P.bind (fun a => Experiment.point (f a))
-
-def joint (P : Experiment α) (Q : Experiment β) :=
-  P.bind fun a => push Q (Prod.mk a)
-
-def entropy (P : Experiment α) := P.E (fun a => -log (P.mass a))
-
-def law [Fintype α] (p : α → ℝ) (hp : ∀ a, 0 ≤ p a) (hs : ∑ a, p a = 1) :
-    Experiment α where
-  E f := ∑ a, p a * f a
-  const c := by rw [← sum_mul, hs, one_mul]
-  mono h := sum_le_sum fun a _ => mul_le_mul_of_nonneg_left (h _) (hp a)
-  add _ _ := by simp [mul_add,sum_add_distrib]
-  mul _ _ := by simp only [mul_sum,mul_left_comm]
-  finite := ⟨univ, fun f g h => by rw [funext fun a => h a (mem_univ _)]⟩
-
-def fair (α : Type) [Fintype α] (h : 0 < Fintype.card α) : Experiment α :=
-  law (fun _ => (Fintype.card α : ℝ)⁻¹) (by intro; positivity)
-    (by rw [sum_const,card_univ,nsmul_eq_mul,mul_inv_cancel₀ (by positivity)])
-
-def sample (P : Experiment α) : ℕ → Experiment (List α)
-  | 0 => .point []
-  | n+1 => P.bind fun a => push (sample P n) (List.cons a)
-
-structure Parameter where
-  d : ℝ
-  pos : 0 < d
-  lt : d < 1
 
 abbrev Mark (t : ℕ) := Fin t → Bool
 abbrev Frames (t : ℕ) := List (Mark t)
@@ -78,20 +51,11 @@ structure Source (q n : ℕ) where
   dist : Experiment (Word q)
   size : ∀ x, 0 < dist.mass x → x.length = n
 
-def letter (hq : 0 < q) := fair (Fin q) (by simpa)
+namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
 
-namespace Parameter
+open TruthMines.Results.MultiTrace
 
 variable (p : Parameter)
-
-def bit (b : Bool) : ℝ := if b then 1-p.d else p.d
-
-lemma bit_pos (b : Bool) : 0 < p.bit b := by
-  cases b
-  · exact p.pos
-  exact sub_pos.mpr p.lt
-
-lemma bit_sum : ∑ b : Bool, p.bit b = 1 := by simp [bit]
 
 def weight (a : Mark t) := ∏ i : Fin t, p.bit (a i)
 
@@ -134,7 +98,7 @@ def growth := 4 * ((1-p.d)⁻¹)^3 + exp (priceOne p.d + priceTwo p.d)
 
 def slope := (2 * log (p.growth / p.base))⁻¹
 
-end Parameter
+end
 
 /-- Fixed, positive number of traces, with arbitrary fixed deletion probability
 in (0,1). The infimum in the limit has explicit brackets in `alignment_bounds`. -/

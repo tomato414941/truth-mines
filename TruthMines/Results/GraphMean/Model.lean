@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.GraphMean.Statement
-public import TruthMines.Results.AverageTrace.Channel
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 /-!
 # Ordered induced subgraphs and the mean trace model
@@ -18,8 +18,9 @@ namespace TruthMines.Results.GraphMean
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob
-open Finset Real RepeatChannel MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real
 open scoped ComplexConjugate
 
 variable {p : Parameter} {i j k l m n N R M r s d t u a b : ℕ}

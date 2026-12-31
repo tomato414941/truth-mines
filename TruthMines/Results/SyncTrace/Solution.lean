@@ -11,9 +11,11 @@ import TruthMines.Results.SyncTrace.Tail
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
 namespace TruthMines.Results.SyncTrace
 
-open Finset Real Filter LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
+open Finset Real Filter AverageTrace
 open scoped ComplexConjugate
 
 /-- For every fixed binary block channel with a common length law,

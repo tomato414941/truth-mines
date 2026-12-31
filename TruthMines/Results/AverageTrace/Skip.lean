@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.AverageTrace.Unbiased
+public import TruthMines.Core.InformationTheory.DeletionChannel.TraceComplex
 public import TruthMines.Results.AverageTrace.Counts
 
 /-!
@@ -13,7 +13,9 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real
 open scoped ComplexConjugate
 
 variable {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}

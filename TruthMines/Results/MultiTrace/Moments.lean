@@ -12,11 +12,15 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 variable {q t n : ℕ}
 
-namespace Parameter
+namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
+
+open TruthMines.Results.MultiTrace
 
 variable (p : Parameter)
 
@@ -97,7 +101,7 @@ lemma mean_budget (t n : ℕ) : (p.masks t n).E budget ≤ n * p.waitThree t := 
     rw [add_comm _ (p.waitThree t)]
     exact hh
 
-end Parameter
+end
 
 end
 

@@ -12,11 +12,15 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 variable {t : ℕ}
 
-namespace Parameter
+namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
+
+open TruthMines.Results.MultiTrace
 
 variable (p : Parameter)
 
@@ -104,8 +108,7 @@ lemma skeleton_mixture (ht : 0 < t) (n : ℕ) (f : Skeleton t → ℝ) :
     funext a
     exact ih (fun s => f (prepend (a,s)))
 
-
-end Parameter
+end
 
 end
 

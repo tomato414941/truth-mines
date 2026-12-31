@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Results.AverageTrace.Statement
+
 public import TruthMines.Results.AverageTrace.Decode
 
 /-!
@@ -12,9 +14,9 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
-
+open Finset Real
 
 /-- Average failure probability for a deterministic estimator, under iid fair
 binary inputs and t conditionally independent reads. -/

@@ -17,6 +17,8 @@ namespace TruthMines.Results.HyperDeck
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
 open Finset Real
 
 variable {n K D : ℕ} {L : ℝ} {z : ℂ}

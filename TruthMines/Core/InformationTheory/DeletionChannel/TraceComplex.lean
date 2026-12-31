@@ -1,21 +1,56 @@
 module
 
-public import TruthMines.Results.AverageTrace.NativeDeletion
-public import TruthMines.Results.AverageTrace.ComplexExpectation
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
+public import TruthMines.Core.InformationTheory.FiniteExperiment.ComplexExpectation
+public import TruthMines.Core.InformationTheory.DeletionChannel
 
 /-!
-# Complex tests and exact deconvolution
+# Complex tests of the deletion trace
+
+The independent-mask experiment agrees with the existing native Law.iid
+and DeletionChannel mean on every test. The original inverse is specialized
+from the Core triangular inverse, including exact deconvolution.
 -/
 
 @[expose] public section
 
-namespace TruthMines.Results.AverageTrace
-
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
+namespace TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words
 open scoped ComplexConjugate
 
+/-- The weights of the original toss experiment, as a native finite law. -/
+def nativeMaskLaw (p : Parameter) : TruthMines.Core.InformationTheory.Law Bool where
+  w := p.bit
+  nonneg b := (p.bit_pos b).le
+  total := p.bit_sum
+
+/-- The old inverse-test vocabulary specializes the shared native inverse. -/
+abbrev invTest {ι : Type} (p : Parameter) (f : List ι → ℂ) (x : List ι) : ℂ :=
+  TruthMines.Core.InformationTheory.DeletionChannel.inverseTest (nativeMaskLaw p) f x
+
+@[simp] lemma inv_nil {ι : Type} (p : Parameter) (f : List ι → ℂ) :
+    invTest p f [] = f [] :=
+  TruthMines.Core.InformationTheory.DeletionChannel.inverse_nil (nativeMaskLaw p) f
+
+lemma inv_append {ι : Type} (p : Parameter) (f : List ι → ℂ) (x : List ι) (b : ι) :
+    invTest p f (x ++ [b]) =
+      (invTest p (fun l => f (l ++ [b])) x - p.d * invTest p f x) / rate p :=
+  TruthMines.Core.InformationTheory.DeletionChannel.inverse_append (nativeMaskLaw p) f x b
+
+lemma inv_mix {ι : Type} (p : Parameter) (f g : List ι → ℂ) (x : List ι) (c d : ℂ) :
+    invTest p (fun l => c * f l + d * g l) x =
+      c * invTest p f x + d * invTest p g x :=
+  TruthMines.Core.InformationTheory.DeletionChannel.inverse_mix (nativeMaskLaw p) f g x c d
+
+lemma inv_const {ι : Type} (p : Parameter) (c : ℂ) (x : List ι) :
+    invTest p (fun _ => c) x = c :=
+  TruthMines.Core.InformationTheory.DeletionChannel.inverse_const
+    (nativeMaskLaw p) (rate_pos p) c x
+
+section
 variable {ι : Type} {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
 variable {f g h : Bits → ℂ} {α β γ : ℂ}
@@ -93,7 +128,6 @@ lemma unbiased (p : Parameter) (f : List ι → ℂ) (x : List ι) :
 
 @[simp] lemma observed_zero (p : Parameter) (f : Bits → ℂ) (x : Bits) :
     observed p (invTest p f) 0 x = f x := by simp [observed,unbiased]
-
 end
 
-end TruthMines.Results.AverageTrace
+end TruthMines.Core.InformationTheory.DeletionChannel.Trace

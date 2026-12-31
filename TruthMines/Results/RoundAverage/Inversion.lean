@@ -12,8 +12,9 @@ namespace TruthMines.Results.RoundAverage
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob
-open Finset Real RepeatChannel MultiTrace AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real AverageTrace CircularTrace
 open scoped ComplexConjugate
 
 variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
@@ -42,7 +43,7 @@ lemma inside_bound (hz : ‖z‖ ≤ p.d) (w x : Bits) :
       refine (add_le_add (mul_le_mul hz (ih (b::w)) (norm_nonneg _) p.pos.le) h).trans_eq ?_
       rw [List.length_cons,pow_succ]
       field_simp
-      unfold AverageTrace.rate
+      unfold TruthMines.Core.InformationTheory.DeletionChannel.Trace.rate
       ring
 
 lemma value_bound (P : Experiment Bits) (hz : ‖z‖ ≤ p.d) (w : Bits) :
@@ -53,7 +54,7 @@ def startsWith (w : Bits) (x : Bits) := x.take w.length = w
 
 lemma value_zero (P : Experiment Bits) (w : Bits) :
     value P w 0 = (prob P (startsWith w):ℂ) := by
-  rw [value,prob,← AverageTrace.cm_real]
+  rw [value,prob,← TruthMines.Core.InformationTheory.FiniteExperiment.cm_real]
   apply congrArg (cm P)
   funext x
   by_cases h : x.take w.length = w <;> simp [pull_zero,flag,startsWith,h]

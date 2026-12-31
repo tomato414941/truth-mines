@@ -17,6 +17,8 @@ namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.DeletionChannel.Words
+
 open Finset Real
 
 variable {q n : ℕ} {d : ℝ}
@@ -159,7 +161,6 @@ def markovLaw (hq : 0 < q) (hd : 0 < d) (hd' : d < 1) (n : ℕ) : Law q n where
   total := by
     simpa only [sourceAvg, mul_one] using
       sourceAvg_const hq hd hd' (none : State q) n 1
-
 
 end
 

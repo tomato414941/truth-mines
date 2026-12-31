@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.Results.MultiTrace.Finite
+public import TruthMines.Results.MultiTrace.Statement
+
+public import TruthMines.Core.InformationTheory.FiniteExperiment.Sampling
 
 /-!
 # Logarithmic cost of probabilistic guesses
@@ -12,7 +14,9 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 variable {α β : Type} {P Q : Experiment α} {x : α} {c d : ℝ}
 

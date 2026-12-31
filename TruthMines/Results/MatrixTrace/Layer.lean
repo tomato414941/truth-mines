@@ -17,7 +17,9 @@ namespace TruthMines.Results.MatrixTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real AverageTrace
 open scoped ComplexConjugate
 
 abbrev Mask (n : ℕ) := {I : List ℕ // I.length ≤ n}

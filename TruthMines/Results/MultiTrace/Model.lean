@@ -12,12 +12,11 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 variable {q t n : ℕ}
-
-lemma letter_mass (hq : 0 < q) (a : Fin q) : (letter hq).mass a = (q:ℝ)⁻¹ := by
-  simp [letter,fair_mass]
 
 def random (hq : 0 < q) (n : ℕ) : Source q n where
   dist := sample (letter hq) n
@@ -31,7 +30,9 @@ def pureWord (hq : 0 < q) (n : ℕ) : Source q n where
     next h => simp [h]
     exact False.elim (lt_irrefl _ hx)
 
-namespace Parameter
+namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
+
+open TruthMines.Results.MultiTrace
 
 variable (p : Parameter)
 
@@ -76,7 +77,7 @@ lemma cap_block (hq : 0 < q) (t n : ℕ) : p.capacity q t ≤ p.block q t (n+1) 
     simpa [he] using hh
   rw [Real.sSup_of_not_bddAbove h]
 
-end Parameter
+end
 
 end
 

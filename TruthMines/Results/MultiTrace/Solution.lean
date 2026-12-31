@@ -9,9 +9,11 @@ import TruthMines.Results.MultiTrace.Regime
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
 namespace TruthMines.Results.MultiTrace
 
-open Finset Real LargeAlphabetDeletion RepeatChannel Filter Topology
+open Finset Real LargeAlphabetDeletion Filter Topology
 
 private lemma scaled_error_limit (p : Parameter) {T : ℕ → ℕ}
     (ht : ∀ᶠ q in atTop, 0 < T q)

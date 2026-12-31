@@ -12,6 +12,8 @@ namespace TruthMines.Results.RepeatChannel
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words
+
 open Finset Real LargeAlphabetDeletion
 
 variable {d u v r t A : ℝ}

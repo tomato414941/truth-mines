@@ -13,7 +13,9 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
+open Finset Real LargeAlphabetDeletion
 
 variable {α : Type} {t m n : ℕ}
 
@@ -61,7 +63,9 @@ lemma split_cost (w v : Frames t) (hw : w.length = m) :
     (before (fun i => (k i).val) '' s, after (fun i => (k i).val) '' s))
     (covers_fair (by simp) l)
 
-namespace Parameter
+namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
+
+open TruthMines.Results.MultiTrace
 
 variable (p : Parameter)
 
@@ -94,7 +98,7 @@ lemma concat_lower (t m n : ℕ) :
   rw [← P.const (t * log ((m:ℝ)+1))]
   exact P.mono_mass fun z hz => (hc z hz).cost
 
-end Parameter
+end
 
 end
 
