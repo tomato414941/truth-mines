@@ -9,7 +9,9 @@ public import Mathlib.RepresentationTheory.Character
 public import Mathlib.RepresentationTheory.Maschke
 public import Mathlib.RingTheory.SimpleModule.IsAlgClosed
 
+import Mathlib.Algebra.Central.Matrix
 import Mathlib.Algebra.MonoidAlgebra.Module
+import Mathlib.RepresentationTheory.Submodule
 import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -29,10 +31,10 @@ this module develops the foundational completeness and duality theorems of compl
   characterization of `CategoryTheory.Simple` in `FDRep ℂ G` and Schur's lemma.
 * `CompleteIrrSystem` and `completeIrrSystem`: a finite complete system of pairwise non-isomorphic
   irreducible complex representations of a finite group `G`.
-* `finrank_intertwiningMap_leftRegular`, `char_leftRegular`, `char_leftRegular_eq_sum`, and
-  `sum_sq_finrank_eq_card`: multiplicity in the regular representation, decomposition of the
-  regular character, and the sum-of-squares identity `∑ i, (finrank ℂ (V i)) ^ 2 = Nat.card G`
-  (Isaacs, *Character Theory of Finite Groups*, Cor. 2.4 & Lemmas 2.10–2.11; Serre, §2.4).
+* `char_leftRegular`, `char_leftRegular_eq_sum`, and `sum_sq_finrank_eq_card`:
+  character and decomposition of the regular representation, and the sum-of-squares identity
+  `∑ i, (finrank ℂ (V i)) ^ 2 = Nat.card G`
+  (Isaacs, *Character Theory of Finite Groups*, Cor. 1.17(d) & Lemmas 2.10–2.11; Serre, §2.4).
 * `classFunctions`, `centerMonoidAlgebraEquivClassFunctions`, `numIrr_eq_card_conjClasses`, and
   `CompleteIrrSystem.irrCharBasis`: identification of the center of `ℂ[G]` with class functions,
   equality `#Irr(G) = #ConjClasses(G)` (Isaacs, Cor. 2.7), and the basis of
@@ -320,18 +322,6 @@ private lemma WedderburnDecomp.asAlgebraHom_blockRep (W : WedderburnDecomp G) (i
     rfl
 
 omit [Finite G] in
-private lemma asAlgebraHom_invariant {V : FDRep ℂ G} {S : Submodule ℂ V}
-    (hS : ∀ g : G, ∀ v ∈ S, V.ρ g v ∈ S) (x : MonoidAlgebra ℂ G) {v : V} (hv : v ∈ S) :
-    Representation.asAlgebraHom V.ρ x v ∈ S := by
-  induction x using MonoidAlgebra.induction_on with
-  | of g =>
-    simpa [Representation.asAlgebraHom_single] using hS g v hv
-  | add f₁ f₂ ih₁ ih₂ =>
-    simpa [map_add] using S.add_mem ih₁ ih₂
-  | smul r f ih =>
-    simpa [map_smul] using S.smul_mem r ih
-
-omit [Finite G] in
 private lemma iso_comm_asAlgebraHom {V U : FDRep ℂ G} (φ : V ≅ U) (x : MonoidAlgebra ℂ G)
     (v : V) :
     FDRep.isoToLinearEquiv φ (Representation.asAlgebraHom V.ρ x v) =
@@ -371,7 +361,7 @@ private lemma WedderburnDecomp.simple_blockRep (W : WedderburnDecomp G) (i : Fin
     let M : Matrix (Fin (W.deg i)) (Fin (W.deg i)) ℂ :=
       Matrix.of fun r c => if c = k then (v k)⁻¹ * w r else 0
     let x : MonoidAlgebra ℂ G := W.equiv.symm (Pi.single i M)
-    have hmem := asAlgebraHom_invariant hS x hvS
+    have hmem := Representation.asAlgebraHom_mem_of_forall_mem (W.blockRep i).ρ S hS v hvS x
     have hact : Representation.asAlgebraHom (W.blockRep i).ρ x v = w := by
       rw [W.asAlgebraHom_blockRep i x]
       simp only [x, AlgEquiv.apply_symm_apply, Pi.single_eq_same]
@@ -635,53 +625,6 @@ private lemma leftRegular_eq_mulLeft (g : G) :
   | smul r x ih =>
     simp [map_smul, ih]
 
-/-- The space of intertwining maps from the left regular representation `ℂ[G]` to any `V : FDRep ℂ G`
-is linearly equivalent to `V` itself; in particular its dimension equals `Module.finrank ℂ V`. -/
-def intertwiningMapLeftRegularEquiv (V : FDRep ℂ G) :
-    Representation.IntertwiningMap (Representation.leftRegular ℂ G) V.ρ ≃ₗ[ℂ] V where
-  toFun f := f (MonoidAlgebra.single (1 : G) (1 : ℂ))
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-  invFun v :=
-    { toLinearMap :=
-        { toFun := fun x => Representation.asAlgebraHom V.ρ x v
-          map_add' := fun x y => by simp [map_add]
-          map_smul' := fun r x => by simp [map_smul] }
-      isIntertwining' := fun g => by
-        refine LinearMap.ext fun x => ?_
-        change Representation.asAlgebraHom V.ρ (Representation.leftRegular ℂ G g x) v =
-          V.ρ g (Representation.asAlgebraHom V.ρ x v)
-        rw [leftRegular_eq_mulLeft g, LinearMap.mulLeft_apply, map_mul]
-        simp [Representation.asAlgebraHom_single] }
-  left_inv f := by
-    refine Representation.IntertwiningMap.ext (LinearMap.ext fun x => ?_)
-    change Representation.asAlgebraHom V.ρ x (f (MonoidAlgebra.single 1 1)) = f x
-    induction x using MonoidAlgebra.induction_on with
-    | of g =>
-      rw [MonoidAlgebra.of_apply]
-      have hlr : MonoidAlgebra.single g (1 : ℂ) =
-          Representation.leftRegular ℂ G g (MonoidAlgebra.single (1 : G) (1 : ℂ)) := by
-        rw [leftRegular_apply_single, mul_one]
-      have hint := LinearMap.congr_fun (f.isIntertwining' g) (MonoidAlgebra.single (1 : G) (1 : ℂ))
-      change f ((Representation.leftRegular ℂ G g) (MonoidAlgebra.single (1 : G) (1 : ℂ))) =
-        V.ρ g (f (MonoidAlgebra.single (1 : G) (1 : ℂ))) at hint
-      rw [hlr, hint, ← hlr, Representation.asAlgebraHom_single, one_smul]
-    | add x y ihx ihy =>
-      simp [map_add, ihx, ihy]
-    | smul r x ihx =>
-      simp [map_smul, ihx]
-  right_inv v := by
-    change Representation.asAlgebraHom V.ρ (MonoidAlgebra.single 1 1) v = v
-    simp [Representation.asAlgebraHom_single]
-
-/-- The dimension of the space of equivariant maps from the left regular representation to any
-`V : FDRep ℂ G` equals `Module.finrank ℂ V` (in particular, when `V` is simple, its multiplicity
-in the left regular representation equals `Module.finrank ℂ V`). -/
-theorem finrank_intertwiningMap_leftRegular (V : FDRep ℂ G) :
-    Module.finrank ℂ (Representation.IntertwiningMap (Representation.leftRegular ℂ G) V.ρ) =
-      Module.finrank ℂ V :=
-  (intertwiningMapLeftRegularEquiv V).finrank_eq
-
 variable [Finite G]
 
 open scoped Classical in
@@ -766,7 +709,7 @@ theorem char_leftRegular_eq_sum (S : CompleteIrrSystem G) (g : G) :
     exact Matrix.trace_toLin'_eq _
   rw [hdim, hchar]
 
-/-- **Sum of squares of character degrees** (Isaacs, Cor. 2.4 & Lemma 2.10):
+/-- **Sum of squares of character degrees** (Isaacs, Cor. 1.17(d) & Lemma 2.11):
 `∑ i, (Module.finrank ℂ (S.rep i)) ^ 2 = Nat.card G`. -/
 theorem sum_sq_finrank_eq_card (S : CompleteIrrSystem G) :
     ∑ i : Fin S.numIrr, (Module.finrank ℂ (S.rep i)) ^ 2 = Nat.card G := by
@@ -888,18 +831,10 @@ def centerMonoidAlgebraEquivClassFunctions [Finite G] :
 private lemma matrix_eq_smul_one_of_mem_center {d : ℕ} [NeZero d]
     {M : Matrix (Fin d) (Fin d) ℂ} (hM : M ∈ Subalgebra.center ℂ (Matrix (Fin d) (Fin d) ℂ)) :
     M = M 0 0 • (1 : Matrix (Fin d) (Fin d) ℂ) := by
+  rw [Matrix.subalgebraCenter_eq_scalarAlgHom_map] at hM
+  rcases hM with ⟨c, _, rfl⟩
   ext r s
-  have hcomm := fun A => Subalgebra.mem_center_iff.mp hM A
-  by_cases hrs : r = s
-  · subst hrs
-    have h := congrArg (fun X => X r 0) (hcomm (Matrix.single r 0 (1 : ℂ)))
-    simp only [Matrix.mul_apply, Matrix.single_apply, ite_mul, zero_mul, one_mul,
-      mul_ite, mul_zero, mul_one] at h
-    simpa [Matrix.one_apply] using h.symm
-  · have h := congrArg (fun X => X r s) (hcomm (Matrix.single r r (1 : ℂ)))
-    simp only [Matrix.mul_apply, Matrix.single_apply, ite_mul, zero_mul, one_mul,
-      mul_ite, mul_zero, mul_one] at h
-    simpa [Matrix.one_apply, hrs] using h
+  simp [Matrix.scalarAlgHom, Matrix.scalar_apply, Matrix.diagonal_apply, Matrix.one_apply]
 
 private def centerPiMatrixEquivFun {n : ℕ} (d : Fin n → ℕ) [∀ i, NeZero (d i)] :
     Subalgebra.center ℂ (Π i : Fin n, Matrix (Fin (d i)) (Fin (d i)) ℂ) ≃ₐ[ℂ] (Fin n → ℂ) where

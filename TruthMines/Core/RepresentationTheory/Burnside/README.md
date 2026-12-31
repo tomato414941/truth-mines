@@ -32,8 +32,8 @@ This package develops complex character theory of finite groups on top of Mathli
 | Lean declaration (`TruthMines.Core.RepresentationTheory.Burnside.*`) | Mathematical statement | Literature locator |
 | --- | --- | --- |
 | `CompleteIrrSystem`, `completeIrrSystem` | Finite complete set of pairwise non-isomorphic simple `FDRep ℂ G` | Isaacs Ch. 2; Serre §2.4 |
-| `char_leftRegular_eq_sum` | $\chi_{\mathrm{reg}}(g) = \sum_{\chi \in \mathrm{Irr}(G)} \chi(1)\,\chi(g)$ | Isaacs Lemma 2.10; Serre §2.4 Prop. 5 |
-| `sum_sq_finrank_eq_card` | $\sum_i (\dim_{\mathbb{C}} V_i)^2 = \lvert G \rvert$ | Isaacs Cor. 2.4, Lemma 2.10; Serre §2.4 Cor. 2 |
+| `char_leftRegular_eq_sum` | $\chi_{\mathrm{reg}}(g) = \sum_{\chi \in \mathrm{Irr}(G)} \chi(1)\,\chi(g)$ | Isaacs Lemma 2.11; Serre §2.4 Prop. 5 |
+| `sum_sq_finrank_eq_card` | $\sum_i (\dim_{\mathbb{C}} V_i)^2 = \lvert G \rvert$ | Isaacs Cor. 1.17(d), Lemma 2.11; Serre §2.4 Cor. 2 |
 | `sum_deg_mul_character_eq_zero` | For $g \neq 1$, $\sum_i (\dim_{\mathbb{C}} V_i)\,\chi_i(g) = 0$ | Isaacs Lemma 2.10–2.11; Serre §2.4 Cor. 2 |
 | `numIrr_eq_card_conjClasses` | $\lvert \mathrm{Irr}(G) \rvert = \lvert \mathrm{ConjClasses}(G) \rvert$ | Isaacs Cor. 2.7; Serre §2.5 Thm. 7 |
 | `CompleteIrrSystem.irrCharBasis`, `CompleteIrrSystem.classFunction_expansion` | Irreducible characters form a basis of complex class functions with Fourier expansion | Isaacs Thm. 2.8; Serre §2.5 Thm. 6 |
@@ -55,7 +55,7 @@ character-theory or group-theory definitions:
 
 - `FDRep ℂ G`, `FDRep.character`, `FDRep.char_orthonormal`, `FDRep.isIntegral_character`,
   `FDRep.finrank_hom_simple_simple`, `FDRep.char_one`, `FDRep.char_iso`, `FDRep.char_conj`
-- `Representation.leftRegular`, `Representation.asAlgebraHom`, `Representation.IntertwiningMap`,
+- `Representation.leftRegular`, `Representation.asAlgebraHom`, `Representation.asAlgebraHom_mem_of_forall_mem`,
   and Maschke's semisimplicity (`IsSemisimpleRing (MonoidAlgebra ℂ G)`)
 - Wedderburn–Artin over algebraically closed fields
   (`IsSemisimpleRing.exists_algEquiv_pi_matrix_of_isAlgClosed`)
@@ -71,8 +71,8 @@ All files in this directory are licensed under the MIT License (`SPDX-License-Id
 ## References
 
 - I. M. Isaacs, *Character Theory of Finite Groups*, AMS Chelsea Publishing, 2006
-  (originally Academic Press, 1976), Chapters 2–3 (Cor. 2.4, Cor. 2.7, Thm. 2.8, Lemmas 2.10–2.11,
-  Lemma 2.15(d), Thm. 2.18, Thms. 3.7–3.11).
+  (originally Academic Press, 1976), Chapters 1–3 (Cor. 1.17(d), Thm. 2.4, Cor. 2.7, Thm. 2.8,
+  Lemmas 2.10–2.11, Lemma 2.15(d), Thm. 2.18, Thms. 3.7–3.11).
 - J.-P. Serre, *Linear Representations of Finite Groups*, Graduate Texts in Mathematics **42**,
   Springer, 1977, §§2.1, 2.4–2.5, 6.5.
 - W. Burnside, "On groups of order $p^\alpha q^\beta$",

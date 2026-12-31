@@ -79,19 +79,6 @@ theorem isIntegral_div_finrank_of_coprime (V : FDRep ℂ G) [Simple V] (g : G)
       (isIntegral_centralCharacter V (ConjClasses.mk g))).add
     ((isIntegral_intCast (n := Nat.gcdB m d)).mul (FDRep.isIntegral_character V g))
 
-private lemma norm_multiset_sum_le (s : Multiset ℂ) : ‖s.sum‖ ≤ (s.map norm).sum := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a t ih =>
-    simp only [Multiset.sum_cons, Multiset.map_cons]
-    linarith [norm_add_le a t.sum]
-
-private lemma norm_eq_one_of_pow_eq_one {z : ℂ} {n : ℕ} (hn : 0 < n) (hz : z ^ n = 1) :
-    ‖z‖ = 1 := by
-  have hpow : ‖z‖ ^ n = 1 := by
-    rw [← norm_pow, hz, norm_one]
-  exact (pow_eq_one_iff_of_nonneg (norm_nonneg z) hn.ne').mp hpow
-
 private lemma norm_eq_one_of_isIntegral_avg_roots_of_unity
     {n : ℕ} (hn : 0 < n) {μ : Multiset ℂ} (hμ_pos : 0 < μ.card)
     (hroot : ∀ ζ ∈ μ, ζ ^ n = 1)
@@ -152,7 +139,7 @@ private lemma norm_eq_one_of_isIntegral_avg_roots_of_unity
       simp only [x, map_div₀, map_multiset_sum, map_natCast]
     rw [hσx, norm_div, Complex.norm_natCast]
     have hsum_le : ‖(μL.map σ).sum‖ ≤ (μ.card : ℝ) := by
-      have h1 := norm_multiset_sum_le (μL.map σ)
+      have h1 := _root_.norm_multiset_sum_le (μL.map σ)
       have hmap_one : (μL.map σ).map norm = Multiset.replicate μ.card (1 : ℝ) := by
         rw [Multiset.map_map]
         have hall : ∀ y ∈ μL, ‖σ y‖ = 1 := by
@@ -166,7 +153,7 @@ private lemma norm_eq_one_of_isIntegral_avg_roots_of_unity
             exact hroot _ hyval
           have hσpow : (σ y) ^ n = 1 := by
             rw [← map_pow, hypow, map_one]
-          exact norm_eq_one_of_pow_eq_one hn hσpow
+          exact Complex.norm_eq_one_of_pow_eq_one hσpow hn.ne'
         have hconst : Multiset.map (norm ∘ σ) μL = Multiset.map (fun _ => (1 : ℝ)) μL :=
           Multiset.map_congr rfl fun y hy => hall y hy
         rw [hconst, Multiset.map_const', hμL_card]
@@ -376,7 +363,7 @@ theorem character_eq_zero_or_eq_smul_id_of_coprime (V : FDRep ℂ G) [Simple V] 
   have hμ_pos : 0 < μ.card := hμ_card.symm ▸ hd_pos
   have havg1 : ‖μ.sum / (μ.card : ℂ)‖ = 1 :=
     norm_eq_one_of_isIntegral_avg_roots_of_unity hn_pos hμ_pos hroot hint hne
-  have hnorm1 : ∀ ζ ∈ μ, ‖ζ‖ = 1 := fun ζ hζ => norm_eq_one_of_pow_eq_one hn_pos (hroot ζ hζ)
+  have hnorm1 : ∀ ζ ∈ μ, ‖ζ‖ = 1 := fun ζ hζ => Complex.norm_eq_one_of_pow_eq_one (hroot ζ hζ) hn_pos.ne'
   set α : ℂ := μ.sum / (μ.card : ℂ)
   have hall_eq : ∀ ζ ∈ μ, ζ = α := all_eq_of_norm_avg_eq_one hμ_pos hnorm1 havg1
   have hα_mem : α ∈ μ := by
@@ -419,7 +406,7 @@ theorem character_eq_zero_or_norm_eq_finrank_of_coprime (V : FDRep ℂ G) [Simpl
           rw [pow_succ', Module.End.mul_apply, ih, LinearMap.smul_apply, LinearMap.id_apply,
             smul_smul, pow_succ']
       exact smul_left_injective ℂ hv (by simpa [h2] using h1)
-    have hcnorm : ‖c‖ = 1 := norm_eq_one_of_pow_eq_one (orderOf_pos g) hcn
+    have hcnorm : ‖c‖ = 1 := Complex.norm_eq_one_of_pow_eq_one hcn (orderOf_pos g).ne'
     rw [htr, norm_mul, hcnorm, one_mul, Complex.norm_natCast]
 
 end CoprimeConjugacyClassLemma
