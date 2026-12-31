@@ -3,7 +3,6 @@ module
 
 public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
 public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
-import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
@@ -51,7 +50,7 @@ theorem norm_diffPower_le {X Y e b : ℝ} {z : ℂ} (hX : 0 < X) (hY : 0 < Y)
   linarith
 
 /-- Uniform tail estimate on the strip of right abscissa two. -/
-theorem norm_diffPower_right {X Y : ℝ} (hX : 1 ≤ X) (hXY : X ≤ Y) {z : ℂ}
+private theorem norm_diffPower_right {X Y : ℝ} (hX : 1 ≤ X) (hXY : X ≤ Y) {z : ℂ}
     (hz : z.re ≤ 2) (ht : 1 ≤ |z.im|) : ‖diffPower X Y z‖ ≤ 2 * Y ^ 2 := by
   have hY := hX.trans hXY
   have hX0 : 0 < X := by linarith
@@ -157,32 +156,33 @@ theorem band_right {H F : ℂ → ℂ} {a : ℕ → ℂ} {N k : ℕ} {X Y : ℝ}
   obtain ⟨iY,eY⟩ := smooth_right ha hf hk (hX.trans_le hXY) hN hs
   rw [vertical_band_sub hH iX iY, eY, eX, poly_band]
 
-/-- The band error on a negative line, using the fixed Riesz margin. The
-nonpositive exponent makes the smaller length X control both length powers. -/
-theorem norm_vertical_band_le {H F : ℂ → ℂ} {δ X Y M : ℝ} {k m : ℕ} {s : ℂ}
-    (hδ : 0 < δ) (hδ' : δ ≤ 7 / 8) (hk : m + 2 ≤ k)
-    (hX : 1 ≤ X) (hXY : X ≤ Y) (hM : 0 ≤ M)
-    (hH : ∀ t : ℝ, H (line (-δ) t) = bandNumerator F k X Y s (line (-δ) t))
-    (hF : ∀ t : ℝ, ‖F (s + line (-δ) t)‖ ≤ M * (1 + |t|) ^ m) :
-    ‖verticalIntegral H (-δ)‖ ≤ intBound * (2 / δ * rieszBound k * (X ^ (-δ) * M)) := by
+/-- The left-line band estimate with its adjustable Riesz margin and a lower
+bound e on distance from the removed kernel pole. -/
+theorem norm_vertical_band_le {H F : ℂ → ℂ} {a e K X Y M : ℝ}
+    {k m : ℕ} {s : ℂ} (he : 0 < e) (ha : e ≤ -a) (hK : 2 ≤ K)
+    (hKa : 2 / K ≤ 1 + a) (hk : m + 2 ≤ k) (hX : 1 ≤ X) (hXY : X ≤ Y)
+    (hM : 0 ≤ M)
+    (hH : ∀ t : ℝ, H (line a t) = bandNumerator F k X Y s (line a t))
+    (hF : ∀ t : ℝ, ‖F (s + line a t)‖ ≤ M * (1 + |t|) ^ m) :
+    ‖verticalIntegral H a‖ ≤ intBound * (2 / e * ((k ! : ℝ) * K ^ k) * (X ^ a * M)) := by
   have hX0 : 0 < X := by linarith
   apply norm_vertical_le
   intro t
-  let z := line (-δ) t
-  have hz : z.re = -δ := line_re _ _
-  have hm : δ ≤ ‖z‖ := by simpa [hz, abs_of_pos hδ] using abs_re_le_norm z
-  have hdp := norm_diffPower_le hX0 (hX0.trans_le hXY) hδ hm
+  let z := line a t
+  have hz : z.re = a := line_re _ _
+  have hm : e ≤ ‖z‖ := by linarith [(abs_le.mp (abs_re_le_norm z)).1]
+  have hdp := norm_diffPower_le hX0 (hX0.trans_le hXY) he hm
     (Real.rpow_le_rpow_of_nonpos hX0 hXY (by linarith : z.re ≤ 0)) le_rfl
   rw [hz] at hdp
   rw [hH t, bandNumerator]
   have hb : ‖diffPower X Y z * F (s + z)‖ ≤
-      (2 / δ * (X ^ (-δ) * M)) * (1 + |z.im|) ^ m := by
+      (2 / e * (X ^ a * M)) * (1 + |z.im|) ^ m := by
     rw [norm_mul, show z.im = t from line_im _ _]
     refine (mul_le_mul hdp (hF t) (norm_nonneg _) (by positivity)).trans (le_of_eq ?_)
     ring
-  have he := norm_kernel_product hk (show -7 / 8 ≤ z.re by linarith) (by positivity) hb
-  rw [show z.im = t from line_im _ _] at he
-  refine he.trans (le_of_eq ?_)
-  ring
+  have h := norm_riesz_margin_product hK hk (show 2 / K ≤ 1 + z.re by rw [hz]; exact hKa)
+    (by positivity) hb
+  rw [show z.im = t from line_im _ _] at h
+  exact h.trans (le_of_eq (by ring))
 
 end TruthMines.Core.NumberTheory.Analytic.RieszPolynomial

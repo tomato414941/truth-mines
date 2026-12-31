@@ -10,7 +10,7 @@ public import TruthMines.Results.HybridDensity.RatioShift
 namespace TruthMines.Results.HybridDensity.LogFree
 
 open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band poly bandNumerator norm_vertical_band_le)
-open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intBound norm_vertical_le)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intBound)
 
 open HybridDensity Complex DirichletCharacter
 open TruthMines.Core.NumberTheory.Analytic
@@ -32,8 +32,8 @@ private theorem norm_ratioInt_le {q : ℕ} [NeZero q] (χ : DirichletCharacter �
       rw [add_re, one_re, line_re] at h'
       linarith
     rw [ratioInt_eq χ h k X Y s hne, bandNumerator]
-  have hn := norm_vertical_band_le (m := 2) (by norm_num : (0:ℝ) < 1/8)
-    (by norm_num) hk hX hXY hM he hL
+  have hn := norm_vertical_band_le (m := 2) (K := 16) (by norm_num : (0:ℝ) < 1/8)
+    (by norm_num) (by norm_num) (by norm_num) hk hX hXY hM he hL
   rwa [show (2:ℝ) / (1/8) = 16 by norm_num] at hn
 
 theorem ratio_error {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1) {k : ℕ} (hk : 6 ≤ k) :

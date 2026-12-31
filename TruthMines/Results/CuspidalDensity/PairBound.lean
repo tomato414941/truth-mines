@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszBand
-public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
+public import TruthMines.Results.CuspidalDensity.Kernel
 public import TruthMines.Results.CuspidalDensity.PairShift
 
 /-! # The correlation bound with the ordinate kernel -/
@@ -11,7 +11,7 @@ public import TruthMines.Results.CuspidalDensity.PairShift
 namespace TruthMines.Results.CuspidalDensity
 
 open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial
-open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intBound intBound_nonneg norm_vertical_le)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intBound intBound_nonneg)
 
 open Finset Complex
 open scoped ComplexConjugate
@@ -40,36 +40,34 @@ theorem pair_line (hb : PairStrip G s δ L M) (hL : 0 ≤ L)
     (hA : 2 * δ ≤ A) (hs : A ≤ s.re) (hs' : s.re ≤ 1) :
     ‖verticalIntegral (bandPoleIntegrand G k X Y s) (δ - s.re)‖ ≤
       pairError δ k * X ^ (δ - A) * L := by
-  have hX0 : 0 < X := by linarith
-  have hY0 := hX0.trans_le hXY
-  rw [show pairError δ k * X ^ (δ - A) * L =
-      intBound * (2 * X ^ (δ - A) / δ * (3 * L) * decay δ k) by unfold pairError; ring]
-  apply norm_vertical_le
-  intro t
-  let z := line (δ - s.re) t
-  have hr : z.re = δ - s.re := line_re _ _
-  have hi : z.im = t := line_im _ _
-  have hn : δ ≤ ‖z‖ := by linarith [(abs_le.mp (abs_re_le_norm z)).1]
-  have hx : X ^ z.re ≤ X ^ (δ-A) := Real.rpow_le_rpow_of_exponent_le hX (by linarith)
-  have hy : Y ^ z.re ≤ X ^ (δ-A) :=
-    (Real.rpow_le_rpow_of_nonpos hX0 hXY (by linarith : z.re ≤ 0)).trans hx
-  have hw := norm_diffPower_le hX0 hY0 hδ hn hy hx
-  have hp : 1 / 2 ≤ ‖s + z - 1‖ := by
-    have h := (abs_le.mp (abs_re_le_norm (s+z-1))).1
-    rw [sub_re, add_re, one_re] at h
-    linarith
-  have hq : ‖G (s+z) / (s+z-1)‖ ≤ 3 * L * (1 + |z.im|) ^ M := by
-    rw [norm_div, div_le_iff₀ (by linarith : 0 < ‖s+z-1‖)]
+  have hK : (2 : ℝ) ≤ 2 / δ := (le_div_iff₀ hδ).mpr (by linarith)
+  have he : (2 : ℝ) / (2 / δ) = δ := by field_simp [hδ.ne']
+  have hF (t : ℝ) : ‖G (s + line (δ - s.re) t) / (s + line (δ - s.re) t - 1)‖ ≤
+      3 * L * (1 + |t|) ^ M := by
+    let z := line (δ - s.re) t
+    have hr : z.re = δ - s.re := line_re _ _
+    have hi : z.im = t := line_im _ _
+    have hp : 1 / 2 ≤ ‖s + z - 1‖ := by
+      have h := (abs_le.mp (abs_re_le_norm (s+z-1))).1
+      rw [sub_re, add_re, one_re] at h
+      linarith
+    change ‖G (s + z) / (s + z - 1)‖ ≤ _
+    rw [← hi, norm_div, div_le_iff₀ (by linarith : 0 < ‖s+z-1‖)]
     refine (hb z hr.ge (by linarith)).trans ?_
     rw [mul_right_comm _ _ ‖s+z-1‖, mul_right_comm (3:ℝ) L]
     gcongr
     linarith
-  change ‖bandPoleIntegrand G k X Y s z‖ ≤ _
-  conv_rhs => rw [← hi]
-  rw [bandPoleIntegrand_eq]
-  apply kernel_mul hδ (by linarith) (show M + 2 ≤ k by omega) (by linarith) (by positivity)
-  rw [norm_mul, mul_assoc (2 * X ^ (δ - A) / δ)]
-  exact mul_le_mul hw hq (norm_nonneg _) (by positivity)
+  have hv := norm_vertical_band_le (a := δ - s.re) (e := δ)
+    (F := fun w => G w / (w - 1)) (m := M) hδ (by linarith) hK
+    (by rw [he]; linarith) (by omega : M + 2 ≤ k) hX hXY (by positivity : 0 ≤ 3 * L)
+    (fun t => bandPoleIntegrand_eq G k X Y s _) hF
+  refine hv.trans ?_
+  change intBound * (2 / δ * decay δ k * (X ^ (δ - s.re) * (3 * L))) ≤ _
+  have hI := intBound_nonneg
+  have hD := decay_pos hδ k
+  rw [show pairError δ k * X ^ (δ - A) * L =
+      intBound * (2 / δ * decay δ k * (X ^ (δ - A) * (3 * L))) by unfold pairError; ring]
+  gcongr
 
 theorem pair_residue (G : ℂ → ℂ) (hk : 2 ≤ k) (hX : 1 ≤ X) (hXY : X ≤ Y)
     (hδ : 0 < δ) (hδ' : δ ≤ 1 / 2) (hs : A ≤ s.re) (hs' : s.re ≤ 1 - δ) :

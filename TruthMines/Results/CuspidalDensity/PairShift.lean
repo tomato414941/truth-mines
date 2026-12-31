@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszBand
 public import TruthMines.Results.CuspidalDensity.Series
-public import TruthMines.Results.CuspidalDensity.Kernel
 
 /-! # Pair correlations with just the diagonal pole -/
 
@@ -53,12 +52,12 @@ theorem pair_shift (hg : Differentiable ℂ G) (hb : PairStrip G s δ L M) (hL :
     (A := (‖s‖ + 4) * L) (by positivity) (by simp; linarith) (by simp; linarith)
     (by simp; linarith) hd ?_
   intro z hz hz' _
-  have hr : 1 + ‖s + z - 1‖ ≤ (‖s‖ + 4) * (1 + |z.im|) := by
-    have ha : |z.re| ≤ 2 := abs_le.mpr ⟨by linarith, hz'⟩
-    have hn := norm_sub_le (s+z) 1
-    rw [norm_one] at hn
-    nlinarith [norm_add_le s z, norm_le_abs_re_add_abs_im z,
-      mul_nonneg (norm_nonneg s) (abs_nonneg z.im)]
+  have hs1 : ‖s - 1‖ ≤ ‖s‖ + 1 := by simpa using norm_sub_le s (1 : ℂ)
+  have hr : 1 + ‖s + z - 1‖ ≤ (‖s‖ + 4) * (1 + |z.im|) := calc
+    _ = ‖(s - 1) + z‖ + 1 := by rw [show s + z - 1 = (s - 1) + z by ring, add_comm 1]
+    _ ≤ (‖s - 1‖ + 3) * (1 + |z.im|) :=
+      norm_band_argument _ _ (abs_le.mpr ⟨by linarith, hz'⟩)
+    _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
   refine (hb z hz hz').trans ?_
   calc
     _ ≤ ((‖s‖ + 4) * (1 + |z.im|)) * L * (1 + |z.im|) ^ M := by gcongr

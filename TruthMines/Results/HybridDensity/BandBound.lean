@@ -10,7 +10,7 @@ public import TruthMines.Results.HybridDensity.BandShift
 namespace TruthMines.Results.HybridDensity
 
 open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band poly norm_diffPower_le bandNumerator norm_vertical_band_le)
-open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intBound norm_vertical_le)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intBound)
 
 open Complex MeasureTheory Filter Set Topology DirichletCharacter
 open TruthMines.Core.NumberTheory.Analytic
@@ -42,8 +42,8 @@ theorem norm_shifted_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     {M : ℝ} (hM : 0 ≤ M) (hL : ∀ t : ℝ, ‖LFunction χ (s + line (-δ) t)‖ ≤ M * (1 + |t|)) :
     ‖verticalIntegral (correlationIntegrand χ k X Y s) (-δ)‖ ≤
       intBound * (2 / δ * rieszBound k * (X ^ (-δ) * M)) := by
-  refine norm_vertical_band_le (F := LFunction χ) (m := 1) hδ (by linarith)
-    hk hX hXY hM ?_ (by simpa using hL)
+  refine norm_vertical_band_le (F := LFunction χ) (m := 1) (K := 16) hδ (by simp)
+    (by norm_num) (by norm_num; linarith) hk hX hXY hM ?_ (by simpa using hL)
   intro t
   have hne : s + line (-δ) t ≠ 1 := by
     intro h
