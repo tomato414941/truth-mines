@@ -6,6 +6,7 @@ public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.SetTheory.Cardinal.NatCard
 
 set_option autoImplicit false
 
@@ -321,21 +322,16 @@ theorem equivFiltrationRel_equiv {M : KripkeModel.{u, v} α}
   · intro q₁ q₂ q₃
     exact Quotient.inductionOn₃ q₁ q₂ q₃ (fun w u x h1 h2 φ hφ => (h1 φ hφ).trans (h2 φ hφ))
 
-/-- Canonical bijection `W ≃ Fin (Nat.card W)` for any finite type `W`. -/
-noncomputable def equivFinCard (W : Type u) [Finite W] : W ≃ Fin (Nat.card W) := by
-  letI : Fintype W := Fintype.ofFinite W
-  exact Fintype.equivFinOfCardEq (Nat.card_eq_fintype_card (α := W)).symm
-
 /-- Transfer a finite Kripke frame `F : KripkeFrame.{u}` to an isomorphic finite frame in
 any target universe `v`, preserving cardinality and all accessibility properties. -/
 noncomputable def transferFiniteFrame (F : KripkeFrame.{u}) [Finite F.W] :
     KripkeFrame.{v} where
   W := ULift.{v} (Fin (Nat.card F.W))
-  rel x y := F.rel ((equivFinCard F.W).symm x.down) ((equivFinCard F.W).symm y.down)
+  rel x y := F.rel ((Finite.equivFin F.W).symm x.down) ((Finite.equivFin F.W).symm y.down)
 
 noncomputable def transferFiniteFrameEquiv (F : KripkeFrame.{u}) [Finite F.W] :
     (transferFiniteFrame.{u, v} F).W ≃ F.W :=
-  Equiv.ulift.trans (equivFinCard F.W).symm
+  Equiv.ulift.trans (Finite.equivFin F.W).symm
 
 theorem transferFiniteFrame_rel_iff (F : KripkeFrame.{u}) [Finite F.W]
     (x y : (transferFiniteFrame.{u, v} F).W) :

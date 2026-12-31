@@ -3,7 +3,7 @@ module
 
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Basic.Finite.Defs
-public import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.Data.Fintype.Card
 public import Mathlib.Order.WellFounded
 
 set_option autoImplicit false
@@ -237,37 +237,9 @@ theorem isEuclideanFrame_of_equiv {F : KripkeFrame.{v}} (heq : IsEquivalenceFram
 theorem isTransConvWFFrame_of_finite_irrefl_trans {F : KripkeFrame.{v}}
     (h : IsFiniteIrreflTransFrame F) : IsTransConvWFFrame F := by
   rcases h with ⟨hfin, hirrefl, htrans⟩
-  refine ⟨htrans, ⟨fun w => ?_⟩⟩
-  by_contra hnot
-  have hstep : ∀ x : {y : F.W // ¬ Acc (flip F.rel) y},
-      ∃ y : {y : F.W // ¬ Acc (flip F.rel) y}, F.rel x.1 y.1 := by
-    rintro ⟨x, hx⟩
-    by_contra hno
-    push Not at hno
-    apply hx
-    refine Acc.intro x (fun y hy => ?_)
-    by_contra hny
-    exact hno ⟨y, hny⟩ hy
-  let seq : ℕ → {y : F.W // ¬ Acc (flip F.rel) y} :=
-    Nat.rec ⟨w, hnot⟩ (fun _ prev => Classical.choose (hstep prev))
-  have hf : ∀ n, F.rel (seq n).1 (seq (n + 1)).1 :=
-    fun n => Classical.choose_spec (hstep (seq n))
-  have hchain : ∀ m n, m < n → F.rel (seq m).1 (seq n).1 := by
-    intro m n hlt
-    induction n with
-    | zero => omega
-    | succ k ih =>
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hlt with hlt' | heq
-      · exact htrans (seq m).1 (seq k).1 (seq (k + 1)).1 (ih hlt') (hf k)
-      · subst heq; exact hf m
-  have ⟨i, j, hij, hfeq⟩ := Finite.exists_ne_map_eq_of_infinite (fun n => (seq n).1)
-  rcases lt_or_gt_of_ne hij with hlt | hgt
-  · have hrel := hchain i j hlt
-    rw [hfeq] at hrel
-    exact hirrefl (seq j).1 hrel
-  · have hrel := hchain j i hgt
-    rw [hfeq] at hrel
-    exact hirrefl (seq j).1 hrel
+  have : IsTrans F.W (flip F.rel) := ⟨fun _ _ _ h₁ h₂ => htrans _ _ _ h₂ h₁⟩
+  have : Std.Irrefl (flip F.rel) := ⟨fun w hw => hirrefl w hw⟩
+  exact ⟨htrans, Finite.wellFounded_of_trans_of_irrefl (flip F.rel)⟩
 
 /-- Class of all Kripke frames. -/
 def AllFrames : Set KripkeFrame.{v} := Set.univ

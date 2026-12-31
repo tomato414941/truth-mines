@@ -34,6 +34,7 @@ A self-contained, pure-MIT Lean 4 formalization of the Kripke semantics, canonic
   - `exists_gl_succ`, `gl_truth_lemma`: irreflexive transitive `GL`-filtration on `GL`-maximal consistent sets.
   - `completeness_GL_finite`: `Provable LogicGL φ ↔ ValidOnClass FiniteIrreflTransFrames φ`.
   - `completeness_GL_converseWellFounded`: `Provable LogicGL φ ↔ ValidOnClass TransConvWFFrames φ`.
+  - *Remark on compactness*: `GL` satisfies **strong** soundness (`strong_soundness_GL` / `strong_soundness_GL_finite`), but only **weak** completeness holds—semantic compactness fails for `GL` on conversely well-founded frames (Boolos Ch. 5, p. 80).
 
 ## Mathlib / `TruthMines.Core` Gap
 
@@ -41,7 +42,7 @@ Mathlib (v4.35.0) contains first-order model theory (`Mathlib.ModelTheory`) but 
 
 ## References
 
-- K. Segerberg, *An Essay in Classical Modal Logic*, Filosofiska Studier 13, Uppsala University, 1971.
-- G. Boolos, *The Logic of Provability*, Cambridge University Press, 1993, Ch. 1, Ch. 4, and Ch. 5.
-- P. Blackburn, M. de Rijke, and Y. Venema, *Modal Logic*, Cambridge University Press, 2001, Ch. 1, Ch. 2 (§2.3), Ch. 3, and Ch. 4.
-- A. Chagrov and M. Zakharyaschev, *Modal Logic*, Oxford University Press, 1997, Ch. 3 and Ch. 5.
+- K. Segerberg, *An Essay in Classical Modal Logic*, Filosofiska Studier 13, Uppsala University, 1971, Vol. 2, Ch. II–III (completeness and FMP for `GL`).
+- G. Boolos, *The Logic of Provability*, Cambridge University Press, 1993: Ch. 1 (Hilbert system `GL`, derivation of axiom `4`), Ch. 4 (pp. 57–70, Löb frame correspondence Thm 10), and Ch. 5 (pp. 71–82, Segerberg's finite-model completeness theorem and failure of compactness for `GL`).
+- P. Blackburn, M. de Rijke, and Y. Venema, *Modal Logic*, Cambridge University Press, 2001: Ch. 2 (§2.3 Thm 2.39, Filtration Lemma & FMP), Ch. 4 (§4.2 Lemma 4.17 Lindenbaum, Lemma 4.20 Existence, Lemma 4.21 Truth Lemma, Thm 4.22 canonical completeness; §4.3 Thm 4.27–4.32 canonical correspondence for `T`, `4`, `B`, `5`, `S5`; §4.5 Thm 4.53 FMP bounds).
+- A. Chagrov and M. Zakharyaschev, *Modal Logic*, Oxford University Press, 1997, Ch. 3 and Ch. 5 (Thm 5.14–5.23, canonical models and filtrations).
