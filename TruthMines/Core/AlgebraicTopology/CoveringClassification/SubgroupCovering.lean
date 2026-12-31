@@ -18,17 +18,18 @@ Munkres, Thm. 82.1). When `X` is not path-connected, `SubgroupCover X x₀ H` (a
 
 ## Main definitions and results
 
-* `SemilocallySimplyConnectedSpace`: every point has a neighborhood in which every
-  loop is null-homotopic in the ambient space.
+* `SemilocallySimplyConnectedSpace`: every point `x` has a neighborhood `U` in which every
+  loop based at `x` inside `U` is null-homotopic in the ambient space.
 * `LocallyContractibleSpace.toSemilocallySimplyConnectedSpace`: every locally
   contractible space is semilocally simply connected.
 * `SubgroupCover X x₀ H`: quotient of `Σ x : X, Path.Homotopic.Quotient x₀ x` by
   `⟨x, γ₁⟩ ≈ ⟨x, γ₂⟩ ↔ γ₁.trans γ₂.symm ∈ H`, living in the same universe as `X`.
 * `SubgroupCover.isCoveringMap_proj`: `SubgroupCover.proj` is a covering map.
 * `SubgroupCover.pathConnectedSpace` and `SubgroupCover.locallyPathConnectedSpace`.
-* `SubgroupCover.range_mapOfEq_proj`: the induced fundamental group image is `H`.
+* `SubgroupCover.range_mapOfEq_proj`: the induced fundamental group image is `H`
+  (Hatcher, Prop. 1.36; Munkres, Thm. 82.1).
 * `UniversalCover X x₀ := SubgroupCover X x₀ ⊥` and `UniversalCover.simplyConnectedSpace`
-  (Hatcher, Prop. 1.36).
+  (Hatcher, §1.3, pp. 63–65).
 -/
 
 @[expose] public section
@@ -39,26 +40,6 @@ namespace TruthMines.Core.AlgebraicTopology.CoveringClassification
 open Function Topology unitInterval
 
 noncomputable section
-
-private theorem quotient_symm_symm {X : Type*} [TopologicalSpace X] {a b : X}
-    (p : Path.Homotopic.Quotient a b) : p.symm.symm = p := by
-  refine Quotient.inductionOn p fun γ => ?_
-  change (Path.Homotopic.Quotient.mk γ).symm.symm = Path.Homotopic.Quotient.mk γ
-  rw [← Path.Homotopic.Quotient.mk_symm, ← Path.Homotopic.Quotient.mk_symm, Path.symm_symm]
-
-private theorem Path.Homotopic.Quotient.symm_trans_eq {X : Type*} [TopologicalSpace X] {a b c : X}
-    (p : Path.Homotopic.Quotient a b) (q : Path.Homotopic.Quotient b c) :
-    (p.trans q).symm = q.symm.trans p.symm := by
-  calc (p.trans q).symm
-      = (p.trans q).symm.trans (Path.Homotopic.Quotient.refl a) := (Path.Homotopic.Quotient.trans_refl _).symm
-    _ = (p.trans q).symm.trans (p.trans p.symm) := by rw [Path.Homotopic.Quotient.trans_symm]
-    _ = (p.trans q).symm.trans ((p.trans (Path.Homotopic.Quotient.refl b)).trans p.symm) := by
-          rw [Path.Homotopic.Quotient.trans_refl]
-    _ = (p.trans q).symm.trans ((p.trans (q.trans q.symm)).trans p.symm) := by
-          rw [Path.Homotopic.Quotient.trans_symm]
-    _ = ((p.trans q).symm.trans (p.trans q)).trans (q.symm.trans p.symm) := by
-          simp only [Path.Homotopic.Quotient.trans_assoc]
-    _ = q.symm.trans p.symm := by rw [Path.Homotopic.Quotient.symm_trans, Path.Homotopic.Quotient.refl_trans]
 
 section SemilocallySimplyConnected
 
@@ -200,7 +181,14 @@ def subgroupCoverSetoid (X : Type u) [TopologicalSpace X] (x₀ : X)
         rw [Path.Homotopic.Quotient.cast_rfl_rfl] at h ⊢
         have hinv := H.inv_mem h
         rw [FundamentalGroup.inv_def] at hinv
-        simpa [Path.Homotopic.Quotient.symm_trans_eq, quotient_symm_symm] using hinv
+        have hEq : (γ₁.trans γ₂.symm).symm = γ₂.trans γ₁.symm := by
+          let p : Quiver.Hom (FundamentalGroupoid.mk x₀) (FundamentalGroupoid.mk x) := γ₁
+          let q : Quiver.Hom (FundamentalGroupoid.mk x₀) (FundamentalGroupoid.mk x) := γ₂
+          change CategoryTheory.Groupoid.inv (CategoryTheory.CategoryStruct.comp p (CategoryTheory.Groupoid.inv q)) =
+            CategoryTheory.CategoryStruct.comp q (CategoryTheory.Groupoid.inv p)
+          simp only [CategoryTheory.Groupoid.inv_eq_inv, CategoryTheory.IsIso.inv_comp,
+            CategoryTheory.IsIso.inv_inv]
+        simpa [hEq] using hinv
       trans := by
         intro p q r hpq hqr
         rcases p with ⟨x, γ₁⟩
@@ -274,8 +262,14 @@ theorem mk_trans_eq_of_mk_eq {x y : X} {γ₁ γ₂ : Path.Homotopic.Quotient x�
     (mk y (γ₁.trans δ) : SubgroupCover X x₀ H) = mk y (γ₂.trans δ) := by
   rw [mk_eq_mk_same_iff] at h ⊢
   have hsimp : (γ₁.trans δ).trans (γ₂.trans δ).symm = γ₁.trans γ₂.symm := by
-    rw [Path.Homotopic.Quotient.symm_trans_eq, Path.Homotopic.Quotient.trans_assoc, ← Path.Homotopic.Quotient.trans_assoc δ δ.symm γ₂.symm,
-      Path.Homotopic.Quotient.trans_symm, Path.Homotopic.Quotient.refl_trans]
+    let p₁ : Quiver.Hom (FundamentalGroupoid.mk x₀) (FundamentalGroupoid.mk x) := γ₁
+    let p₂ : Quiver.Hom (FundamentalGroupoid.mk x₀) (FundamentalGroupoid.mk x) := γ₂
+    let d : Quiver.Hom (FundamentalGroupoid.mk x) (FundamentalGroupoid.mk y) := δ
+    change CategoryTheory.CategoryStruct.comp (CategoryTheory.CategoryStruct.comp p₁ d)
+        (CategoryTheory.Groupoid.inv (CategoryTheory.CategoryStruct.comp p₂ d)) =
+      CategoryTheory.CategoryStruct.comp p₁ (CategoryTheory.Groupoid.inv p₂)
+    simp only [CategoryTheory.Groupoid.inv_eq_inv, CategoryTheory.IsIso.inv_comp,
+      CategoryTheory.Category.assoc, CategoryTheory.IsIso.hom_inv_id_assoc]
   rw [hsimp]
   exact h
 
@@ -707,8 +701,8 @@ def projMap (X : Type u) [TopologicalSpace X] (x₀ : X)
 theorem projMap_basepoint [LocallyPathConnectedSpace X] [SemilocallySimplyConnectedSpace X] :
     projMap X x₀ H (basepoint X x₀ H) = x₀ := rfl
 
-/-- **Image fundamental group theorem**: the image of `π₁(SubgroupCover X x₀ H, basepoint)`
-under `proj_*` is exactly `H`. -/
+/-- **Image fundamental group theorem** (Hatcher, Prop. 1.36; Munkres, Thm. 82.1): the image
+of `π₁(SubgroupCover X x₀ H, basepoint)` under `proj_*` is exactly `H`. -/
 theorem range_mapOfEq_proj [LocallyPathConnectedSpace X] [SemilocallySimplyConnectedSpace X] :
     (FundamentalGroup.mapOfEq (projMap X x₀ H)
       (projMap_basepoint (X := X) (x₀ := x₀) (H := H))).range = H := by
@@ -737,7 +731,7 @@ universe u
 abbrev UniversalCover (X : Type u) [TopologicalSpace X] (x₀ : X) : Type u :=
   SubgroupCover X x₀ ⊥
 
-/-- **Existence of a simply connected universal cover** (Hatcher, Prop. 1.36):
+/-- **Existence of a simply connected universal cover** (Hatcher, §1.3, pp. 63–65):
 For any locally path-connected, semilocally simply connected space `X`, `UniversalCover X x₀`
 is simply connected. -/
 instance UniversalCover.simplyConnectedSpace (X : Type u) [TopologicalSpace X] (x₀ : X)

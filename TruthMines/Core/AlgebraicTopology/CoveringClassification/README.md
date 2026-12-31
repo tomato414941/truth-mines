@@ -27,8 +27,9 @@ This package adds the general-purpose algebraic-topology layer missing from both
 - Deck transformation group structure (`deck p ≃* (N(H) ⧸ H)ᵐᵒᵖ`) and normal/Galois covering
   characterization (Hatcher Prop. 1.39).
 - The standard weak `SemilocallySimplyConnectedSpace` hypothesis (bridged from Mathlib's
-  `LocallyContractibleSpace`) and universe-polymorphic construction of `SubgroupCover X x₀ H` and
-  the universal cover `UniversalCover X x₀` (Hatcher Prop. 1.36).
+  `LocallyContractibleSpace`) and universe-polymorphic construction of `SubgroupCover X x₀ H`
+  realizing any subgroup `H ≤ π₁(X, x₀)` (Hatcher Prop. 1.36) together with the simply connected
+  universal cover `UniversalCover X x₀` (Hatcher §1.3, pp. 63–65).
 - The Galois classification bijections for pointed and unpointed connected covering spaces
   (Hatcher Prop. 1.37 & Thm. 1.38) and uniqueness of the universal cover.
 
@@ -37,7 +38,7 @@ This package adds the general-purpose algebraic-topology layer missing from both
 | Module | Headline Definitions & Theorems | Reference |
 |---|---|---|
 | `DeckGroup.lean` | `isCancelSMul_deck`, `range_mapOfEq_monodromy`, `deckEquivNormalizerQuotient`, `normal_range_iff_isPretransitive_deck`, `normal_range_iff_isQuotientCoveringMap` (over path-connected base), `deckEquivQuotientOfNormal`, `deckEquivFundamentalGroupOp` | Hatcher Prop. 1.39; Munkres Thm. 81.2 |
-| `SubgroupCovering.lean` | `SemilocallySimplyConnectedSpace`, `LocallyContractibleSpace.toSemilocallySimplyConnectedSpace`, `SubgroupCover X x₀ H`, `SubgroupCover.isCoveringMap_proj`, `SubgroupCover.range_mapOfEq_proj`, `UniversalCover X x₀`, `UniversalCover.simplyConnectedSpace` | Hatcher Prop. 1.36; Munkres Thm. 82.1 |
+| `SubgroupCovering.lean` | `SemilocallySimplyConnectedSpace`, `LocallyContractibleSpace.toSemilocallySimplyConnectedSpace`, `SubgroupCover X x₀ H`, `SubgroupCover.isCoveringMap_proj`, `SubgroupCover.range_mapOfEq_proj`, `UniversalCover X x₀`, `UniversalCover.simplyConnectedSpace` | Hatcher §1.3 (pp. 63–65, Prop. 1.36); Munkres Thm. 82.1 |
 | `Classification.lean` | `PointedCovering`, `ConnectedCovering`, `PointedCovering.isIso_iff_subgroup_eq`, `ConnectedCovering.isIso_iff_conjugate`, `pointedClassificationEquiv`, `unpointedClassificationEquiv`, `universalCover_unique` | Hatcher Prop. 1.37, Thm. 1.38; Munkres Thms. 79.2, 79.4 |
 
 ## References
