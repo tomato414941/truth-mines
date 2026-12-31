@@ -59,16 +59,6 @@ lemma treePath_unique (hT : T.IsTree) {u v : V} {p : T.Walk u v} (hp : p.IsPath)
     p = treePath hT u v :=
   (Classical.choose_spec (hT.existsUnique_path u v)).2 p hp
 
-/-- Lift a walk in `T` whose support lies in `s` to a walk in the induced graph `T.induce s`. -/
-private def liftWalkToInduce {s : Set V} :
-    ∀ {u v : V} (p : T.Walk u v) (hs : ∀ z ∈ p.support, z ∈ s),
-      (T.induce s).Walk ⟨u, hs u (Walk.start_mem_support p)⟩
-        ⟨v, hs v (Walk.end_mem_support p)⟩
-  | _, _, .nil, _ => .nil
-  | _, _, .cons h q, hs =>
-    Walk.cons (G := T.induce s) (SimpleGraph.induce_adj.mpr h)
-      (liftWalkToInduce q (fun z hz => hs z (List.mem_cons_of_mem _ hz)))
-
 /-- Every internal vertex of a simple path has at least two distinct neighbors on the path. -/
 private lemma exists_two_adj_of_internal_isPath {x y z : V} {p : T.Walk x y}
     (hp : p.IsPath) (hz : z ∈ p.support) (hzx : z ≠ x) (hzy : z ≠ y) :
@@ -112,7 +102,7 @@ private lemma induced_isTree_of_convex (hT : T.IsTree) {S : Finset V}
   refine ⟨?_, hT.isAcyclic.induce (S : Set V)⟩
   have : Nonempty (S : Set V) := ⟨⟨hne.choose, hne.choose_spec⟩⟩
   refine Connected.mk fun x y => ?_
-  exact ⟨liftWalkToInduce (treePath hT x.1 y.1) (hconv x.1 x.2 y.1 y.2)⟩
+  exact ⟨(treePath hT x.1 y.1).induce (S : Set V) (hconv x.1 x.2 y.1 y.2)⟩
 
 private lemma degree_induce_eq_card_filter [DecidableEq V] [DecidableRel T.Adj]
     (S : Finset V) (x : (S : Set V)) :
@@ -131,7 +121,7 @@ private lemma degree_induce_eq_card_filter [DecidableEq V] [DecidableRel T.Adj]
     exact hadj
 
 /-- **Serre's Fixed-Point Theorem for Finite Groups Acting on Trees**
-(Serre, *Trees*, Ch. I §4.3, Prop. 19): if a finite group `K` acts on the vertices of a tree
+(Serre, *Trees*, Ch. I §4.3): if a finite group `K` acts on the vertices of a tree
 `T : SimpleGraph V` by graph automorphisms without edge inversions, then `K` fixes some vertex. -/
 theorem exists_fixed_vertex_of_finite_action_on_tree
     {T : SimpleGraph V} (hT : T.IsTree)
@@ -337,13 +327,13 @@ lemma range_base_le_range_of (i : ι) :
 /-- The canonical quotient projection `PushoutI φ ⧸ (base φ).range → PushoutI φ ⧸ (of i).range`. -/
 def bassSerreProj (i : ι) (c : PushoutI φ ⧸ (base φ).range) :
     PushoutI φ ⧸ (PushoutI.of (φ := φ) i).range :=
-  Quotient.liftOn' c (fun x => (QuotientGroup.mk x : PushoutI φ ⧸ (PushoutI.of (φ := φ) i).range))
-    (fun _ _ h => QuotientGroup.eq.mpr (range_base_le_range_of i (QuotientGroup.leftRel_apply.mp h)))
+  Subgroup.quotientMapOfLE (range_base_le_range_of (φ := φ) i) c
 
 @[simp]
 lemma bassSerreProj_mk (i : ι) (x : PushoutI φ) :
     bassSerreProj (φ := φ) i (QuotientGroup.mk x : PushoutI φ ⧸ (base φ).range) =
-      (QuotientGroup.mk x : PushoutI φ ⧸ (PushoutI.of (φ := φ) i).range) := rfl
+      (QuotientGroup.mk x : PushoutI φ ⧸ (PushoutI.of (φ := φ) i).range) :=
+  Subgroup.quotientMapOfLE_apply_mk (range_base_le_range_of (φ := φ) i) x
 
 lemma bassSerreProj_smul (i : ι) (g : PushoutI φ) (c : PushoutI φ ⧸ (base φ).range) :
     bassSerreProj (φ := φ) i (g • c) = g • bassSerreProj (φ := φ) i c := by

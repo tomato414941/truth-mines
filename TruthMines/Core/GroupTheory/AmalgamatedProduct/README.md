@@ -16,7 +16,7 @@ Mathlib does not yet formalize syllable-length invariance, cyclically reduced wo
 
 - J.-P. Serre, *Trees*, Springer (1980), Ch. I, §1.3 Cor. 1 (element torsion), §4.1 Thm. 7 & §4.5 Thm. 9 (Bass–Serre tree of an amalgam / star of groups), and §4.3 (fixed-point theorem for finite groups acting on trees and finite subgroups of amalgamated products).
 - R. C. Lyndon and P. E. Schupp, *Combinatorial Group Theory*, Springer (1977), Ch. IV, §2, Thms. 2.6–2.8 (normal forms, torsion, and Solitar's conjugacy theorem).
-- W. Magnus, A. Karrass, and D. Solitar, *Combinatorial Group Theory*, Interscience (1966), §§4.2–4.3, Thms. 4.5–4.6 (center theorem and conjugacy theorem).
+- W. Magnus, A. Karrass, and D. Solitar, *Combinatorial Group Theory*, Interscience (1966), §4.2 Cor. 4.5 (center theorem) and §4.2 Thm. 4.6 (conjugacy theorem).
 
 ## Modules and Main Declarations
 

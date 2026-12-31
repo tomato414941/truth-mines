@@ -53,12 +53,6 @@ private lemma isChain_append_sigma {ι : Type*} {G : ι → Type*} {l₁ l₂ : 
     (l₁ ++ l₂).IsChain (fun a b => a.1 ≠ b.1) :=
   List.isChain_append.mpr ⟨h₁, h₂, hb⟩
 
-private lemma isConj_map_hom {M N : Type*} [Group M] [Group N] (f : M →* N) {a b : M}
-    (h : IsConj a b) : IsConj (f a) (f b) := by
-  rw [isConj_iff] at h ⊢
-  rcases h with ⟨c, rfl⟩
-  exact ⟨f c, by simp⟩
-
 section ReducedAndLength
 
 variable {ι : Type*} {G : ι → Type*} {H : Type*}
@@ -1346,7 +1340,7 @@ theorem solitar_conjugacy_factor_not_conj_base (hφ : ∀ i, Function.Injective 
           listInv_length] at h1
         omega
   · rintro ⟨rfl, hconj⟩
-    exact isConj_map_hom (PushoutI.of (φ := φ) i) hconj
+    exact (PushoutI.of (φ := φ) i).map_isConj hconj
 
 /-- One-step factorwise conjugacy relation on the amalgamated subgroup `H`: `h₁` and `h₂` are
 conjugate in some factor `G k`. -/
@@ -1475,11 +1469,11 @@ theorem solitar_conjugacy_base_of (hφ : ∀ i, Function.Injective (φ i))
         rcases hbc with ⟨k, hk⟩
         have hstep : IsConj (base φ b) (base φ c) := by
           rw [← of_apply_eq_base φ k b, ← of_apply_eq_base φ k c]
-          exact isConj_map_hom (PushoutI.of (φ := φ) k) hk
+          exact (PushoutI.of (φ := φ) k).map_isConj hk
         exact ih.trans hstep
     have h2 : IsConj (base φ h') (PushoutI.of (φ := φ) j g') := by
       rw [← of_apply_eq_base φ j h']
-      exact isConj_map_hom (PushoutI.of (φ := φ) j) hconj
+      exact (PushoutI.of (φ := φ) j).map_isConj hconj
     exact h1.trans h2
 
 /-- When `[Nonempty ι]`, two amalgam elements `base φ h₁` and `base φ h₂` are conjugate in

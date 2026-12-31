@@ -21,7 +21,7 @@ elementwise torsion and center theorems for amalgamated free products of groups:
   `not_isOfFinOrder_of_torsionFree_general`): an amalgamated free product of torsion-free groups
   is torsion-free.
 * **Center Theorem** (`center_le_range_base`, `base_mem_center_iff`, `mem_center_iff`,
-  Magnus, Karrass, & Solitar, *Combinatorial Group Theory*, §4.2, Thm. 4.5): whenever at least two
+  Magnus, Karrass, & Solitar, *Combinatorial Group Theory*, §4.2, Cor. 4.5): whenever at least two
   distinct factors properly contain the amalgamated subgroup, `Subgroup.center (Monoid.PushoutI φ)`
   is contained in `(base φ).range` and consists precisely of `base φ h` whose image `φ m h` is
   central in every factor `G m`.
@@ -118,7 +118,7 @@ private lemma exists_not_mem_range_of_lt_top {i : ι} (h : (φ i).range < ⊤) :
   push Not at hall
   exact h.ne (eq_top_iff.mpr fun g _ => hall g)
 
-/-- **Center Theorem (containment in the amalgam)** (Magnus, Karrass, & Solitar, §4.2, Thm. 4.5):
+/-- **Center Theorem (containment in the amalgam)** (Magnus, Karrass, & Solitar, §4.2, Cor. 4.5):
 whenever at least two distinct factors properly contain the amalgamated subgroup, every central
 element of `Monoid.PushoutI φ` lies in `(base φ).range`. -/
 theorem center_le_range_base (hφ : ∀ i, Function.Injective (φ i))
@@ -293,7 +293,7 @@ theorem base_mem_center_iff (hφ : ∀ i, Function.Injective (φ i)) [Nonempty �
         _ = base φ h * x₁ * x₂ := by rw [ih₁]
         _ = base φ h * (x₁ * x₂) := mul_assoc _ _ _
 
-/-- **Center Theorem (full characterization)** (Magnus, Karrass, & Solitar, §4.2, Thm. 4.5):
+/-- **Center Theorem (full characterization)** (Magnus, Karrass, & Solitar, §4.2, Cor. 4.5):
 whenever at least two distinct factors properly contain the amalgamated subgroup, an element `z`
 lies in `Subgroup.center (Monoid.PushoutI φ)` if and only if `z = base φ h` for some `h : H`
 whose image `φ m h` is central in every factor `G m`. -/
