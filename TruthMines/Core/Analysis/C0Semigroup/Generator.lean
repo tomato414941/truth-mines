@@ -27,7 +27,7 @@ This module develops the fundamental theory of the infinitesimal generator of a 
 * `integral_mem_generatorDomain`, `generator_integral`, `apply_mem_generatorDomain`,
   `generator_apply_eq`, `hasDerivWithinAt_apply`, `hasDerivAt_apply`, and
   `integral_generator_eq_sub` (Pazy, Theorem 1.2.4).
-* `dense_generatorDomain` and `isClosedOperator_generator` (Pazy, Corollary 1.2.5): `D(A)` is
+* `dense_generatorDomain` and `isClosed_generator` (Pazy, Corollary 1.2.5): `D(A)` is
   dense in `E` and the graph of `A` is closed in `E × E`.
 * `eq_of_isGenerator` (Pazy, Theorem 1.2.6): two `C₀` contraction semigroups with the same
   generator are equal.
@@ -446,9 +446,9 @@ theorem dense_generatorDomain (T : C0ContractionSemigroup 𝕜 E) :
 
 /-- **Pazy, Corollary 1.2.5 (closedness of generator):** the infinitesimal generator `T.generator`
 is a closed operator in `E × E`. -/
-theorem isClosedOperator_generator (T : C0ContractionSemigroup 𝕜 E) :
-    IsClosedOperator T.generator := by
-  rw [isClosedOperator_iff_seq]
+theorem isClosed_generator (T : C0ContractionSemigroup 𝕜 E) :
+    (⟨T.generatorDomain, T.generator⟩ : E →ₗ.[𝕜] E).IsClosed := by
+  rw [linearPMap_isClosed_iff_seq]
   intro u x y hux huy
   have hint_eq : ∀ t : ℝ, 0 ≤ t →
       T t.toNNReal x - x = ∫ s in (0 : ℝ)..t, T s.toNNReal y := by

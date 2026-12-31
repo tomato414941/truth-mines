@@ -21,8 +21,8 @@ subspace domain `D : Submodule 𝕜 E` of a Banach space `E` over `𝕜` (`ℝ` 
 * `singleResolvent` and `opResolvent`: for `r > 0`, the bounded inverse `R(r) : E →L[𝕜] E` of
   `resolventMap A r`, constructed from bijectivity and the resolvent bound
   `r * ‖x‖ ≤ ‖(r I - A) x‖`.
-* `isClosedOperator_of_resolvent`: if `r₀ I - A` is bijective with bounded inverse for a single
-  `r₀ > 0`, then `A` is closed (`IsClosedOperator A`).
+* `isClosed_of_resolvent`: if `r₀ I - A` is bijective with bounded inverse for a single
+  `r₀ > 0`, then `(⟨D, A⟩ : E →ₗ.[𝕜] E).IsClosed`.
 * `yosidaJ` and `yosidaApprox`: the Yosida approximations `J_r = r R(r)` and
   `A_r = r (J_r - I) ∈ E →L[𝕜] E`, with `‖J_r‖ ≤ 1`, pairwise commutativity, strong convergence
   `J_r x → x` on `E` and `A_r x → A x` on `D` as `r → +∞`.
@@ -107,11 +107,11 @@ theorem opNorm_singleResolvent_le {r : ℝ} (hr : 0 < r)
   rwa [← mul_assoc, inv_mul_cancel₀ hr.ne', one_mul] at h2
 
 /-- If `r₀ I - A` is bijective with bounded inverse for a single `r₀ > 0`, then `A` is closed. -/
-theorem isClosedOperator_of_resolvent {r₀ : ℝ} (hr₀ : 0 < r₀)
+theorem isClosed_of_resolvent {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hbij : Function.Bijective (resolventMap A r₀))
     (hbound : ∀ x : D, r₀ * ‖(x : E)‖ ≤ ‖resolventMap A r₀ x‖) :
-    IsClosedOperator A := by
-  rw [isClosedOperator_iff_seq]
+    (⟨D, A⟩ : E →ₗ.[𝕜] E).IsClosed := by
+  rw [linearPMap_isClosed_iff_seq]
   intro u x y hux huy
   let R₀ := singleResolvent A hr₀ hbij hbound
   have hres_lim : Tendsto (fun n => resolventMap A r₀ (u n)) atTop
@@ -996,7 +996,7 @@ an unbounded linear operator `A : D →ₗ[𝕜] E` on a subspace `D : Submodule
    for all `x ∈ D`. -/
 theorem hilleYosida_iff :
     (∃ T : C0ContractionSemigroup 𝕜 E, IsGenerator A T) ↔
-      Dense (D : Set E) ∧ IsClosedOperator A ∧
+      Dense (D : Set E) ∧ (⟨D, A⟩ : E →ₗ.[𝕜] E).IsClosed ∧
         ∀ r : ℝ, 0 < r →
           Function.Bijective (resolventMap A r) ∧
             ∀ x : D, r * ‖(x : E)‖ ≤ ‖resolventMap A r x‖ := by
@@ -1009,17 +1009,11 @@ theorem hilleYosida_iff :
         resolventMap A r x = resolventMap T.generator r ⟨(x : E), hT.1 ▸ x.2⟩ := by
       intro r x
       simp only [resolventMap_apply, hT.2 (x : E) x.2 (hT.1 ▸ x.2)]
-    have hclosed : IsClosedOperator A := by
-      have hgraph : operatorGraph A = operatorGraph T.generator := by
-        ext ⟨x, y⟩
-        rw [mem_operatorGraph_iff, mem_operatorGraph_iff]
-        constructor
-        · rintro ⟨hx, hAx⟩
-          exact ⟨hT.1 ▸ hx, (hT.2 x hx (hT.1 ▸ hx)).symm.trans hAx⟩
-        · rintro ⟨hx, hTx⟩
-          exact ⟨hT.1.symm ▸ hx, (hT.2 x (hT.1.symm ▸ hx) hx).trans hTx⟩
-      rw [IsClosedOperator, hgraph]
-      exact T.isClosedOperator_generator
+    have hclosed : (⟨D, A⟩ : E →ₗ.[𝕜] E).IsClosed := by
+      have hpmap : (⟨D, A⟩ : E →ₗ.[𝕜] E) = ⟨T.generatorDomain, T.generator⟩ :=
+        LinearPMap.ext hT.1 fun x hx hy => hT.2 x hx hy
+      rw [hpmap]
+      exact T.isClosed_generator
     refine ⟨hD_dense, hclosed, fun r hr => ⟨?_, ?_⟩⟩
     · refine ⟨fun x y hxy => ?_, fun y => ?_⟩
       · rw [h_eq r x, h_eq r y] at hxy

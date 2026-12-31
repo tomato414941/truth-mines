@@ -27,8 +27,8 @@ Generation Theorem** along with its Hilbert-space specialization.
 * `surjective_resolventMap_of_exists`: if `A` is dissipative and `r₀ I - A` is surjective for a
   single `r₀ > 0`, then `r I - A` is bijective for every `r > 0` and `A` is closed.
 * `lumerPhillips_exists_unique`, `lumerPhillips_iff`, `lumerPhillips_iff'`,
-  `lumerPhillips_iff_mDissipative`: the Lumer–Phillips Generation Theorem (Pazy, Theorem 1.4.3;
-  Engel–Nagel, Theorem II.3.15).
+  `lumerPhillips_iff_mDissipative`: the Lumer–Phillips Generation Theorem in surjective-range form
+  (Pazy, Theorem 1.4.3; compare Engel–Nagel, Theorem II.3.15 for the closable/dense-range variant).
 * `isDissipative_iff_inner_re_nonpos` and `lumerPhillips_hilbert_iff`: Hilbert-space
   specialization via `Re ⟪A x, x⟫ ≤ 0`.
 
@@ -287,16 +287,16 @@ def IsMDissipative (A : D →ₗ[𝕜] E) : Prop :=
   IsDissipative A ∧ ∀ r : ℝ, 0 < r → Function.Surjective (resolventMap A r)
 
 /-- If `A` is dissipative and `r₀ I - A` is surjective for some `r₀ > 0`, then `A` is closed. -/
-theorem isClosedOperator_of_isDissipative_surjective (A : D →ₗ[𝕜] E)
+theorem isClosed_of_isDissipative_surjective (A : D →ₗ[𝕜] E)
     (hdiss : IsDissipative A) {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hsurj : Function.Surjective (resolventMap A r₀)) :
-    IsClosedOperator A :=
-  isClosedOperator_of_resolvent A hr₀ ⟨hdiss.injective_resolventMap hr₀, hsurj⟩ (hdiss r₀ hr₀)
+    (⟨D, A⟩ : E →ₗ.[𝕜] E).IsClosed :=
+  isClosed_of_resolvent A hr₀ ⟨hdiss.injective_resolventMap hr₀, hsurj⟩ (hdiss r₀ hr₀)
 
 /-- Every m-dissipative operator is closed. -/
-theorem IsMDissipative.isClosedOperator {A : D →ₗ[𝕜] E} (h : IsMDissipative A) :
-    IsClosedOperator A :=
-  isClosedOperator_of_isDissipative_surjective A h.1 zero_lt_one (h.2 1 zero_lt_one)
+theorem IsMDissipative.isClosed {A : D →ₗ[𝕜] E} (h : IsMDissipative A) :
+    (⟨D, A⟩ : E →ₗ.[𝕜] E).IsClosed :=
+  isClosed_of_isDissipative_surjective A h.1 zero_lt_one (h.2 1 zero_lt_one)
 
 /-- Local perturbation of surjectivity for dissipative operators via Neumann series:
 if `A` is dissipative on a Banach space `E`, `s > 0`, `s I - A` is surjective, and `|s - r| < s`,

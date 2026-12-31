@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Normed.Operator.Basic
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Basic.NNReal.Basic
 public import Mathlib.Topology.Algebra.Module.Basic
+public import Mathlib.Topology.Algebra.Module.LinearPMap
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -12,15 +13,16 @@ import Mathlib.Tactic.Linarith
 
 This module defines strongly continuous (`C₀`) one-parameter semigroups of linear contractions on
 Banach spaces over `𝕜` (`ℝ` or `ℂ`, via `[RCLike 𝕜]`), together with basic vocabulary for
-unbounded linear operators `A : D →ₗ[𝕜] E` on a subspace domain `D : Submodule 𝕜 E` (graph
-closedness `IsClosedOperator` and the shifted operator `resolventMap A r = r • incl - A`).
+unbounded linear operators `A : D →ₗ[𝕜] E` on a subspace domain `D : Submodule 𝕜 E` (a
+sequential characterization `linearPMap_isClosed_iff_seq` of Mathlib's `LinearPMap.IsClosed`,
+and the shifted operator `resolventMap A r = r • incl - A`).
 
 ## Main definitions
 
 * `C0ContractionSemigroup 𝕜 E`: a strongly continuous one-parameter semigroup of linear
   contractions `T : ℝ≥0 → E →L[𝕜] E` with `T 0 = id`, `T (s + t) = T s ∘L T t`, `‖T t‖ ≤ 1`,
   and `Continuous (fun t : ℝ≥0 => T t x)` for every `x : E`.
-* `IsClosedOperator A`: closedness of the graph `{(x, A x) | x ∈ D}` in `E × E`.
+* `linearPMap_isClosed_iff_seq f`: sequential characterization of Mathlib's `LinearPMap.IsClosed f`.
 * `resolventMap A r`: the linear map `D →ₗ[𝕜] E` sending `x` to `(r : 𝕜) • (x : E) - A x`.
 
 ## References
@@ -155,54 +157,43 @@ section UnboundedOperator
 
 variable {𝕜 : Type*} {E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 
-/-- The graph `{(x, A x) | x ∈ D}` of an unbounded linear operator `A : D →ₗ[𝕜] E` as a subset
-of `E × E`. -/
-def operatorGraph {D : Submodule 𝕜 E} (A : D →ₗ[𝕜] E) : Set (E × E) :=
-  Set.range (fun x : D => ((x : E), A x))
-
-/-- An unbounded linear operator `A : D →ₗ[𝕜] E` is closed if its graph `{(x, A x) | x ∈ D}` is
-closed in `E × E`. -/
-def IsClosedOperator {D : Submodule 𝕜 E} (A : D →ₗ[𝕜] E) : Prop :=
-  IsClosed (operatorGraph A)
-
-theorem mem_operatorGraph_iff {D : Submodule 𝕜 E} (A : D →ₗ[𝕜] E) {p : E × E} :
-    p ∈ operatorGraph A ↔ ∃ hx : p.1 ∈ D, A ⟨p.1, hx⟩ = p.2 := by
-  constructor
-  · rintro ⟨x, hx⟩
-    cases hx
-    exact ⟨x.2, rfl⟩
-  · rintro ⟨hx, hA⟩
-    exact ⟨⟨p.1, hx⟩, Prod.ext rfl hA⟩
-
-theorem isClosedOperator_iff_seq {D : Submodule 𝕜 E} (A : D →ₗ[𝕜] E) :
-    IsClosedOperator A ↔
-      ∀ (u : ℕ → D) (x y : E),
+/-- Sequential characterization of Mathlib's `LinearPMap.IsClosed` for an unbounded linear
+operator `f : E →ₗ.[𝕜] E` on a normed space. -/
+theorem linearPMap_isClosed_iff_seq (f : E →ₗ.[𝕜] E) :
+    f.IsClosed ↔
+      ∀ (u : ℕ → f.domain) (x y : E),
         Tendsto (fun n => (u n : E)) atTop (𝓝 x) →
-        Tendsto (fun n => A (u n)) atTop (𝓝 y) →
-        ∃ hx : x ∈ D, A ⟨x, hx⟩ = y := by
-  rw [IsClosedOperator, isClosed_iff_frequently]
+        Tendsto (fun n => f (u n)) atTop (𝓝 y) →
+        ∃ hx : x ∈ f.domain, f ⟨x, hx⟩ = y := by
+  rw [LinearPMap.IsClosed, isClosed_iff_frequently]
   constructor
   · intro hcl u x y hux huy
-    have hmem : (x, y) ∈ operatorGraph A := by
+    have hmem : (x, y) ∈ (f.graph : Set (E × E)) := by
       apply hcl (x, y)
-      have hprod : Tendsto (fun n => ((u n : E), A (u n))) atTop (𝓝 (x, y)) :=
+      have hprod : Tendsto (fun n => ((u n : E), f (u n))) atTop (𝓝 (x, y)) :=
         hux.prodMk_nhds huy
-      exact hprod.frequently (Frequently.of_forall fun n => ⟨u n, rfl⟩)
-    exact (mem_operatorGraph_iff A).mp hmem
+      exact hprod.frequently (Frequently.of_forall fun n =>
+        (LinearPMap.mem_graph_iff f).mpr ⟨u n, rfl, rfl⟩)
+    obtain ⟨z, hz1, hz2⟩ := (LinearPMap.mem_graph_iff f).mp hmem
+    dsimp only at hz1 hz2
+    have hx : x ∈ f.domain := hz1 ▸ z.2
+    refine ⟨hx, ?_⟩
+    have hz : (⟨x, hx⟩ : f.domain) = z := Subtype.ext hz1.symm
+    rw [hz, hz2]
   · intro hseq ⟨x, y⟩ hfreq
-    rw [mem_operatorGraph_iff]
+    rw [SetLike.mem_coe, LinearPMap.mem_graph_iff]
     rw [← mem_closure_iff_frequently, mem_closure_iff_seq_limit] at hfreq
     obtain ⟨v, hv_mem, hv_lim⟩ := hfreq
-    choose u hu using hv_mem
-    have hux : Tendsto (fun n => (u n : E)) atTop (𝓝 x) := by
-      have := (continuous_fst.tendsto (x, y)).comp hv_lim
-      refine this.congr fun n => ?_
-      exact (congrArg Prod.fst (hu n)).symm
-    have huy : Tendsto (fun n => A (u n)) atTop (𝓝 y) := by
-      have := (continuous_snd.tendsto (x, y)).comp hv_lim
-      refine this.congr fun n => ?_
-      exact (congrArg Prod.snd (hu n)).symm
-    exact hseq u x y hux huy
+    have hv_ex : ∀ n, ∃ u : f.domain, (u : E) = (v n).1 ∧ f u = (v n).2 := fun n => by
+      obtain ⟨u, hu1, hu2⟩ := (LinearPMap.mem_graph_iff f).mp (hv_mem n)
+      exact ⟨u, hu1, hu2⟩
+    choose u hu1 hu2 using hv_ex
+    have hux : Tendsto (fun n => (u n : E)) atTop (𝓝 x) :=
+      ((continuous_fst.tendsto (x, y)).comp hv_lim).congr fun n => (hu1 n).symm
+    have huy : Tendsto (fun n => f (u n)) atTop (𝓝 y) :=
+      ((continuous_snd.tendsto (x, y)).comp hv_lim).congr fun n => (hu2 n).symm
+    obtain ⟨hx, hfx⟩ := hseq u x y hux huy
+    exact ⟨⟨x, hx⟩, rfl, hfx⟩
 
 /-- For a real parameter `r : ℝ` and an unbounded linear operator `A : D →ₗ[𝕜] E`, the shifted
 linear operator `r I - A : D →ₗ[𝕜] E` sending `x ↦ (r : 𝕜) • (x : E) - A x`. -/
