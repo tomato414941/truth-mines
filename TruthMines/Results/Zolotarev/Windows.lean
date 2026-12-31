@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.Zolotarev.Jets
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
+import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 /-!
 # Uniform derivative bounds for scalar cutoffs
