@@ -23,6 +23,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Topology.Connected.Basic
 import Mathlib.Topology.MetricSpace.ProperSpace
+import TruthMines.Core.Analysis.CompactTests
 
 /-!
 # Heinz Integral Invariance, Sard Integer-Valuedness, and Smooth Degree
@@ -246,7 +247,17 @@ theorem heinzIntegral_zero_of_integral_zero {n : ℕ}
       filter_upwards [hA_comp.isClosed.isOpen_compl.mem_nhds hxA] with z hz
       exact hw_zero_outside_A z hz
     rw [divergence_congr_of_eventuallyEq hev, divergence_zero]
-  have hint_zero : ∫ x, divergence w x = 0 := integral_divergence_eq_zero hw_cd hw_supp
+  have hφ : ∀ i : Fin n, TruthMines.Core.Analysis.IsC1TestOn Set.univ (fun z => w z i) := fun i =>
+    ⟨(EuclideanSpace.proj (𝕜 := ℝ) i).contDiff.comp hw_cd,
+      hw_supp.comp_left (g := fun u : EuclideanSpace ℝ (Fin n) => u.ofLp i) rfl, Set.subset_univ _⟩
+  have hdiv_sum : (fun x => divergence w x) =
+      fun x => ∑ i : Fin n, fderiv ℝ (fun z => w z i) x (EuclideanSpace.single i 1) := by
+    ext x; exact divergence_eq_sum_fderiv_coord (hw_cd.differentiable one_ne_zero x)
+  have hint_zero : ∫ x, divergence w x = 0 := by
+    rw [hdiv_sum, integral_finsetSum Finset.univ fun i _ =>
+      (hφ i).integrable_fderiv (EuclideanSpace.single i 1)]
+    exact Finset.sum_eq_zero fun i _ =>
+      (hφ i).integral_fderiv_eq_zero (EuclideanSpace.single i 1)
   rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hdiv_w_out] at hint_zero
   rw [← hint_zero]
   exact setIntegral_congr_fun hΩ_open.measurableSet fun x hx => (hdiv_w_in x hx).symm

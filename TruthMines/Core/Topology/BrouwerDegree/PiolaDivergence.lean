@@ -19,26 +19,19 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.MeasureTheory.Integral.DivergenceTheorem
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Topology.MetricSpace.ProperSpace
-
 /-!
-# Piola Identity and Compactly Supported Divergence Theorem
+# Euclidean Divergence and the Piola Cofactor Identity
 
-This module provides the divergence theorem and Piola cofactor identity for Heinz's analytic proof
+This module provides Euclidean divergence and the Piola cofactor identity for Heinz's analytic proof
 of Brouwer degree invariance (Fonseca–Gangbo Ch. 1; Deimling Ch. 1; Outerelo–Ruiz Ch. IV §1):
 
 1. `divergence`: the divergence `∑ i, ∂_i v_i(x)` of a vector field on `EuclideanSpace ℝ (Fin n)`.
-2. `integral_divergence_eq_zero`: for any compactly supported `C¹` vector field `v`,
-   `∫ x, divergence v x = 0`, derived directly from Mathlib's box divergence theorem
-   `MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`.
-3. `piola_adjugate_divergence_eq_zero` and `piola_identity`: for `f ∈ C²` and `v ∈ C¹`,
+2. `piola_adjugate_divergence_eq_zero` and `piola_identity`: for `f ∈ C²` and `v ∈ C¹`,
    `divergence (cofactorVector f v) x = divergence v (f x) * (fderiv ℝ f x).det`, proved from
    `Matrix.mul_adjugate`, `Matrix.adjugate_apply`, and `ContDiffAt.isSymmSndFDerivAt`.
+
+(Compactly supported divergence vanishing is reused directly in `HeinzIntegral.lean` from
+`TruthMines.Core.Analysis.CompactTests.IsC1TestOn.integral_fderiv_eq_zero`.)
 -/
 
 set_option autoImplicit false
@@ -50,7 +43,7 @@ open scoped Classical _root_.Topology
 
 namespace TruthMines.Core.Topology.BrouwerDegree
 
-/-- The divergence `∑ i, (Df(x) e_i)_i` of a vector field on `EuclideanSpace ℝ (Fin n)`. -/
+/-- The divergence `∑ i, (Dv(x) e_i)_i` of a vector field on `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def divergence {n : ℕ}
     (v : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -123,106 +116,6 @@ lemma jacobianMatrix_det {n : ℕ}
       EuclideanSpace.basisFun_repr]
   rw [heq]
   exact LinearMap.det_toMatrix b _
-
-/-- **Divergence Theorem for Compactly Supported `C¹` Vector Fields**:
-If `v : ℝⁿ → ℝⁿ` is `C¹` with compact support, then `∫ x, divergence v x = 0`.
-Derived from Mathlib's `MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`. -/
-theorem integral_divergence_eq_zero {n : ℕ}
-    {v : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (hv_diff : ContDiff ℝ 1 v) (hv_supp : HasCompactSupport v) :
-    ∫ x, divergence v x = 0 := by
-  cases n with
-  | zero =>
-    simp [divergence]
-  | succ m =>
-    let e : EuclideanSpace ℝ (Fin (m + 1)) ≃L[ℝ] (Fin (m + 1) → ℝ) :=
-      EuclideanSpace.equiv (Fin (m + 1)) ℝ
-    have he_symm_mp : MeasurePreserving e.symm volume volume :=
-      PiLp.volume_preserving_toLp (Fin (m + 1))
-    let w : (Fin (m + 1) → ℝ) → (Fin (m + 1) → ℝ) := fun x => e (v (e.symm x))
-    obtain ⟨R, hR_pos, hR_sub⟩ : ∃ R > 0, tsupport v ⊆ Metric.ball 0 R := by
-      obtain ⟨R₀, hR₀⟩ := hv_supp.isBounded.subset_closedBall 0
-      refine ⟨max R₀ 0 + 1, by positivity, hR₀.trans (Metric.closedBall_subset_ball ?_)⟩
-      linarith [le_max_left R₀ 0]
-    let a : Fin (m + 1) → ℝ := fun _ => -(R + 1)
-    let b : Fin (m + 1) → ℝ := fun _ => R + 1
-    have hle : a ≤ b := fun _ => by dsimp [a, b]; linarith
-    have hw_zero_of_coord : ∀ x : Fin (m + 1) → ℝ, (∃ i, R + 1 ≤ |x i|) → w x = 0 := by
-      intro x ⟨i, hi⟩
-      have hnorm : R + 1 ≤ ‖e.symm x‖ := by
-        calc R + 1 ≤ |x i| := hi
-          _ = ‖(e.symm x) i‖ := by simp [e, Real.norm_eq_abs]
-          _ ≤ ‖e.symm x‖ := PiLp.norm_apply_le (e.symm x) i
-      have hnot : e.symm x ∉ tsupport v := fun hmem => by
-        have hlt : ‖e.symm x‖ < R := by simpa [mem_ball, dist_eq_norm] using hR_sub hmem
-        linarith
-      have hv0 : v (e.symm x) = 0 := image_eq_zero_of_notMem_tsupport hnot
-      simp [w, hv0]
-    have hdiv_eq : ∀ x : Fin (m + 1) → ℝ,
-        divergence v (e.symm x) = ∑ i : Fin (m + 1), (fderiv ℝ w x (Pi.single i 1)) i := by
-      intro x
-      have hv_at : DifferentiableAt ℝ v (e.symm x) := hv_diff.differentiable one_ne_zero _
-      have hw_fderiv : HasFDerivAt w ((e.toContinuousLinearMap.comp (fderiv ℝ v (e.symm x))).comp
-          e.symm.toContinuousLinearMap) x :=
-        e.hasFDerivAt.comp x (hv_at.hasFDerivAt.comp x e.symm.hasFDerivAt)
-      rw [hw_fderiv.fderiv, divergence]
-      apply Finset.sum_congr rfl
-      intro i _
-      have hsingle : e.symm (Pi.single i 1) = EuclideanSpace.single i 1 := by
-        ext j
-        simp [e, EuclideanSpace.single]
-      simp [ContinuousLinearMap.comp_apply, hsingle, e]
-    have hdiv_zero_compl : ∀ x ∉ Icc a b,
-        ∑ i : Fin (m + 1), (fderiv ℝ w x (Pi.single i 1)) i = 0 := by
-      intro x hx
-      rw [← hdiv_eq x]
-      have hnot_tsupp : e.symm x ∉ tsupport v := by
-        intro hmem
-        have hlt : ‖e.symm x‖ < R := by simpa [mem_ball, dist_eq_norm] using hR_sub hmem
-        apply hx
-        refine ⟨fun i => ?_, fun i => ?_⟩
-        · have hle_i : |x i| ≤ ‖e.symm x‖ := by
-            simpa [e, Real.norm_eq_abs] using PiLp.norm_apply_le (e.symm x) i
-          have := (abs_le.mp (hle_i.trans hlt.le)).1
-          dsimp [a]; linarith
-        · have hle_i : |x i| ≤ ‖e.symm x‖ := by
-            simpa [e, Real.norm_eq_abs] using PiLp.norm_apply_le (e.symm x) i
-          have := (abs_le.mp (hle_i.trans hlt.le)).2
-          dsimp [b]; linarith
-      have hv_ev0 : v =ᶠ[𝓝 (e.symm x)] 0 :=
-        notMem_tsupport_iff_eventuallyEq.mp hnot_tsupp
-      rw [divergence_congr_of_eventuallyEq hv_ev0, divergence_zero]
-    have hpull : ∫ z, divergence v z = ∫ x, divergence v (e.symm x) := by
-      rw [← he_symm_mp.integral_comp e.symm.toHomeomorph.measurableEmbedding]
-    rw [hpull]
-    simp_rw [hdiv_eq]
-    rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hdiv_zero_compl]
-    have hw_cont : ContDiff ℝ 1 w :=
-      e.contDiff.comp (hv_diff.comp e.symm.contDiff)
-    have hdiv_cont : Continuous (fun x => ∑ i : Fin (m + 1), (fderiv ℝ w x (Pi.single i 1)) i) := by
-      refine continuous_finsetSum _ fun i _ => ?_
-      have h1 : Continuous (fderiv ℝ w) := hw_cont.continuous_fderiv one_ne_zero
-      have h2 : Continuous (fun x => fderiv ℝ w x (Pi.single i 1)) :=
-        (ContinuousLinearMap.apply ℝ (Fin (m + 1) → ℝ) (Pi.single i 1)).continuous.comp h1
-      exact (continuous_apply i).comp h2
-    have hbox := integral_divergence_of_hasFDerivAt_off_countable a b hle w (fderiv ℝ w)
-      ∅ countable_empty hw_cont.continuous.continuousOn
-      (fun x _ => (hw_cont.differentiable one_ne_zero x).hasFDerivAt)
-      (hdiv_cont.continuousOn.integrableOn_compact isCompact_Icc)
-    rw [hbox]
-    apply Finset.sum_eq_zero
-    intro i _
-    have hfront : ∀ x, w (i.insertNth (b i) x) i = 0 := fun x => by
-      have h0 : w (i.insertNth (b i) x) = 0 := hw_zero_of_coord _ ⟨i, by
-        simp [b, abs_of_pos (by linarith : (0 : ℝ) < R + 1)]⟩
-      simp [h0]
-    have hback : ∀ x, w (i.insertNth (a i) x) i = 0 := fun x => by
-      have h0 : w (i.insertNth (a i) x) = 0 := hw_zero_of_coord _ ⟨i, by
-        rw [Fin.insertNth_apply_same]
-        dsimp [a]
-        rw [abs_neg, abs_of_pos (by linarith : (0 : ℝ) < R + 1)]⟩
-      simp [h0]
-    simp [hfront, hback]
 
 /-! ### Piola Identity -/
 

@@ -53,7 +53,7 @@ namespace TruthMines.Core.Topology.BrouwerDegree
 def openBox {n : ℕ} (a b : Fin n → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i, x i ∈ Ioo (a i) (b i)}
 
-lemma isOpen_openBox {n : ℕ} (a b : Fin n → ℝ) : IsOpen (openBox a b) := by
+private lemma isOpen_openBox {n : ℕ} (a b : Fin n → ℝ) : IsOpen (openBox a b) := by
   have heq : openBox a b = ⋂ i : Fin n,
       (fun x : EuclideanSpace ℝ (Fin n) => x i) ⁻¹' Ioo (a i) (b i) := by
     ext x; simp [openBox]
@@ -61,10 +61,10 @@ lemma isOpen_openBox {n : ℕ} (a b : Fin n → ℝ) : IsOpen (openBox a b) := b
   exact isOpen_iInter_of_finite fun i => isOpen_Ioo.preimage (EuclideanSpace.proj i).continuous
 
 /-- The open coordinate cube `{x | ∀ i, x i ∈ Ioo (p i - s) (p i + s)}` centered at `p`. -/
-def openCube {n : ℕ} (p : EuclideanSpace ℝ (Fin n)) (s : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
+private def openCube {n : ℕ} (p : EuclideanSpace ℝ (Fin n)) (s : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   openBox (fun i => p i - s) (fun i => p i + s)
 
-lemma norm_le_sum_abs_coord {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
+private lemma norm_le_sum_abs_coord {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
     ‖x‖ ≤ ∑ i : Fin n, |x i| := by
   have hrep : x = ∑ i : Fin n, x i • EuclideanSpace.single i (1 : ℝ) := by
     ext j
@@ -81,7 +81,7 @@ lemma norm_le_sum_abs_coord {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
         simp [EuclideanSpace.single]
       rw [norm_smul, Real.norm_eq_abs, hsingle, mul_one]
 
-lemma openCube_subset_ball {n : ℕ} (p : EuclideanSpace ℝ (Fin n)) {s : ℝ} (hs : 0 < s) :
+private lemma openCube_subset_ball {n : ℕ} (p : EuclideanSpace ℝ (Fin n)) {s : ℝ} (hs : 0 < s) :
     openCube p s ⊆ Metric.ball p (((n : ℝ) + 1) * s) := by
   intro x hx
   rw [mem_ball, dist_eq_norm]
@@ -94,7 +94,7 @@ lemma openCube_subset_ball {n : ℕ} (p : EuclideanSpace ℝ (Fin n)) {s : ℝ} 
   have h3 : ∑ _i : Fin n, s = (n : ℝ) * s := by simp
   linarith
 
-lemma closedBall_subset_openCube {n : ℕ} (p : EuclideanSpace ℝ (Fin n)) {r s : ℝ} (hrs : r < s) :
+private lemma closedBall_subset_openCube {n : ℕ} (p : EuclideanSpace ℝ (Fin n)) {r s : ℝ} (hrs : r < s) :
     Metric.closedBall p r ⊆ openCube p s := by
   intro x hx i
   have hdist : ‖x - p‖ ≤ r := by simpa [mem_closedBall, dist_eq_norm] using hx
