@@ -10,7 +10,7 @@ import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.LinearCombination
 
 /-!
-# Eikonal tube of the embedded (S^1	imes S^2)
+# Eikonal tube of the embedded (S^1\times S^2)
 
 The normalized meridian and circle coordinates give an explicit retract
 onto the section, including its azimuthal fixed axes.

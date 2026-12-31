@@ -9,7 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import TruthMines.Core.Geometry.Lorentzian.CoordinateCalculus
 
 /-!
-# Topology-Free Smooth Local Killing-Collar Rigidity for Subsonic Extremal 5D Vacuum Horizons
+# Smooth Local Killing-Collar Rigidity for Subsonic Extremal 5D Vacuum Horizons on Embedded Sections
 
 Formal specification on `ℝ⁵` (`E := Fin 5 → ℝ`) of smooth (`C^∞`, non-analytic) five-dimensional
 pure-vacuum (`Ric(g) = 0`) local Killing-collar Hawking rigidity on an **arbitrary** smooth compact
@@ -19,6 +19,9 @@ off-family non-Myers–Perry horizons) carrying a smooth effective `2π`-periodi
 actions) under pointwise zero surface gravity, `AdS₂`-calibrated near-horizon data `(Γ, k)`, and
 the scale-invariant perpendicular-twist subsonicity inequality
 `sup_{Z ≠ 0} (|k_⊥|_γ² / Γ) ≤ 1 - δ < 1`.
+The quantification is over the embedded eikonal-shell model `HorizonShell4`,
+not all abstract compact three-manifolds; the intrinsic calibration discussion
+below is background rather than an additional formal claim.
 
 **Model Fidelity of Single-`U(1)` Near-Horizon `AdS₂` Calibration:**
 By the intrinsic degenerate-horizon rigidity theorem of M. Dunajski and J. Lucietti (*J. Diff.
@@ -323,7 +326,8 @@ def Claim.extremalMyersPerryCollarRigidity : Prop :=
             form (g (hopfFlow θ x))
               (fderiv ℝ (hopfFlow θ) x u) (fderiv ℝ (hopfFlow θ) x v) = form (g x) u v
 
-/-- Global pole-free Cartesian 5D pure-vacuum (`Ric ≡ 0`) twisted `NHEK × S¹` metric around the
+/-- For `ell ≠ 0`, the global pole-free Cartesian 5D pure-vacuum (`Ric ≡ 0`)
+twisted `NHEK × S¹` metric around the
 embedded `S¹ × S²` cross-section `{x₁² + x₂² + (√(x₃² + x₄²) - 2)² = 1} ⊂ ℝ⁴` (`1/2 < ρ_{S²} < 3/2`),
 smooth across the `S²` axis circles `{x₁ = x₂ = 0}`, furnishing both axis-bearing (`b_tw = 0`,
 `S²`-azimuthal rotation, `|k_⊥|_γ² / Γ ≡ 0 < 1`) and free-ring (`b_tw = 2, ell = 1`, `S¹`-ring

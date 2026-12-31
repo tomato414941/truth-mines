@@ -1,97 +1,213 @@
-# Topology-Free Smooth Local Killing-Collar Rigidity for Subsonic Extremal 5D Vacuum Horizons (`TruthMines.Results.SubsonicExtremalHorizonCollarRigidity`)
+# Smooth Local Killing-Collar Rigidity for Subsonic Extremal 5D Vacuum Horizons on Embedded Sections
 
-## Overview and Entry Structural Assumptions
+`TruthMines.Results.SubsonicExtremalHorizonCollarRigidity` proves two
+smooth local rigidity claims on the actual embedded Gaussian-null
+collar model.
 
-This unified headline package specifies smooth ($C^\infty$, non-analytic) five-dimensional pure-vacuum ($\operatorname{Ric}(g) = 0$) local Killing-collar Hawking rigidity on an **arbitrary** smooth compact connected embedded 3-dimensional horizon cross-section $\Sigma^3 \subset \mathbb{R}^4$ (including $S^3$, $S^1 \times S^2$, and off-family non-Myers–Perry horizons; closed hypersurfaces in $\mathbb{R}^4 \subset S^4$ have torsion-free $H_1$, cf. Hantzsche's obstruction `https://arxiv.org/abs/0810.2346`) carrying an effective smooth $2\pi$-periodic $U(1)$ action `rotFlow` (**allowing actions with smooth codimension-2 rotation axes $\{Z = 0\}$** as well as free and finite-isotropy Seifert actions) under:
-1. Pointwise zero surface gravity (`zero_surface_gravity`) and unit-$\mathrm{AdS}_2$-calibrated near-horizon data $(\Gamma > 0, k)$ at entry (`k_killing_section`, `k_preserves_Γ`, `twist_calibration`, `lapse_calibration`). By the intrinsic degenerate-horizon rigidity theorem of M. Dunajski and J. Lucietti (*J. Differential Geometry* **132** (2026), 179–201, `https://arxiv.org/abs/2306.17512`, Thms. 1.1 & 1.3 and Prop. 2.1; cf. H. K. Kunduri and J. Lucietti, `https://arxiv.org/abs/0806.2051`) combined with $\operatorname{Ric}_{vA}|_{\mathcal{H}} = \frac{1}{2}(D_A\kappa_1 - \partial_v h_A) = 0$ and periodic $v$-averaging of $\operatorname{Ric}_{AB}|_{\mathcal{H}} = 0$, **every** smooth compact connected non-static ($h \not\equiv 0$, automatic on $S^3$, $L(p, q)$, and $S^1 \times S^2$) 5D pure-vacuum horizon with $\partial_v\gamma|_{\mathcal{H}} = 0$, $\partial_v h|_{\mathcal{H}} = 0$, a single $2\pi$-periodic $U(1)$ symmetry ($\Omega \ne 0$), and zero-mean surface gravity $\int_{\Sigma^3}\kappa_1\,d\mu_\gamma = 0$ **automatically** satisfies $\kappa_1 \equiv 0$ pointwise and admits a unique unit-$\mathrm{AdS}_2$-normalized calibration $(\Gamma > 0, k)$ satisfying every calibration field of `SubsonicExtremalCollarVacuum` (via the positive principal eigenfunction $D_A(D^A\Gamma + \Gamma h^A) = 0$ and the exact divergence identity $|S|_\gamma^2 = D_A(k_B S^{AB} - \frac{1}{2}k^A\Delta_\gamma\Gamma)$ on closed $\Sigma^3$, requiring **neither** a second $U(1)$ symmetry **nor** real analyticity). Supplying $(\Gamma, k)$ explicitly in `SubsonicExtremalCollarVacuum` cleanly separates the off-horizon singular Carleman continuation proof from elliptic eigenfunction existence on $\Sigma^3$; and
-2. The scale-invariant perpendicular-twist subsonicity inequality
-   $$\sup_{q \in \Sigma^3 \setminus \{Z = 0\}} \frac{|k_\perp(q)|_{\gamma(q)}^2}{\Gamma(q)} \;\le\; 1 - \delta \;<\; 1 \qquad (\delta > 0).$$
+## General single-circle rigidity
 
-For every smooth 5D pure-vacuum traveling-wave degenerate Gaussian-null collar $g$ (`SubsonicExtremalCollarVacuum S Ω g Γ k δ`, $\Omega \ne 0$, with $T = \partial_v + \Omega Z$ Killing and **no** $\partial_v g = 0$ shortcut, **no** real analyticity, **no** irrationality/Diophantine hypothesis, and **no** higher transverse $r$-jet vanishing assumed at entry), `Claim.smoothCollarRigidity` asserts invariance under `S.rotFlow5` on a two-sided open subcollar `S.collar ε` ($0 < \varepsilon \le r_0$). As formalized directly in `Statement.lean` (`vTranslationFlow_isometry_of_collarRigidity`), composing `stationary_isometry` ($T = \partial_v + \Omega Z$) with `S.rotFlow5 (-s * Ω)` immediately yields $v$-translation invariance (`HorizonShell4.vTranslationFlow`, $\partial_v$ Killing, $\mathcal{L}_Z g = -\Omega^{-1}\partial_v g = 0$) on `S.collar ε`.
+`Claim.smoothCollarRigidity` quantifies over `HorizonShell4`, whose
+cross-section is a smooth compact connected embedded three-dimensional
+hypersurface in $\mathbb R^4$, with the stated eikonal-shell and smooth
+effective periodic rotation data. The theorem imposes no particular
+topological type within this model. It includes $S^3$ and
+$S^1\times S^2$, and allows rotation axes as well as free and
+finite-isotropy circle actions.
 
-## Integrated All-Spin Extremal `S³` Myers–Perry Corollary and Pole-Free `S¹ × S²` Witnesses
+The embedding requirement is a genuine restriction: this is not a
+theorem on arbitrary abstract compact three-manifolds. Hantzsche's
+obstruction requires the torsion subgroup of $H_1$ of a closed
+oriented three-manifold embedded in a homology four-sphere to split
+into two dual summands (Budney–Burton, [Theorem 2.2, arXiv:0810.2346](https://arxiv.org/abs/0810.2346)).
+In particular nontrivial lens spaces are excluded by the cyclic
+torsion obstruction. Torsion need not vanish: their §3 example (2)
+is $S^3/Q_8$, with $H_1\cong (\mathbb Z/2)^2$.
 
-1. **All-Spin Extremal $S^3$ Myers–Perry Specialization (`referenceMP a b`, `ExtremalMPHorizonCollarVacuum`, `Claim.extremalMyersPerryCollarRigidity`)**:
-   - Packaged directly inside `Statement.lean` as a headline corollary.
-   - `ExtremalMPHorizonCollarVacuum a b Ω r₀ g` assumes **only** 0th-order `section_metric_match` and 1st-order `twist_match` on `{x ∈ mpHorizon | x 0 = 0}` with **no** entry hypothesis on $\partial_r^2 g_{00}|_{\mathcal{H}}$: periodic Raychaudhuri integration gives $\partial_v q|_{r=0} = 0$, $\operatorname{Ric}_{0A}|_{r=0} = 0$ gives $\partial_v h|_{r=0} = 0$, averaging $\operatorname{Ric}_{AB}|_{r=0} = 0$ over $v \in [0, 2\pi/|\Omega|]$ gives $\partial_v(\partial_r g_{AB})|_{r=0} = 0$, and $\operatorname{Ric}_{01}|_{r=0} = 0$ then fixes $\frac{1}{2}\partial_r^2 g_{00}|_{r=0} = F_{0,\mathrm{MP}} = \frac{|k_{\mathrm{MP}}|^2 - \Gamma_{\mathrm{MP}}}{\Gamma_{\mathrm{MP}}^2}$ automatically.
-   - Covers all $a > 0, b > 0$ ($\delta = \frac{4ab}{(a+b)^2} > 0$), including rational $1\!:\!1$ Hopf resonance $\Omega_1 = \Omega_2 = \frac{1}{a+b}$ and the entire supercritical spin regime $(a + b)^2 \ge 36 a b$.
-2. **Pole-Free 5D Cartesian $S^1 \times S^2$ Pure-Vacuum Family (`referenceTwistedNHEKRing b_tw ell`)**:
-   - Defined globally in Cartesian coordinates around $\{x_1^2 + x_2^2 + (\sqrt{x_3^2 + x_4^2} - 2)^2 = 1\} \cong S^1 \times S^2 \subset \mathbb{R}^4$ with nowhere-vanishing denominators $1 + n_3^2 \ge 1$, smooth and pure-vacuum ($\operatorname{Ric} \equiv 0$) across the codimension-2 $S^2$-poles $\{x_1 = x_2 = 0\}$.
-   - **Axis-bearing $S^1 \times S^2$ witness (`b_tw = 0`, `ringAzimuthFlow`)**: $Z = -x_2\partial_1 + x_1\partial_2$ vanishes on $\{x_1 = x_2 = 0,\; \sqrt{x_3^2 + x_4^2} \in \{1, 3\}\}$ and satisfies $|k_\perp|_\gamma^2 / \Gamma \equiv 0 < 1$.
-   - **Free-ring $S^1 \times S^2$ witness (`b_tw = 2, ell = 1`, `ringCircleFlow`)**: $Z = -x_4\partial_3 + x_3\partial_4$ is nowhere-vanishing on $S^1 \times S^2$ and satisfies $\sup_{S^1 \times S^2}(|k_\perp|_\gamma^2 / \Gamma) = \frac{4\ell^2}{2 b_{\mathrm{tw}}^2 + \ell^2} = \frac{4}{9} < 1$ ($\delta = \frac{5}{9}$).
-3. **Scale Invariance and Supersonic Carleman Obstructions**:
-   - Under $(g', r') = (c g, c r)$ ($c > 0$), $(\Gamma', \gamma', k') = (c\Gamma, c\gamma, k)$, so $|k_\perp|_\gamma^2 / \Gamma$ is scale-invariant (whereas on the $c = 1/4$ rescaled 5D vacuum Berger-sphere near-horizon geometry with $Z = 2\partial_\phi$, raw $\max_{S^3}|k_\perp|_\gamma^2 = 1/2 < 1$ fails Carleman estimates because $\max_{S^3}(|k_\perp|_\gamma^2 / \Gamma) = 2 > 1$).
-   - Off-family Kunduri–Lucietti spherical Case-B 5D pure-vacuum horizons reach $\max_{S^3}(|k_\perp|_\gamma^2 / \Gamma) = 3 > 1$, and the regular **extremal doubly-spinning Pomeransky–Sen'kov** $S^1 \times S^2$ black ring (`https://arxiv.org/abs/hep-th/0612005`, tensionless boosted extremal Kerr-string near-horizon geometry `https://arxiv.org/abs/0806.2051`; note the singly-spinning Emparan–Reall extremal limit is singular, `https://arxiv.org/abs/hep-th/0608012` §3.1) reaches $|k_\perp|_\gamma^2 / \Gamma = 4/3 > 1$ at its equator, defeating 1D radial and 2D $(r, \theta)$ Carleman pseudoconvexity.
-   - `lapse_calibration` pins the rotating $\mathrm{AdS}_2$ scale $C_0 = 1$ and excludes the static $C_0 = 0$ flat-torus branch ($F_0 = 0, h = 0, k = 0$).
+The hypothesis `SubsonicExtremalCollarVacuum S Ω g Γ k δ` includes
+the smooth pure-vacuum equation, Gaussian-null and degenerate
+horizon conditions, the helical stationary isometry generated by
+$T=\partial_v+\Omega Z$ with $\Omega\ne0$, and the explicit
+unit-$\mathrm{AdS}_2$ calibration $(\Gamma>0,k)$ on the
+initial section. It requires the scale-invariant perpendicular
+twist margin
+$$\frac{|k_\perp|_\gamma^2}{\Gamma}\le 1-\delta<1\quad
+(Z\ne0,\ \delta>0),$$
+expressed in the frozen statement through the square of the pairing
+with every tangent vector orthogonal to $Z$. The calibration includes
+the actual metric and twist identities and the symmetry and Killing
+properties of the intrinsic data.
 
-## Prior-Art Comparison
+The theorem proves both `S.rotFlow5` and
+`HorizonShell4.vTranslationFlow` are isometries on a smaller,
+genuine two-sided collar `S.collar ε`, with $0<\varepsilon\le r_0$.
+No real analyticity, irrationality, second rotation, rotation freeness,
+higher transverse jet vanishing, or $\partial_v g=0$ is assumed.
+The proof first obtains the actual metric derivative $D_0g=0$,
+then proves the two isometry equations in `SubsonicCollarPackaging`.
 
-- **Truth Mines `#1868` (`TruthMines.Results.FiveDimDegenerateHawkingRigidity`)**: Formulated on prescribed torus shells with an irrational angular-velocity ratio $\Omega_2 / \Omega_1 \notin \mathbb{Q}$ and strict native lapse–twist inequality `IsSubcriticalTwistHorizon5` (excluding single-$U(1)$ periodic generators, rational $1\!:\!1$ extremal Myers–Perry where $F_2\gamma(Z,Z) - \beta(Z)^2 = 4(a+b)ab/u^3 > 0$, and actions with rotation axes $\{Z = 0\} \ne \emptyset$).
-- **S. Hollands and A. Ishibashi** (`https://arxiv.org/abs/0809.2659`, §2) and **P. T. Chruściel** (`https://arxiv.org/abs/2612.43415`, Thm 1.3): Establish transverse infinite-order jet vanishing on periodic degenerate horizons, invoking real analyticity ($C^\omega$) for off-horizon extension.
-- **O. L. Petersen** (`https://arxiv.org/abs/1802.10057`, `https://arxiv.org/abs/1903.09135`), **Y. Zhou** (`https://arxiv.org/abs/2611.11495`), and **T. Tanaka** (`https://hexagonmath.org/2612.07325v1`; `TruthMines.Results.RotatingDegenerateHawkingRigidity`): Treat non-degenerate ($\kappa \ne 0$) Cauchy horizons, $\Lambda > 0$ spacelike-graph horizons with an already-Killing generator, or 4D $S^2$ collinear-twist horizons ($k_\perp \equiv 0$).
-- **Near-Horizon Classification Literature** (`https://arxiv.org/abs/0803.2998`, `https://arxiv.org/abs/0806.2051`, `https://arxiv.org/abs/1306.2517`, `https://arxiv.org/abs/2306.17512`, `https://arxiv.org/abs/2512.10200`): Studies intrinsic near-horizon geometries with $\partial_v g = 0$ and $\mathrm{ISO}(1,1)$ symmetry assumed at entry.
+The intrinsic near-horizon calibration literature (notably
+Dunajski–Lucietti, [arXiv:2306.17512](https://arxiv.org/abs/2306.17512),
+Theorems 1.1 and 1.3 and Proposition 2.1; Kunduri–Lucietti,
+[arXiv:0806.2051](https://arxiv.org/abs/0806.2051)) motivates the
+explicit calibrated entry structure. The general formal claim
+does **not** prove existence of such a calibration for arbitrary
+uncalibrated horizon data.
 
-## Review-Hardened Proof Architecture Blueprint
+## All-positive-spin Myers–Perry specialization and actual witnesses
 
-1. **Unconditional All-Order Transverse Jet Vanishing (`HorizonJetInduction.lean`)**:
-   Under $T = \partial_v + \Omega Z$ ($\Omega \ne 0$, $\Phi_{2\pi}^Z = \mathrm{id}$), $\Psi_P(v, r, y) = (v + P, r, y)$ ($P = 2\pi / |\Omega|$) makes $g$ $P$-periodic in $v$ in every angular chart. Periodic Raychaudhuri integration yields $\partial_v q|_{r=0} = 0$, $\operatorname{Ric}_{vA}|_{r=0} = -\frac{1}{2}\partial_v h_A|_{r=0} = 0$ yields $\partial_v h|_{r=0} = 0$, and radial Ricci induction on $[\operatorname{Ric}_{rA}]_{n-2}$, $[\operatorname{Ric}_{rv}]_{n-2}$, and $[\operatorname{Ric}_{AB}]_{n-1} = -n\partial_v[q_{AB}]_n + S_{AB,n} = 0$ proves $\partial_r^j(\mathcal{L}_Z g)|_{r=0} = 0$ for all $j \ge 0$ on both $r > 0$ and $r < 0$ (reusing `TruthMines.Core.Geometry.Lorentzian.{CoordinateCurvature,CoordinateLieVariation}`).
-2. **Pointwise Axis-Neighborhood Coercivity and Local Flowbox Charts (`AxisFlowboxCoercivity.lean`, Zero Microlocal Gårding Machinery)**:
-   In Gaussian-null coordinates $(v, x = \Gamma(q)/|r|, y^A)$ (treating $r > 0$ and $r < 0$ separately via $v \mapsto -v$ for the $g^{\rho v} = \pm 1/\Gamma$ sign flip), the leading mixed radial-null wave term is $-2 x^2 \partial_x \partial_v$ with pure coordinate $V_{\mathrm{GN}} = x \partial_v$ (zero $Z$ derivative in $V_{\mathrm{GN}}$):
-   - *Near $\mathcal{A} = \{Z = 0\}$*: By `TruthMines.Core.Geometry.Lorentzian.KillingTransport` first-jet rigidity on connected $(\Sigma^3, \gamma)$, $(\nabla Z)_p \ne 0$ is skew-symmetric on $N_p\mathcal{A}$ while $(\nabla Z)_p(k(p)) = 0$ (`rot_equivariant_k`). Thus along normal rays $y \to p$, $\gamma_y(k(y), Z(y)) = O(|y - p|^2)$ while $|Z(y)|_\gamma \asymp |y - p|$, so passing `subsonic_perp_twist` to the limit gives the **full-norm pointwise bound** $|k(p)|_\gamma^2 / \Gamma(p) \le 1 - \delta$ (even when $k(p) \ne 0$ along $T_p\mathcal{A}$). By continuity, $|k(y)|_\gamma^2 / \Gamma(y) \le 1 - \delta/2$ holds in **all** tangent directions on an open neighborhood $U_{\mathcal{A}} \supset \mathcal{A}$, giving $|K u|^2 \le (1 - \delta/2)\Gamma|\nabla_y u|^2$ **pointwise on $U_{\mathcal{A}}$ without using $Z u$ or $T U = 0$ at all**. Using a $v$-independent initial chart frame on $\{r = 0\} \cap U_{\mathcal{A}}$, the parallel-transported frame is $P$-periodic in $v$, so $U = \partial_v\mathcal{R}$ has exact zero $v$-mean $\int_0^P U\,dv = 0$ and satisfies $\int_0^P |V_{\mathrm{GN}} U|^2\,dv \ge \Omega^2 x^2 \int_0^P |U|^2\,dv$ pointwise at every $(x, y) \in [X, \infty) \times U_{\mathcal{A}}$.
-   - *On $\Sigma^3 \setminus U_{\mathcal{A}}$*: Since $Z \ne 0$ everywhere on compact $\Sigma^3 \setminus U_{\mathcal{A}}$, cover it by finitely many local $Z$-invariant flowbox charts (accommodating any finite Seifert isotropy stabilizers $\mathbb{Z}_m$) with $Z$-invariant initial frames $\mathcal{L}_Z e^{(\alpha)} = 0$. Parallel transport along $\partial_r$ preserves $\mathcal{L}_T E^{(\alpha)} = 0$, making $T U = (\partial_v + \Omega Z)U = 0$ and $Z U = -(\Omega x)^{-1} V_{\mathrm{GN}} U$ exact on $\Sigma^3 \setminus U_{\mathcal{A}}$, where Cauchy–Schwarz gives $|K u|^2 \le (1 - \delta/2)\Gamma|\nabla_y u|^2 + C x^{-2}|V_{\mathrm{GN}} U|^2$ pointwise.
-3. **Physical-Space Log-Shifted Exponential Carleman Bootstrap (`SubsonicCarlemanBootstrap.lean`)**:
-   Differentiating the curvature-frame wave–transport system once by $\partial_v$ gives a linear homogeneous coupled system for $(U, \mathcal{W})$ with $(v, x)$-independent atlas transitions:
-   - Only $U = \partial_v\mathcal{R}$ uses the zero-$v$-mean Poincaré inequality; the transport vector $\mathcal{W} = (\partial_v L, \partial_v A, E_i\partial_v L, E_i\partial_v A)$ needs **no** zero-$v$-mean property and closes solely via the 1D radial transport Carleman estimate $((f')^2 + f'' > \alpha^2$ for $\epsilon < \beta$).
-   - Pairing $L_f = \mathcal{S} + \mathcal{A}$ with the lower-order shift $-2\langle \mathcal{S} U, a U\rangle$ ($a(x) = x f_{\alpha,\epsilon}'(x)$, $f_{\alpha,\epsilon}(x) = \alpha x + \frac{\beta}{\epsilon}\log(1 + \epsilon x)$) cancels the $4 a \operatorname{Re}\langle V_{\mathrm{GN}} U, K U\rangle$ cross term identically and absorbs the negative part of $2 a^2(2 x a' - a)$ via $\int_0^P |V_{\mathrm{GN}} U|^2\,dv \ge \Omega^2 x^2 \int_0^P |U|^2\,dv$ for $\beta / |\Omega|$ small depending only on $\delta$. Inserting an inner smooth cutoff $\chi_R(x)$ (removed via infinite-order horizon flatness $O(x^{-N})$ at fixed $\epsilon > 0$), taking $\epsilon \downarrow 0$, and iterating $\alpha \mapsto \alpha + \beta/2 \to \infty$ on the fixed subcollar $x \ge 2X$ forces $U \equiv 0$ and $\mathcal{W} \equiv 0$, hence $\mathcal{L}_Z g = -\Omega^{-1}\partial_v g \equiv 0$ across `S.collar ε`.
+The second public claim,
+`Claim.extremalMyersPerryCollarRigidity`, applies to every
+$a,b>0$ with $\Omega\ne0$, for the literal Cartesian
+`ExtremalMPHorizonCollarVacuum a b Ω r₀ g` premise. In addition
+to the common geometric/vacuum hypotheses, this premise assumes
+the zeroth-order section metric and first-order radial twist
+matching with `referenceMP a b` on the initial horizon section.
+It does **not** assume the second-order radial lapse matching.
+The actual vacuum identity comparison in `HorizonLapseComparison`
+and `MPHorizonLapseClosure` recovers it, and
+`MPHorizonSpecializationBound` establishes the subsonic margin
+$\delta=4ab/(a+b)^2>0$ for all positive spins. The conclusion is
+the true Hopf rotation isometry on a smaller MP collar,
+including the rational $1:1$ Hopf case and arbitrarily unequal
+positive spins.
 
-## Formal implementation and scope
+The reference metrics are genuinely verified, rather than assumed
+vacuum. The exact regular angular-belt Ricci numerators are checked
+in Lean, transferred to the actual Cartesian metrics by the
+coordinate maps, and extended across the axes by smoothness and a
+dense open belt. Public `referenceMP_Extremal` and
+`referenceMP_subsonic` provide the positive-spin reference premises.
 
-The public proof file proves precisely `Claim.smoothCollarRigidity` and
-`Claim.extremalMyersPerryCollarRigidity` from the transparent reviewed
-definitions. In particular, the general claim starts with the explicit
-calibration and subsonicity in `SubsonicExtremalCollarVacuum`; the
-intrinsic elliptic calibration existence theorem discussed above is
-background, not an additional headline proved by this package.
+The Cartesian family `referenceTwistedNHEKRing b_tw ell` has
+the verified nondegenerate vacuum metric property for
+$\ell\ne0$ on its stated full shell around the embedded
+$S^1\times S^2$; the formula is a total matrix field but degenerates
+at $\ell=0$. Both submitted witnesses use $\ell=1$:
 
-The proof uses the following actual geometric and analytic interfaces:
+- `referenceRing_axis_witness`: $b_{\mathrm{tw}}=0$, the azimuthal
+  rotation on $S^2$ vanishes at the two pole circles, and the
+  perpendicular twist ratio is zero (margin $1$).
+- `referenceRing_free_witness`: $b_{\mathrm{tw}}=2$, free rotation
+  in the $S^1$ direction, with
+  $|k_\perp|_\gamma^2/\Gamma\le4/9$ (margin $5/9$).
 
-- The Gaussian-null vacuum horizon identities, periodic field transport,
-  and all-order generator jet vanishing. The MP specialization obtains
-  the second-order lapse matching from the actual vacuum equations
-  (`MPHorizonLapseClosure`).
-- The finite prepared angular cover, true parallel radial basis, exact
-  frame/connection/curvature transformation and flat extension, including
-  the simultaneous rotation-axis twist bound
-  (`HorizonSubsonicUniformBoundChart`, `SubsonicPeriodicCurvatureFlatnessActual`).
-- The differentiated physical wave/transport system with the true
-  signed logarithmic chart and actual normalized wave, not a model
-  equation. The scalar local Carleman estimate
-  `chartLogCarleman_local_signed` is used componentwise with an explicit
-  retained signed helical defect.
-- The actual compact cutoff commutator and positive radial cylinder.
-  The local coupled estimate retains the full variation energy, the
-  separate curvature-only mass, and both radial boundary annuli.
-  `SubsonicCoveredCutoffEstimate` uses two exact finite-overlap
-  Jacobian estimates to absorb the curvature error and the full
-  coupled wave–transport energy.
-- `SubsonicCoveredCutoffLimit` uses the true product measure and
-  all polynomial moments of the flat fields. It removes the outer
-  cutoff at fixed regularizer, then applies the exponential half-step
-  bootstrap. The angular cover converts almost-everywhere tail
-  vanishing to actual vanishing on a smaller two-sided collar.
-  `SubsonicCollarPackaging` converts the vanishing metric derivative
-  to the two literal isometry equations and all-spin MP conclusion.
+The frozen transparent ring formula and the two rotation definitions
+are retained in Statement as explicit reference vocabulary from the
+reviewed specification; their actual witness theorems live in the
+proof-side modules. Solution has only the two headline theorem
+declarations, while publicly importing the checked witnesses.
+The witnesses are local near-horizon collars, not a claim of
+global asymptotic flatness or black-ring uniqueness.
 
-The explicit reference metrics are not assumed to solve the vacuum
-equations: the regular angular-belt Ricci numerators are checked by
-Lean, transported by the genuine coordinate maps, and extended across
-the axes by smoothness and density. The public
-`referenceMP_Extremal`, `referenceMP_subsonic`,
-`referenceRing_axis_witness` and `referenceRing_free_witness`
-demonstrate the claimed local reference premises, not global
-asymptotic flatness or a global black-hole uniqueness result.
+## Formal proof architecture
 
-The result has no claim for supersonic twist or an uncalibrated
-general horizon, and does not assert global black-ring or
-Myers–Perry classification. Its smooth local conclusion allows
-rotation axes and the actual periodic single-circle generator.
+1. **Horizon constraints and flat jets.** Periodic affine
+   Raychaudhuri in `HorizonRaychaudhuri` establishes the horizon
+   section-metric stationarity without a non-expanding shortcut.
+   The actual vacuum component induction
+   (`EuclideanHorizonFlatness`, `EuclideanHorizonJetInduction`)
+   gives all generator jets. The independent MP lapse comparison
+   supplies the missing calibration for that specialization.
+2. **Axis-uniform coercivity and periodic frames.**
+   `HorizonSubsonicUniformBoundFixedJet` uses the actual Bochner
+   involution and first jet at axes;
+   `HorizonSubsonicUniformBoundAxisLimit` and
+   `HorizonSubsonicUniformBoundChart` give a uniform estimate,
+   including the true angular coordinate forms. The finite
+   `SubsonicAngularPartition`, periodic radial parallel frames,
+   and exact helical change of frame treat all covered charts.
+   The differentiated tensor equation retains the genuine
+   slot action (`SubsonicActualLogHelical`); no invariant
+   angular flowbox frame is assumed.
+3. **Physical signed logarithmic wave–transport system.**
+   Actual coordinates $t=\log(\Gamma/|r|)$ treat each sign of
+   $r$ separately. The differentiated curvature-frame wave
+   equation and transported inverse-basis/connection and
+   derivative equations are those of the actual vacuum metric.
+   Flat extension follows from the actual all-order jets.
+   The compact positive radial inverse is proved in
+   `SubsonicPreparedPositiveCylinder`. The local signed
+   normalized-wave Carleman estimate
+   `chartLogCarleman_local_signed` retains its signed helical
+   defect. The physical angular partition is not assumed
+   rotation-invariant: its derivative yields a real localized
+   source, controlled in `SubsonicPositiveLocalAssembly` with
+   the actual cutoff coefficient/commutator estimates.
+   Only the curvature variation uses zero-period-mean Poincaré;
+   the transported unknowns use the actual radial transport
+   estimate without that extra condition.
+4. **Finite coupled cutoff absorption.** Separate full-energy
+   and curvature-only overlap comparisons use the true
+   coordinate transformations and the Jacobian lower bounds
+   in `SubsonicLogOverlapTail`. Their squared-partition
+   integral comparisons, genuine local estimates and
+   phase-independent constant ordering close the real
+   inequality in `SubsonicCoveredCutoffEstimate`, leaving
+   only the two radial annuli. This does not restrict
+   the unbounded tail by a regulator-times-radius cap.
+5. **Ordered limit and actual collar.** The true product
+   measures and all polynomial moments of the flat fields
+   are established before applying the limiting argument.
+   `SubsonicCutoffLimitClosure`,
+   `SubsonicExponentialMoments` and
+   `SubsonicCoveredCutoffLimit` remove the outer cutoff
+   at fixed regulator and then take the exponential
+   Fatou/half-step limit. Open active angular supports,
+   true overlap transformations and periodicity give
+   pointwise vanishing, not just a weighted integral
+   statement. `SubsonicCollarFromTailAE`,
+   `SubsonicLogVanishingToMetric`,
+   `SubsonicFiniteCollarExtraction` and
+   `SubsonicCollarPackaging` produce the exact final claims.
+
+The proof reuses genuinely established Gaussian-null and flatness
+infrastructure from the existing 5D Result; the frozen Statement
+has only allowed Mathlib/Core imports. A subsequent consolidation
+may transfer shared machinery to Core without altering either
+Result.
+
+## Prior art and precise mathematical advance
+
+- Truth Mines [#1868](https://github.com/tomato414941/truth-mines/pull/1868),
+  `FiveDimDegenerateHawkingRigidity`, assumes an irrational
+  two-circle angular-velocity ratio and a strict native
+  lapse–twist predicate `IsSubcriticalTwistHorizon5`.
+  In the calibrated normalization, away from the axes,
+  the quadratic Gram coefficient
+  $F_2\gamma(Z,Z)-\beta(Z)^2$ equals
+  $\gamma(Z,Z)(|k_\perp|_\gamma^2-\Gamma)/\Gamma^2$.
+  In particular for the MP Hopf generator the reference
+  formula gives
+  $$F_2\gamma(Z,Z)-\beta(Z)^2=-4(a+b)ab/u^3<0,$$
+  where $u=a|n_{34}|^2+b|n_{12}|^2$. Thus MP satisfies
+  that strict Gram sign; it is the periodic rational
+  frequency condition, not failure of this sign, that
+  puts the Hopf case outside the irrational theorem.
+  The present proof treats periodic time, axes and
+  the different perpendicular-twist/continuation mechanism.
+- Hollands–Ishibashi ([arXiv:0809.2659](https://arxiv.org/abs/0809.2659),
+  §2) and Chruściel ([arXiv:2612.43415](https://arxiv.org/abs/2612.43415),
+  Theorem 1.3) concern the degenerate horizon jet and extension
+  problem. The present local continuation is in the smooth
+  category, not an analytic extension from identical jets.
+- Petersen ([arXiv:1802.10057](https://arxiv.org/abs/1802.10057),
+  [arXiv:1903.09135](https://arxiv.org/abs/1903.09135)) treats
+  non-degenerate Cauchy horizons; Zhou
+  ([arXiv:2611.11495](https://arxiv.org/abs/2611.11495)) treats
+  distinct Killing-generator/graph assumptions; the local
+  four-dimensional result
+  ([hexagonmath 2612.07325v1](https://hexagonmath.org/2612.07325v1),
+  `RotatingDegenerateHawkingRigidity`) has a different
+  two-dimensional section and collinear twist mechanism.
+- Intrinsic near-horizon classification and rigidity literature,
+  including [arXiv:0803.2998](https://arxiv.org/abs/0803.2998),
+  [arXiv:0806.2051](https://arxiv.org/abs/0806.2051),
+  [arXiv:1306.2517](https://arxiv.org/abs/1306.2517),
+  [arXiv:2306.17512](https://arxiv.org/abs/2306.17512), and
+  [arXiv:2512.10200](https://arxiv.org/abs/2512.10200), concerns
+  intrinsic horizon geometry rather than this coupled off-horizon
+  smooth continuation with a general embedded section.
+
+The theorem is deliberately restricted to the explicit calibrated
+subsonic case. It neither covers supersonic twist nor proves a global,
+nonperturbative Myers–Perry or black-ring classification.
