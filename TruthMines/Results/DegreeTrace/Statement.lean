@@ -15,9 +15,7 @@ namespace TruthMines.Results.DegreeTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Real Filter
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Real Filter
 
 variable {n : ℕ}
 

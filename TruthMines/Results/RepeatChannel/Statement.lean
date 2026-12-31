@@ -23,9 +23,7 @@ namespace TruthMines.Results.RepeatChannel
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words
-
-open Finset Real Filter Topology LargeAlphabetDeletion
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real Filter Topology LargeAlphabetDeletion
 
 variable {q n : ℕ} {d : ℝ} {β : Type}
 

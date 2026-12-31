@@ -13,9 +13,7 @@ namespace TruthMines.Results.MatrixTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Finset Real AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace
 
 variable {n d r D : ℕ} {a δ ε : ℝ} {f : Signal} {U V : Grid}
 

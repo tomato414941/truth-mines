@@ -17,9 +17,7 @@ namespace TruthMines.Results.HyperTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Real Filter MatrixTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Real Filter MatrixTrace
 
 /-- A zero-dimensional array is one bit. Higher-dimensional arrays
 are lists of parallel slices. -/

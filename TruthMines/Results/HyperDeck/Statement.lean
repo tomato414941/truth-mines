@@ -18,9 +18,7 @@ namespace TruthMines.Results.HyperDeck
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Finset Real Filter HyperTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real Filter HyperTrace
 
 abbrev Mask := Finset ℕ
 

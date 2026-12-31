@@ -17,9 +17,7 @@ namespace TruthMines.Results.MatrixTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
 
 variable {p : Parameter} {n : ℕ} {U V : Grid} {I : List ℕ}
 

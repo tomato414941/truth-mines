@@ -14,9 +14,7 @@ namespace TruthMines.Results.DeletionCrossover
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.DeletionChannel.Words
-
-open Finset Real LargeAlphabetDeletion
+open TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real LargeAlphabetDeletion
 
 variable {q k n : ℕ} {d : ℝ}
 

@@ -12,9 +12,7 @@ namespace TruthMines.Results.SyncTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Finset Real AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real AverageTrace
 open scoped ComplexConjugate
 
 variable {x y w : Bits} {i j k l m n N R r s d : ℕ}

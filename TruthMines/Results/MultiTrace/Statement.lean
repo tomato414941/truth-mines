@@ -21,9 +21,7 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Finset Real Filter Topology LargeAlphabetDeletion
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real Filter Topology LargeAlphabetDeletion
 
 variable {α β : Type} {q t n : ℕ}
 
@@ -51,6 +49,8 @@ structure Source (q n : ℕ) where
   dist : Experiment (Word q)
   size : ∀ x, 0 < dist.mass x → x.length = n
 
+-- Multiple-reader capacity is result-specific. Its field-notation definitions
+-- extend the shared probability type here, not in the Core trace module.
 namespace _root_.TruthMines.Core.InformationTheory.DeletionChannel.Trace.Parameter
 
 open TruthMines.Results.MultiTrace

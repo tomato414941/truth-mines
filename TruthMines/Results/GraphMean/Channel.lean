@@ -12,9 +12,7 @@ namespace TruthMines.Results.GraphMean
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real
 open scoped ComplexConjugate
 
 variable {p : Parameter} {i j k l m n N R M r s d t u a b : ℕ}

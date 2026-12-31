@@ -14,9 +14,7 @@ namespace TruthMines.Results.MultiTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Finset Real LargeAlphabetDeletion
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real LargeAlphabetDeletion
 
 variable {α β : Type} {P Q : Experiment α} {x : α} {c d : ℝ}
 

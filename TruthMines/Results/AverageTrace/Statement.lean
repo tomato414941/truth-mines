@@ -15,9 +15,7 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Finset Real Filter
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real Filter
 
 def risk (p : Parameter) (n t : ℕ) (decode : List Bits → Bits) :=
   (source n).E fun x => prob (sample (trace p x) t) (fun r => decode r ≠ x)

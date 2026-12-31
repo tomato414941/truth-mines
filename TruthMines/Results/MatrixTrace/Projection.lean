@@ -13,9 +13,7 @@ namespace TruthMines.Results.MatrixTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
 open scoped ComplexConjugate
 
 variable {ι : Type} {F : ι → ℂ} {A : ℝ}

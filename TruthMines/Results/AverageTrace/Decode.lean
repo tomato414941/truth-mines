@@ -12,9 +12,7 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Finset Real TruthMines.Core.InformationTheory.DeletionChannel.Words
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real TruthMines.Core.InformationTheory.DeletionChannel.Words
 
 namespace Scale
 

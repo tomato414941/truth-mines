@@ -15,9 +15,7 @@ namespace TruthMines.Results.CircularTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Real Filter
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Real Filter
 
 /-- Choose a uniform cyclic shift of the output including repeated
 rotations with their multiplicities. The empty word stays empty. -/

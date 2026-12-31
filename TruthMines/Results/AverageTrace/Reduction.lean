@@ -14,9 +14,7 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
-
-open Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
 
 /-- Average failure probability for a deterministic estimator, under iid fair
 binary inputs and t conditionally independent reads. -/

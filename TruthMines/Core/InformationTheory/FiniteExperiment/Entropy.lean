@@ -66,8 +66,11 @@ lemma weight_code {w : α → ℝ} (hw0 : ∀ a, 0 ≤ w a) (h : ∀ a, 0 < P.ma
   have he := Q.gibbs (fun a => w a) (fun a => hw0 a)
     (by simpa [Finset.sum_attach] using hw s) (fun a ha => h a ha)
   rw [entropy,hs,hs]
-  simpa [Q, TruthMines.Core.InformationTheory.Law.entropy,
-    TruthMines.Core.InformationTheory.Law.mean, Finset.sum_attach] using he
+  change (∑ a ∈ s.attach, P.mass a.val * -log (P.mass a.val)) ≤
+    ∑ a ∈ s.attach, P.mass a.val * -log (w a.val) at he
+  rw [Finset.sum_attach s (fun a => P.mass a * -log (P.mass a)),
+    Finset.sum_attach s (fun a => P.mass a * -log (w a))] at he
+  exact he
 
 
 lemma sum_partial (P : Experiment α) (s : Finset α) (f : α → ℝ) (h : ∀ a, 0 ≤ f a) :
