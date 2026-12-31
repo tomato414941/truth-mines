@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Pulse
 
-open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Feedback Finset Filter Real
+open Finset Filter Real
 open scoped Classical
 open TruthMines.BMC.Perfect (Fraction prob listen)
 

@@ -11,8 +11,6 @@ losses, one for each endpoint. All the tests are on natural numbers.
 
 @[expose] public section
 
-open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
-
 namespace TruthMines.BMC.Converse.Table
 
 def grid : ℕ := 2048

@@ -16,7 +16,7 @@ check a pair of proposed losses.
 
 namespace TruthMines.BMC.Converse.Table
 
-open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Real
+open Real
 open TruthMines.Core.InformationTheory
 
 def scale : ℕ := 100000000000

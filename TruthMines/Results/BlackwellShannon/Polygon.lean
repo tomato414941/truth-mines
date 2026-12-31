@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Asymmetric
 
-open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Finset Filter Real
+open Finset Filter Real
 open scoped Classical
 
 structure Vertex where

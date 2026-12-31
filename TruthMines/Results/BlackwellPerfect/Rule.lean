@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Perfect
 
-open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Filter Real
+open Finset Filter Real
 open scoped Classical
 
 open Point
