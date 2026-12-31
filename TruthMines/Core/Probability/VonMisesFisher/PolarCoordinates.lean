@@ -172,7 +172,13 @@ theorem continuous_roundGradientSq {n : ℕ} {f : E (Fin n) → ℝ}
     unfold gradient
     exact (InnerProductSpace.toDual ℝ (E (Fin n))).symm.continuous.comp
       (hf.continuous_fderiv (by norm_num))
-  exact ((hg.sub ((hg.inner continuous_id).smul continuous_id)).norm.pow 2)
+  have hI : Continuous (fun x : E (Fin n) => inner ℝ (gradient f x) x) :=
+    hg.inner continuous_id
+  have hS : Continuous (fun x : E (Fin n) => inner ℝ (gradient f x) x • x) :=
+    hI.smul continuous_id
+  have hD : Continuous (fun x : E (Fin n) =>
+      gradient f x - inner ℝ (gradient f x) x • x) := hg.sub hS
+  exact hD.norm.pow 2
 
 def polarTransverseGradient (n : ℕ) (f : E (Fin (n + 1)) → ℝ)
     (θ : ℝ) (y : E (Fin n)) : E (Fin n) :=

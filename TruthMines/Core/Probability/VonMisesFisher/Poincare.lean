@@ -1,20 +1,22 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Probability.VonMisesFisherPoincare.CircleSphere
+public import TruthMines.Core.Probability.VonMisesFisher.CircleSphere
 public import TruthMines.Core.Probability.VonMisesFisherBessel
 
 /-!
-# Uniform Poincare inequality for the von Mises–Fisher law on S³
+# Sharp Poincare inequalities on round spheres and under exponential tilt
 
-The exact normalized sphere tilt is disintegrated using the genuine
-polar chart. The lower-dimensional unit-circle Poincare estimate and
-the polar ground-state comparison yield the S² uniform inequality
-and then the S³ tilted inequality. The native vMF law is retained
-throughout and the tangential norm is the actual projected gradient.
+The native round-sphere law in every ambient dimension at least two
+satisfies the sharp spherical Poincare inequality. In dimensions at
+least three the bound is uniform over all von Mises–Fisher vector tilts.
 
-Theorem `vmf_four_poincare` is the uniform estimate of Lemma A1 of
-*The Yang–Mills Mass Gap from One Bound at One Scale* (Appendices C, D).
+The round-sphere result is the classical Lichnerowicz sharp spectral gap
+on the sphere (Ledoux, *The Geometry of Markov Diffusion Generators*,
+Eq. (1.18)). The tilted result follows by the positive ground-state
+comparison of Lemma A1 and Appendix D in *The Yang–Mills Mass Gap from
+One Bound at One Scale*, applied directly to the radial and angular
+Dirichlet forms. No spectral hypotheses are assumed.
 -/
 
 @[expose] public section

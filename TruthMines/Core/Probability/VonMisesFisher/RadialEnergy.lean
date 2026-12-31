@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Probability.VonMisesFisherPoincare.RadialField
+public import TruthMines.Core.Probability.VonMisesFisher.RadialField
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
 /-!

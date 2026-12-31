@@ -1,9 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Probability.VonMisesFisherPoincare.Latitude
-public import TruthMines.Core.Probability.VonMisesFisherPoincare.PolarCoordinates
-public import TruthMines.Core.Probability.VonMisesFisherPoincare.PolarDecomposition
+public import TruthMines.Core.Probability.VonMisesFisher.Latitude
+public import TruthMines.Core.Probability.VonMisesFisher.PolarCoordinates
+public import TruthMines.Core.Probability.VonMisesFisher.PolarDecomposition
 public import TruthMines.Core.MeasureTheory.OrthogonalHaar
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHaarProbability
 

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Probability.VonMisesFisherPoincare.GroundState
+public import TruthMines.Core.Probability.VonMisesFisher.GroundState
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 

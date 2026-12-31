@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Probability.VonMisesFisherPoincare.Interval
+public import TruthMines.Core.Probability.VonMisesFisher.Interval
 
 /-!
 # The radial Poisson field on a polar interval

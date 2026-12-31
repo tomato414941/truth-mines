@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Probability.VonMisesFisherPoincare.RadialEnergy
+public import TruthMines.Core.Probability.VonMisesFisher.RadialEnergy
 public import TruthMines.Core.MeasureTheory.CompactKernelDerivative
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 

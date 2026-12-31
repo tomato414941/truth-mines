@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Probability.VonMisesFisherPoincare.Circle
-public import TruthMines.Core.Probability.VonMisesFisherPoincare.SphereDisintegration
+public import TruthMines.Core.Probability.VonMisesFisher.Circle
+public import TruthMines.Core.Probability.VonMisesFisher.SphereDisintegration
 
 /-!
 # The actual unit circle and its sharp Poincare inequality
@@ -45,10 +45,10 @@ theorem integral_uniformLatitude (n : ℕ) {g : ℝ → ℝ} :
     _root_.MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le Real.pi_pos.le,
     intervalIntegral.integral_div]
 
-def s0North : S[1] := ⟨e0 1, by
+private def s0North : S[1] := ⟨e0 1, by
   rw [Metric.mem_sphere,dist_zero_right,norm_e0]⟩
 
-def s0South : S[1] := ⟨-e0 1, by
+private def s0South : S[1] := ⟨-e0 1, by
   rw [Metric.mem_sphere,dist_zero_right,norm_neg,norm_e0]⟩
 
 private theorem s0_cases (x : S[1]) : x = s0North ∨ x = s0South := by
@@ -124,12 +124,13 @@ private theorem integral_sphere_zero {g : S[1] → ℝ} (hg : Continuous g) :
       ring
 
 /-- The genuine circle in the first two Euclidean coordinates. -/
-def unitCirclePoint (θ : ℝ) : S[2] := polarSphere 1 θ s0North
+def unitCirclePoint (θ : ℝ) : S[2] := polarSphere 1 θ
+  ⟨e0 1, by rw [Metric.mem_sphere,dist_zero_right,norm_e0]⟩
 
 theorem continuous_unitCirclePoint : Continuous unitCirclePoint :=
   (continuous_polarSphere 1).comp (continuous_id.prodMk continuous_const)
 
-theorem unitCirclePoint_reflect (θ : ℝ) :
+private theorem unitCirclePoint_reflect (θ : ℝ) :
     polarSphere 1 θ s0South = unitCirclePoint (2 * Real.pi - θ) := by
   apply Subtype.ext
   change joinCoord 1 (Real.cos θ) (Real.sin θ • (-e0 1)) =
@@ -137,7 +138,7 @@ theorem unitCirclePoint_reflect (θ : ℝ) :
   rw [Real.cos_sub,Real.sin_sub,Real.cos_two_pi,Real.sin_two_pi]
   simp
 
-theorem unitCirclePoint_period : unitCirclePoint (2 * Real.pi) = unitCirclePoint 0 := by
+private theorem unitCirclePoint_period : unitCirclePoint (2 * Real.pi) = unitCirclePoint 0 := by
   apply Subtype.ext
   unfold unitCirclePoint polarSphere polarPoint
   simp
