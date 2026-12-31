@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.ParticleHorizonInextendibility.Statement
 import TruthMines.Core.Geometry.Lorentzian.FlatModelConnection
-import TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
+public import TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 import TruthMines.Core.Geometry.Lorentzian.MGHD.IsometryRigidity
 import TruthMines.Core.Geometry.Lorentzian.GlobalMaximization.GlobalMaximum
 import Mathlib.Analysis.Calculus.Rademacher
@@ -397,7 +397,7 @@ lemma spatialProjL4_apply (y : Vec4) : spatialProjL4 y = spatialProj4 y := by
 /-- Induced smooth flat Minkowski metric on an open subset `U : TopologicalSpace.Opens Vec4`. -/
 def etaOpenMetric4 (U : TopologicalSpace.Opens Vec4) : LorentzianMetric I₄ U where
   form _ := etaBilin4
-  smooth_form := OpenMetricRealization.open_smooth_bilinear U contMDiff_const
+  smooth_form := OpenMetricRealization.open_contMDiff_bilinear U contMDiff_const
   symmetric _ := etaBilin4_symm
   nondegenerate _ := etaBilin4_injective
   index_one _ := ⟨basisVec4 0, by

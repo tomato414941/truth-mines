@@ -276,14 +276,8 @@ lemma open_continuous_const_vec4 (U : TopologicalSpace.Opens Vec4) (v₀ : Vec4)
       Bundle.TotalSpace Vec4 (TangentSpace I₄ : U → Type _))) =
       (fun y : U => TotalSpace.mk' Vec4 y v₀) := by
     funext y
-    have h_frame : AtlasChart.field (chartAt Vec4 x) v₀ y = v₀ := by
-      change (mfderiv I₄ I₄ (fun z : U => (z : Vec4)) y).inverse v₀ = v₀
-      have id_map : mfderiv I₄ I₄ (fun z : U => (z : Vec4)) y = ContinuousLinearMap.id ℝ Vec4 :=
-        mfderiv_extChartAt_self (I := I₄) (x := y)
-      rw [id_map]
-      change (ContinuousLinearMap.id ℝ Vec4).inverse v₀ = v₀
-      rw [ContinuousLinearMap.inverse_id]
-      rfl
+    have h_frame : AtlasChart.field (chartAt Vec4 x) v₀ y = v₀ :=
+      open_frame U v₀
     exact congrArg (TotalSpace.mk' Vec4 y) h_frame
   rw [← heq]
   exact hsm.continuousAt

@@ -1039,11 +1039,11 @@ private theorem slab_is_ghDevelopment.{uS}
             basisVec4, split_time_axis]
         simp
       have h00 : matrixPair (P.h (A'.chart i (c.curve u))) (basisVec4 0) (basisVec4 0) = -1 := by
-        rw [matrixPair_on_basis]; exact P.block.unit _ hi_dom.2
+        rw [TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4]; exact P.block.unit _ hi_dom.2
       have h0w : matrixPair (P.h (A'.chart i (c.curve u))) (basisVec4 0) (splitChart.symm (0, w)) = 0 := by
         rw [spatial_expansion]
         have hor (j : Fin 3) : P.h (A'.chart i (c.curve u)) 0 j.succ = 0 := P.block.orthogonal _ hi_dom.2 j
-        simp [map_sum, map_smul, matrixPair_on_basis, hor]
+        simp [map_sum, map_smul, TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4, hor]
       have hw0 : matrixPair (P.h (A'.chart i (c.curve u))) (splitChart.symm (0, w)) (basisVec4 0) = 0 := by
         have hdom2 : splitChart (A'.chart i (c.curve u)) ∈ Ioo (-P.δ) P.δ ×ˢ P.W := hi_dom.2
         rw [matrixPair4_symm_of_vacuum P.vacuum hdom2]; exact h0w

@@ -150,7 +150,7 @@ theorem metricGerm_of_local (P : GaussianInitialPatch a) (N : TopologicalSpace.O
     AtlasChart.push_field C hC _ (C.map_target zC)
   rw [C.right_inv zC]
   exact (congrArg₂ (fun v w : Vec4 => matrixPair (P.h z) v w) (push μ) (push ν)).trans
-    (matrixPair_on_basis (P.h z) μ ν)
+    (TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4 (P.h z) μ ν)
 
 /-- Construct the actual smooth Lorentzian metric with vanishing Ricci
 tensor from the compatible local representatives on the open whole slice. -/

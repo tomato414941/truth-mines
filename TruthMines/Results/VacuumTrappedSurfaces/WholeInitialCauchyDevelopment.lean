@@ -35,7 +35,7 @@ component of a tangent vector. -/
 theorem gaussianNormal_pair (m : Mat3) (v : Vec4) :
     matrixPair (border (-1) 0 m) (basisVec4 0) v = -v 0 := by
   conv_lhs => rw [vec4_eq_sum_basisVec4 v]
-  simp [map_sum,map_smul,smul_eq_mul,matrixPair_on_basis,GaussianData.split_time]
+  simp [map_sum,map_smul,smul_eq_mul,TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4,GaussianData.split_time]
 
 namespace WholeSliceRealization
 variable {a : VacuumInitialData Vec3 S} (A : WholeSliceRealization a)

@@ -30,7 +30,7 @@ theorem coordinateVacuum_iff_intrinsicVacuum (U : TopologicalSpace.Opens Vec4) (
     SatisfiesEinsteinVacuum4 h U ↔ (lorentzianOfComponents U h hs hL).IsVacuum := by
   let g := lorentzianOfComponents U h hs hL
   have hrep (x : U) (z : Vec4) (hz : z ∈ U) : metricInChart4 g.toPseudoRiemannianMetric (chartAt Vec4 x) z = h z :=
-    TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization.metricOfComponents_chart U h hs (fun z hz => (hL z hz).isSymm)
+    TruthMines.BlackHoleUniqueness.ManifoldConnection.metricOfComponents_chart4 U h hs (fun z hz => (hL z hz).isSymm)
       (fun z hz => ne_of_lt (hL z hz).det_neg) x hz
   have criterion (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : U → Type _))
       (hg : g.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) (p : U) :
@@ -74,7 +74,7 @@ theorem signedVacuumRealization4_holds : SignedVacuumRealization4 := by
   · intro hv
     let g := lorentzianOfComponents U h hv.smooth hv.lorentzian
     refine ⟨g, ?_, (coordinateVacuum_iff_intrinsicVacuum U h hv.smooth hv.lorentzian).1 hv⟩
-    exact TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization.metricOfComponents_chart U h hv.smooth
+    exact TruthMines.BlackHoleUniqueness.ManifoldConnection.metricOfComponents_chart4 U h hv.smooth
       (fun z hz => (hv.lorentzian z hz).isSymm) (fun z hz => ne_of_lt (hv.lorentzian z hz).det_neg)
   · rintro ⟨g,rep,D,hg,ht,_,hv⟩
     refine ⟨U.isOpen,?_,?_,?_⟩

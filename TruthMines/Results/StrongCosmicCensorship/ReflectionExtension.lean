@@ -204,8 +204,8 @@ def continuousLorentzianOfGenDoubleNull (U : TopologicalSpace.Opens Vec4)
     ContinuousLorentzianMetric4 U where
   form x := matrixPair (genDoubleNullMat4 (s₀ x) (a x) (f₁ x) (f₂ x))
   continuous_form := by
-    apply open_continuous_bilinear4
-    refine matrixPair.continuous.comp (continuous_pi fun i => continuous_pi fun j => ?_)
+    apply open_continuous_bilinear U
+    refine (matrixPair (n := 4)).continuous.comp (continuous_pi fun i => continuous_pi fun j => ?_)
     fin_cases i <;> fin_cases j <;>
       simp only [genDoubleNullMat4, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
         Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,

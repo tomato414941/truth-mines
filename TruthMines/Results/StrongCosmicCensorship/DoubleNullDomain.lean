@@ -84,30 +84,6 @@ lemma connectedSpace_extHorizonDomain4 {V_max : ℝ} (hV : 0 < V_max) :
     ⟨mkVec4 0 0 0 0, by simp [extHorizonDomain4, mkVec4, hV]⟩
   exact isConnected_iff_connectedSpace.mp ⟨hne, (convex_extHorizonDomain4 V_max).isPreconnected⟩
 
-/-- Continuous bilinear form families on an open Euclidean domain `U : Opens Vec4` induce
-continuous bundle sections of `TangentSpace I₄ z →L[ℝ] TangentSpace I₄ z →L[ℝ] ℝ`. -/
-lemma open_continuous_bilinear4 (U : TopologicalSpace.Opens Vec4)
-    {A : U → Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ} (hA : Continuous A) :
-    Continuous (fun x : U => (TotalSpace.mk' (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ) x (A x) :
-      Bundle.TotalSpace (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ)
-        (fun z : U => TangentSpace I₄ z →L[ℝ] TangentSpace I₄ z →L[ℝ] ℝ))) := by
-  rw [← contMDiff_zero_iff (I := I₄) (I' := (𝓘(ℝ, Vec4)).prod 𝓘(ℝ, Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ))]
-  intro x
-  rw [contMDiffAt_section]
-  convert ((contMDiff_zero_iff (I := I₄)
-      (I' := 𝓘(ℝ, Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ))).mpr hA x) using 1
-  funext y
-  apply ContinuousLinearMap.ext
-  intro u
-  apply ContinuousLinearMap.ext
-  intro v
-  simp [ContinuousLinearMap.inCoordinates, hom_trivializationAt_apply, open_triv_inv,
-    Trivialization.linearMapAt_apply]
-  split_ifs with hc
-  · rfl
-  · exact False.elim (hc ⟨mem_chart_source Vec4 y, Set.mem_univ _⟩)
-
-
 /-! ## Section 2: Diagonal Double-Null Matrices, Lorentzian Realization, and Causal Diamonds -/
 
 

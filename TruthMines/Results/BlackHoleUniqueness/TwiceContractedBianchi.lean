@@ -138,7 +138,7 @@ theorem twice_contracted_native {h : Sym2Field4} {O : Set Vec4} (op : IsOpen O)
   have hc : c ∈ IsManifold.maximalAtlas I₄ ∞ U := IsManifold.chart_mem_maximalAtlas p
   let m := metricInChart4 g c
   have equal(y : Vec4)(hy : y∈O) : m y = h y :=
-    TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization.metricOfComponents_chart U h sm sy det p hy
+    TruthMines.BlackHoleUniqueness.ManifoldConnection.metricOfComponents_chart4 U h sm sy det p hy
   have dr(b i k : Fin 4) : ricciDerivative m x b i k = ricciDerivative h x b i k := by
     have eq : (fun y => ricci4 m y b k) =ᶠ[𝓝 x] (fun y => ricci4 h y b k) :=
       Filter.mem_of_superset (op.mem_nhds hx) (fun y hy => ricci4_congr_open op equal hy b k)
@@ -192,7 +192,7 @@ theorem metric_skew_native {h:Sym2Field4} {O:Set Vec4} (op:IsOpen O)
   let c:=chartAt Vec4 p
   have hc:c∈IsManifold.maximalAtlas I₄ ∞ U := IsManifold.chart_mem_maximalAtlas p
   let m:=metricInChart4 g c
-  have eq(y)(hy:y∈O):m y=h y:=TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization.metricOfComponents_chart U h sm sy det p hy
+  have eq(y)(hy:y∈O):m y=h y:=TruthMines.BlackHoleUniqueness.ManifoldConnection.metricOfComponents_chart4 U h sm sy det p hy
   have result:=metric_skew_chart g D hg ht c hc (mem_chart_source Vec4 p) e b i j
   change (∑s,m x e s * riemann4 m x s b i j)= -∑s,m x b s * riemann4 m x s e i j at result
   simpa only [eq x hx,riemann4_congr_open op eq hx] using result

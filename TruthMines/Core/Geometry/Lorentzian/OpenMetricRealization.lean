@@ -52,10 +52,10 @@ theorem open_triv_inv (p x : U) :
   intro v
   exact (tangentBundleCore Model[n] U).coordChange_self (achart Euc[n] x) x (mem_chart_source Euc[n] x) v
 
-/-- Smooth coefficient maps define smooth bilinear sections of the genuine tangent bundle. -/
-theorem open_smooth_bilinear {A : U → Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ}
-    (h : ContMDiff Model[n] 𝓘(ℝ,Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ) ∞ A) :
-    ContMDiff Model[n] ((𝓘(ℝ,Euc[n])).prod 𝓘(ℝ,Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ)) ∞
+/-- Coefficient maps define bilinear sections of the genuine tangent bundle with the same regularity. -/
+theorem open_contMDiff_bilinear {m : ℕ∞ω} {A : U → Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ}
+    (h : ContMDiff Model[n] 𝓘(ℝ,Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ) m A) :
+    ContMDiff Model[n] ((𝓘(ℝ,Euc[n])).prod 𝓘(ℝ,Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ)) m
       (fun x : U => (TotalSpace.mk' (Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ) x (A x) :
           Bundle.TotalSpace (Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ)
             (fun z : U => TangentSpace Model[n] z →L[ℝ] TangentSpace Model[n] z →L[ℝ] ℝ))) := by
@@ -72,6 +72,17 @@ theorem open_smooth_bilinear {A : U → Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ}
   split_ifs with hc
   · rfl
   · exact False.elim (hc ⟨mem_chart_source Euc[n] y, Set.mem_univ _⟩)
+
+/-- Continuous coefficient maps give continuous bilinear sections on the true open manifold. -/
+theorem open_continuous_bilinear {A : U → Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ}
+    (h : Continuous A) :
+    Continuous (fun x : U => (TotalSpace.mk' (Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ) x (A x) :
+          Bundle.TotalSpace (Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ)
+            (fun z : U => TangentSpace Model[n] z →L[ℝ] TangentSpace Model[n] z →L[ℝ] ℝ))) :=
+  (contMDiff_zero_iff (I := Model[n])
+    (I' := (𝓘(ℝ,Euc[n])).prod 𝓘(ℝ,Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ))).mp
+    (open_contMDiff_bilinear U ((contMDiff_zero_iff (I := Model[n])
+      (I' := 𝓘(ℝ,Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ))).mpr h))
 
 /-- The native Gram-matrix equivalence read as a continuous linear map to bilinear forms. -/
 def matrixPair : (Fin n → Fin n → ℝ) →L[ℝ] Euc[n] →L[ℝ] Euc[n] →L[ℝ] ℝ :=
@@ -117,7 +128,7 @@ def metricOfComponents (h : Euc[n] → Matrix (Fin n) (Fin n) ℝ)
     PseudoRiemannianMetric Model[n] U where
   form := fun x => matrixPair (h x)
   smooth_form := by
-    apply open_smooth_bilinear U
+    apply open_contMDiff_bilinear U
     have hh : ContMDiff Model[n] 𝓘(ℝ, Fin n → Fin n → ℝ) ∞ (fun x : U => fun i j : Fin n => h x i j) := by
       apply contMDiff_pi_module_iff.2; intro i
       apply contMDiff_pi_module_iff.2; intro j x

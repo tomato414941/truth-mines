@@ -96,7 +96,7 @@ theorem time_unit (q : A.N) : A.G.form q (wholeTime A.N q) (wholeTime A.N q) = -
     exact E
   have time : wholeTime A.N q = AtlasChart.field (A.chart i) (basisVec4 0) q :=
     wholeTime_eq A.N A.nonempty q (A.P i).c (A.P i).atlas_mem cs
-  rw [A.pair i q iq eq,time,AtlasChart.push_field _ (A.chart_mem i) _ (A.chart_source iq),matrixPair_on_basis]
+  rw [A.pair i q iq eq,time,AtlasChart.push_field _ (A.chart_mem i) _ (A.chart_source iq),TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4]
   exact (A.P i).block.unit _ iq.2
 
 /-- The smoothly marked original slice, with the actual future unit normal
@@ -114,7 +114,7 @@ def marking : SpacelikeMarking A.G Vec3 S := by
     have push : mfderiv I₄ I₄ C (f s) (mfderiv I₃ I₄ f s v) = splitChart.symm (0,mfderiv I₃ I₃ (A.P i).c s v) := A.slice_push i s cs.1 v
     rw [A.pair i (f s) iq eq,time,AtlasChart.push_field C (A.chart_mem i) _ (A.chart_source iq),push,spatial_expansion]
     have ort (j : Fin 3) : (A.P i).h (A.chart i (f s)) 0 j.succ = 0 := (A.P i).block.orthogonal _ iq.2 j
-    simp [map_sum,map_smul,matrixPair_on_basis,ort]
+    simp [map_sum,map_smul,TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4,ort]
   · intro s v hv
     obtain ⟨i,iq,eq⟩ := A.local_rep (f s).val (f s).property
     have cs := ((A.P i).mem_slice s).1 iq
@@ -159,7 +159,7 @@ theorem first_form (s : S) (u v : TangentSpace I₃ s) :
       apply splitChart.injective
       rw [splitChart.apply_symm_apply,basisVec4,split_spatial_axis]
       rfl
-    rw [ax,ax,matrixPair_on_basis,cp,((A.P i).initial _ cs.2).1]
+    rw [ax,ax,TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4,cp,((A.P i).initial _ cs.2).1]
     change InitialDataChart.metric a c (c s) j k = _
     unfold InitialDataChart.metric EmbeddedDevelopment.formCoordinates
     rw [c.left_inv cs.1]

@@ -43,7 +43,7 @@ theorem native_pair {U : TopologicalSpace.Opens Vec4} (G : LorentzianMetric I₄
   let b := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
   have hb (i : Fin 4) : b i = basisVec4 i := EuclideanSpace.basisFun_apply (Fin 4) ℝ i
   have p (i j : Fin 4) : G.form q (b i) (b j) = matrixPair (h q) (b i) (b j) := by
-    rw [hb,hb,pair,matrixPair_on_basis]
+    rw [hb,hb,pair,TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4]
   calc
     _ = G.form q (∑ i,b.repr v i • b i) (∑ j,b.repr w j • b j) := by rw [b.sum_repr,b.sum_repr]
     _ = matrixPair (h q) (∑ i,b.repr v i • b i) (∑ j,b.repr w j • b j) := by
@@ -137,10 +137,10 @@ theorem local_gaussian_vacuum {g k : Sym2Field3} {Ω : Set Vec3} (oΩ : IsOpen �
   have blk : IsGaussianBlock Hh A.source := by
     refine ⟨?_,?_,?_⟩
     · intro z hz
-      rw [←matrixPair_on_basis (Hh z) 0 0,pair z hz,basisVec4,split_time_axis]
+      rw [←TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4 (Hh z) 0 0,pair z hz,basisVec4,split_time_axis]
       simp
     · intro z hz i
-      rw [←matrixPair_on_basis (Hh z) 0 i.succ,pair z hz,basisVec4,basisVec4,split_time_axis,split_spatial_axis]
+      rw [←TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4 (Hh z) 0 i.succ,pair z hz,basisVec4,basisVec4,split_time_axis,split_spatial_axis]
       simp
     · intro z hz v vn
       rw [pair z hz,splitChart.apply_symm_apply]

@@ -105,7 +105,7 @@ theorem exists_polarCollarKillingRealization {a₀ : ℝ} (ha₀ : 0 < a₀) (N 
   have det (z : Vec4) (hz : z ∈ U) : (h z).det ≠ 0 := ne_of_lt (vac.lorentzian z hz).det_neg
   let g := TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization.metricOfComponents U h hs symm det
   have rep (x : U) (z : Vec4) (hz : z ∈ U) : metricInChart4 g (chartAt Vec4 x) z = h z :=
-    TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization.metricOfComponents_chart U h hs symm det x hz
+    TruthMines.BlackHoleUniqueness.ManifoldConnection.metricOfComponents_chart4 U h hs symm det x hz
   refine ⟨g, rep, ?_⟩
   have hzero : (0 : Vec4) ∈ U := by change |(0 : Vec4) 1| < r; simpa using hr
   exact constantField_intrinsicKilling_of_components U ⟨0,hzero⟩ (basisVec4 0) g h

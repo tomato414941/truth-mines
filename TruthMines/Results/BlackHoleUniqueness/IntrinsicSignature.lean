@@ -33,6 +33,11 @@ local notation "I₄" => 𝓘(ℝ,Vec4)
 theorem matrixPair4_eq_bilinForm4 (A : Matrix (Fin 4) (Fin 4) ℝ) (v w : Vec4) :
     matrixPair A v w = bilinForm4 A v w := matrixPair_apply A v w
 
+/-- Evaluation in the application's existing coordinate-basis vocabulary. -/
+theorem matrixPair_on_basisVec4 (A : Matrix (Fin 4) (Fin 4) ℝ) (i j : Fin 4) :
+    matrixPair A (basisVec4 i) (basisVec4 j) = A i j := by
+  simpa only [basisVec4] using (matrixPair_on_basis (n := 4) A i j)
+
 /-- The application's four-dimensional matrix-signature certificate supplies a
 unit timelike vector with a positive orthogonal complement, on the original fibre. -/
 theorem matrix4_index_one (A : Matrix (Fin 4) (Fin 4) ℝ) (h : IsLorentzianMatrix4 A) :

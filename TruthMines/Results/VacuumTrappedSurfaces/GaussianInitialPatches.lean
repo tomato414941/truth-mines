@@ -91,13 +91,13 @@ theorem gaussianBlock_pullback {φ : Vec3 → Vec3} {h : Sym2Field4} {O V : Set 
   have ort (z : Vec4) (hz : z∈O) (v : Vec3) :
       matrixPair (h (liftSpatial φ z)) (basisVec4 0) (splitChart.symm (0,v)) = 0 := by
     rw [spatial_expansion]
-    simp only [map_sum,map_smul,matrixPair_on_basis,B.orthogonal _ (maps hz),smul_zero,sum_const_zero]
+    simp only [map_sum,map_smul,TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4,B.orthogonal _ (maps hz),smul_zero,sum_const_zero]
   refine ⟨?_,?_,?_⟩
   · intro z hz
-    rw [←matrixPair_on_basis (pullbackSym2_4 (liftSpatial φ) h z) 0 0,pair z hz,time z hz,matrixPair_on_basis]
+    rw [←TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4 (pullbackSym2_4 (liftSpatial φ) h z) 0 0,pair z hz,time z hz,TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4]
     exact B.unit _ (maps hz)
   · intro z hz i
-    rw [←matrixPair_on_basis (pullbackSym2_4 (liftSpatial φ) h z) 0 i.succ,pair z hz,time z hz]
+    rw [←TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4 (pullbackSym2_4 (liftSpatial φ) h z) 0 i.succ,pair z hz,time z hz]
     have bx : basisVec4 i.succ = splitChart.symm (0,basisVec3 i) := by
       apply splitChart.injective
       rw [basisVec4,split_spatial_axis,splitChart.apply_symm_apply]
