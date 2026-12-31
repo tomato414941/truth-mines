@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Disjoint
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Disjoint
 public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
 import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
@@ -16,7 +16,9 @@ apply the transfer theorem to the whole collection of monomials.
 public section
 noncomputable section
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence MvPolynomial
 
@@ -62,4 +64,4 @@ theorem period_transcendental {z : ℂ} (h : z ∈ approximationField)
   rw [← algebraicIndependent_unique_type_iff (x := fun _ : Unit => z)] at hz ⊢
   exact period_algebraicIndependent (fun _ => h) hz
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

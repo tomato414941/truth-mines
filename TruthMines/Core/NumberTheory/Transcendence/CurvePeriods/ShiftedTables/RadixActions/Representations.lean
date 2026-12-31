@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Transfer
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Transfer
 
 /-!
 # Simultaneous approximation and closure under ring operations
@@ -15,7 +15,9 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Arith
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence
 
@@ -93,4 +95,4 @@ theorem independent_of_finite_representable [Module.Finite ℚ F]
   obtain ⟨ι, _, x, hx, B, d, ha⟩ := common_data h
   exact independent_of_finite_approximates hsub hx ha hy
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

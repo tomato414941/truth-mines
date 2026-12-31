@@ -15,6 +15,8 @@ coefficients upon adjoining the curve periods.
 noncomputable section
 
 namespace TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling)
 
 open Core.NumberTheory.Transcendence
 

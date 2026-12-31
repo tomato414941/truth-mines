@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Levels
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Levels
 
 /-!
 # Comparing partial and total degrees
@@ -16,7 +16,9 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence
 open scoped Pointwise
@@ -107,4 +109,4 @@ theorem split_monomial (x : ι → ℕ → ℚ) (hD : 0 < D) (L : ℕ) (b : Box 
   exact congrArg (fun k : ℕ => x i ^ k) (by simpa [a, r, mul_comm] using
     (Nat.div_add_mod (b i).val D).symm)
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

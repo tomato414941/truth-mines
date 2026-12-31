@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.BoxRank
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.BoxRank
 
 /-!
 # Dimensions of sampled levels
@@ -15,7 +15,10 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling along)
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables (atScale atScale_smul)
 
 open Module Core.NumberTheory.Transcendence
 
@@ -54,7 +57,7 @@ theorem observed_lower {L : Type} [Field L] [Algebra L ℂ]
       (Submodule.span L (observed F R x w k l : Set (Sample w))) := by
   classical
   obtain ⟨σ, e, he, hg, hi⟩ := exists_linearIndependent' ℚ
-    (fun p : Box ι D × R.I m => germ (mixed R x p))
+    (fun p : Box ι D × R.I m => atScale (mixed R x p))
   let _ := Fintype.ofInjective e he
   rw [boxRank, ← hg, finrank_span_eq_card hi]
   let z := fun j => sample w (complexify (mixed R x (e j)))
@@ -70,13 +73,13 @@ theorem observed_lower {L : Type} [Field L] [Algebra L ℂ]
 
 omit [Fintype ι] in
 private theorem translate_span [Fintype τ] (v : ℕ → ℚ) {y : ℕ → ℚ} {z : τ → ℕ → ℚ}
-    (hy : germ y ∈ Submodule.span ℚ (Set.range (germ ∘ z)))
+    (hy : atScale y ∈ Submodule.span ℚ (Set.range (atScale ∘ z)))
     (P : Submodule F (Sample w))
     (hz : ∀ i, sample w (complexify (v * z i)) ∈ P) :
     sample w (complexify (v * y)) ∈ P := by
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℚ).mp hy
-  have he : germ (v * (y - ∑ i, c i • z i)) = 0 := by
-    simp only [map_mul, map_sub, map_sum, germ_smul]
+  have he : atScale (v * (y - ∑ i, c i • z i)) = 0 := by
+    simp only [map_mul, map_sub, map_sum, atScale_smul]
     exact mul_eq_zero_of_right _ (sub_eq_zero.mpr hc.symm)
   have h := sample_of_germ_eq_zero w he
   rw [mul_sub, map_sub, map_sub, sub_eq_zero] at h
@@ -91,7 +94,7 @@ theorem observed_upper [DecidableEq ι] (hD : 0 < D)
     finrank F (observed F R x w k m) ≤ Fintype.card (Box ι L) * boxRank R x D m := by
   classical
   obtain ⟨σ, e, he, hg, hi⟩ := exists_linearIndependent' ℚ
-    (fun p : Box ι D × R.I m => germ (mixed R x p))
+    (fun p : Box ι D × R.I m => atScale (mixed R x p))
   let _ := Fintype.ofInjective e he
   rw [boxRank, ← hg, finrank_span_eq_card hi]
   let z : Box ι L × σ → Sample w := fun p =>
@@ -107,13 +110,13 @@ theorem observed_upper [DecidableEq ι] (hD : 0 < D)
     obtain ⟨a, r, hr⟩ := split_monomial x hD L b
     change sample w (complexify (monomial x b) * complexify (R.v m c)) ∈ P
     rw [← map_mul, hr, mul_assoc]
-    have hm : germ (mixed R x (r, c)) ∈ Submodule.span ℚ
-        (Set.range fun j => germ (mixed R x (e j))) := by
-      rw [show Submodule.span ℚ (Set.range fun j => germ (mixed R x (e j))) = _ from hg]
+    have hm : atScale (mixed R x (r, c)) ∈ Submodule.span ℚ
+        (Set.range fun j => atScale (mixed R x (e j))) := by
+      rw [show Submodule.span ℚ (Set.range fun j => atScale (mixed R x (e j))) = _ from hg]
       exact Submodule.subset_span (Set.mem_range_self (r, c))
     exact translate_span (z := fun j => mixed R x (e j)) _ hm P
       (fun j => Submodule.subset_span (Set.mem_range_self (a, j)))
   exact (Submodule.finrank_mono hle).trans ((finrank_range_le_card z).trans_eq
     (Fintype.card_prod ..))
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

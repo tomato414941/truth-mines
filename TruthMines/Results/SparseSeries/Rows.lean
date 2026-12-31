@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SparseSeries.IntegralBudget
-public import TruthMines.Results.MahlerPeriods.ResidueFamily
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ResidueFamily
 
 /-!
 # From algebraic products to rational residue families
@@ -20,7 +20,9 @@ namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Arith.IntegralBasisHeight
-open TruthMines.MahlerPeriods Filter Real Finset Module
+open Filter Real Finset Module
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along along_le)
 open scoped Classical Topology NumberField
 
 variable {K J : Type} [Field K] [NumberField K] {H : ℝ} {m : ℕ}

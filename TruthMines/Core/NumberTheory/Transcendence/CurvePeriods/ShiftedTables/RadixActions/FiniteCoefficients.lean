@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Relations
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Relations
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 
 /-!
@@ -15,7 +15,9 @@ number of multiplication steps in the transfer argument.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence IntermediateField
 
@@ -184,4 +186,4 @@ theorem finite_algebraicIndependent {E : Type} [Field E] [CharZero E] [Algebra E
     (fun n => finiteApproximationField.prod_mem fun i _ =>
       finiteApproximationField.pow_mem (h i) (n i)) hy
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

@@ -4,7 +4,7 @@ public import TruthMines.Results.SparseFractions.Independence
 public import TruthMines.Results.SparseFractions.Necessity
 public import TruthMines.Results.SparseFractions.Complexity
 public import TruthMines.Results.ContinuedFractions.Disjoint
-public import TruthMines.Results.MahlerPeriods.Relations
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Relations
 
 /-!
 # Exact criteria for joint algebraic independence
@@ -26,6 +26,7 @@ open Filter Finset
 open scoped Classical Topology
 
 open TruthMines.Core.NumberTheory.Transcendence TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 variable {I : Type} {a : ℤ} {u : ℕ → ℕ} {d : I → ℕ → ℤ}
 

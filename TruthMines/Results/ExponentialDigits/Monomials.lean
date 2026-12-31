@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.ExponentialDigits.ExponentialValues
-public import TruthMines.Results.MahlerPeriods.Relations
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Relations
 
 /-!
 # Monomials in independent exponentials
@@ -16,6 +16,7 @@ noncomputable section
 namespace TruthMines.ExponentialDigits
 
 open Core.NumberTheory.Transcendence MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 variable {I : Type} {a : I → qbar}
 

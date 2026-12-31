@@ -19,6 +19,8 @@ namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods Filter Real Finset Module
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 open scoped Classical Topology
 
 variable {K I J ι : Type} [Field K] [NumberField K] [Fintype I] [Fintype J] [Sampling]

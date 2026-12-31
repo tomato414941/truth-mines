@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.ResidueCarry
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ResidueCarry
 
 /-!
 # Products of residue shifts
@@ -16,7 +16,9 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence Filter Finset
 
@@ -88,4 +90,4 @@ theorem multiply_shift (hx : generators F x ≤ (growth H).restrictScalars F)
       (le_refl ((growth (-(w + ((k + d : ℕ) : ℝ) * H))).restrictScalars F))
     rwa [show ((k + d : ℕ) : ℝ) * H + -(w + ((k + d : ℕ) : ℝ) * H) = -w by ring] at hh
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

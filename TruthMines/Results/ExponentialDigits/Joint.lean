@@ -17,11 +17,12 @@ noncomputable section
 namespace TruthMines.ExponentialDigits
 
 open Core.NumberTheory.Transcendence MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 /-- Linear disjointness over the algebraic numbers of the relative
 algebraic closures of the two fields inside the complex numbers. -/
 theorem combined_disjoint : combinedField.acl.LinearDisjoint exponentialExtension.acl :=
-  product_field.combined_disjoint
+  TruthMines.MahlerPeriods.ProductField.combined_disjoint product_field
 
 /-- Any rationally linearly independent family of algebraic numbers
 has exponentials algebraically independent over the algebraic closure

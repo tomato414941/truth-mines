@@ -22,7 +22,9 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 namespace TruthMines.ContinuedFractions
 open TruthMines.Core.NumberTheory.ContinuedFractions
 
-open Filter MahlerPeriods Matrix Core.NumberTheory.Transcendence CurvePeriods
+open Filter Matrix Core.NumberTheory.Transcendence CurvePeriods
+open TruthMines.Core.Combinatorics.Words (Sampling along along_le)
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables (atScale atScale_smul atScale_eq)
 
 attribute [local instance] Core.NumberTheory.Arith.primes_fact
 
@@ -35,11 +37,11 @@ theorem subspace_relation (hd : 2 ≤ Fintype.card ι) (A : Matrix ι ι ℝ) (h
       (∏ i, ‖A.mulVec (fun j => (p n j : ℝ)) i‖) ≤ C * scale (-1) n) :
     ∃ c : ι → ℚ, (∃ i, c i ≠ 0) ∧ ∀ᶠ n in along, (∑ i, c i * (p n i : ℚ)) = 0 := by
   let v (i : ι) (n : ℕ) := (p n i : ℚ)
-  suffices hh : ¬ LinearIndependent ℚ (germ ∘ v) by
+  suffices hh : ¬ LinearIndependent ℚ (atScale ∘ v) by
     obtain ⟨c, hc, hne⟩ := Fintype.not_linearIndependent_iff.mp hh
     refine ⟨c, hne, ?_⟩
-    have hg : germ (∑ i, c i • v i) = 0 := by simpa [germ_smul] using hc
-    simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, v] using germ_eq_zero.mp hg
+    have hg : atScale (∑ i, c i • v i) = 0 := by simpa [atScale_smul] using hc
+    simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, v] using (atScale_eq (y := (0 : ℕ → ℚ))).mp (hg.trans (map_zero _).symm)
   intro hi
   let ε := (2*B)⁻¹
   have he : 0 < ε := by unfold ε; positivity

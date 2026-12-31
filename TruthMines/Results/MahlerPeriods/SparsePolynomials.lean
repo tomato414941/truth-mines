@@ -17,6 +17,7 @@ public section
 noncomputable section
 
 namespace TruthMines.MahlerPeriods.Gaps
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 open Finset Filter
 

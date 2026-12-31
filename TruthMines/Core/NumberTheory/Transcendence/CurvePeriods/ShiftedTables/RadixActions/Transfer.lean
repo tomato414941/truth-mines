@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Approximation
-import TruthMines.Results.MahlerPeriods.RationalPencil
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Approximation
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.RationalPencil
 import TruthMines.Core.NumberTheory.Transcendence.Proofs.CurvePeriodSubspace
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.Integer
 
@@ -24,7 +24,9 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 open TruthMines.Core.NumberTheory.Arith
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Module Core.NumberTheory.Transcendence
 
@@ -195,4 +197,4 @@ theorem independent_of_finite_approximates [Module.Finite ℚ F]
   obtain ⟨ι', fi, z, hz, hm⟩ := digit_actions hx ha
   exact independent_of_actions hsub hz (cost_nonneg B) hm hy
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

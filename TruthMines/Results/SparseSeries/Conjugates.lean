@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SparseSeries.Rows
-public import TruthMines.Results.MahlerPeriods.ResidueAction
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ResidueAction
 
 /-!
 # Conjugate components of rational rows
@@ -20,7 +20,9 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods Filter Real Finset Module
+open Filter Real Finset Module
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling)
 open scoped Classical Topology NumberField
 
 variable {K J : Type} [Field K] [NumberField K] {H : ℝ} {m : ℕ}

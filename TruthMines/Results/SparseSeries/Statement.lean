@@ -28,6 +28,7 @@ namespace TruthMines.SparseSeries
 open Filter
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods TruthMines.Core.NumberTheory.ContinuedFractions
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 open TruthMines.LacunarySeries (Small)
 
 /-- The number of terms below degree X is O(log X). -/
@@ -69,6 +70,7 @@ namespace TruthMines.Results.SparseSeries
 
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 open TruthMines.SparseSeries
 
 def Claim.disjoint : Prop :=

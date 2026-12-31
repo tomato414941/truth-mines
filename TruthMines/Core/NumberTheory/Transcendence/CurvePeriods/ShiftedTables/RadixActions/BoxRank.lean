@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.ResidueFamily
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ResidueFamily
 import TruthMines.Core.Analysis.PolynomialGrowth
 
 /-!
@@ -16,7 +16,10 @@ the dimension. Crucially, the height cost never changes.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling along)
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables (atScale)
 
 open Module Filter
 
@@ -27,16 +30,16 @@ def mixed (R : ResidueFamily C) (x : ι → ℕ → ℚ)
   monomial x p.1 * R.v m p.2
 
 def boxRank (R : ResidueFamily C) (x : ι → ℕ → ℚ) (D m : ℕ) : ℕ :=
-  finrank ℚ (Submodule.span ℚ (Set.range fun p : Box ι D × R.I m => germ (mixed R x p)))
+  finrank ℚ (Submodule.span ℚ (Set.range fun p : Box ι D × R.I m => atScale (mixed R x p)))
 
 theorem boxRank_pos (R : ResidueFamily C) (x : ι → ℕ → ℚ) (D m : ℕ) :
     0 < boxRank R x D m := by
   classical
-  let V := Submodule.span ℚ (Set.range fun p : Box ι D × R.I m => germ (mixed R x p))
+  let V := Submodule.span ℚ (Set.range fun p : Box ι D × R.I m => atScale (mixed R x p))
   have : Module.Finite ℚ V := Module.Finite.span_of_finite _ (Set.finite_range _)
-  have he : (1 : GermQ) ∈ V := by
+  have he : (1 : Filter.Germ along ℚ) ∈ V := by
     obtain ⟨i,hi⟩ := R.one m
-    have hh : germ (mixed R x ((0 : Box ι D), i)) ∈ V :=
+    have hh : atScale (mixed R x ((0 : Box ι D), i)) ∈ V :=
       Submodule.subset_span (Set.mem_range_self _)
     simpa [mixed,hi] using hh
   exact (finrank_pos_iff_exists_ne_zero (M := V)).mpr
@@ -49,7 +52,7 @@ theorem boxRank_slow (R : ResidueFamily C) (x : ι → ℕ → ℚ) (D N : ℕ) 
   refine TruthMines.Core.Analysis.slow_growth (boxRank R x D) (C := Fintype.card (Box ι D) * a) (d := b)
     (boxRank_pos ..) (fun m => ?_) N
   refine (finrank_range_le_card (R := ℚ)
-    (fun p : Box ι D × R.I m => germ (mixed R x p))).trans ?_
+    (fun p : Box ι D × R.I m => atScale (mixed R x p))).trans ?_
   rw [Fintype.card_prod, mul_assoc]
   exact Nat.mul_le_mul_left _ (h m)
 
@@ -58,4 +61,4 @@ theorem height_mixed {H : ℝ} {R : ResidueFamily C}
     HeightBound (fun p : Box ι D × R.I m => mixed R x p) (D * H + C) :=
   hb.prod (R.height m)
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

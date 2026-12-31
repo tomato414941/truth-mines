@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.SampleRank
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.SampleRank
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.LinearHeight
 
 /-!
@@ -18,7 +18,9 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 open TruthMines.Core.NumberTheory.Arith
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling along_le)
 
 open Filter
 
@@ -107,4 +109,4 @@ theorem HeightBound.growth {H : ℝ} (h : HeightBound x H) (i : ι) :
   rw [← norm_mul, he, Complex.norm_intCast, ← Int.norm_eq_abs]
   exact (hn.2.2 i).2
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
