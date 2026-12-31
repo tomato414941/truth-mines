@@ -13,7 +13,7 @@ namespace TruthMines.Core.Distributed.FLPImpossibility
 /-!
 # Synchronous Unauthenticated Byzantine Agreement Lower Bound (`n ≥ 3f + 1`)
 
-This module formalizes deterministic synchronous round-based unauthenticated message-passing
+This module formalizes fixed-round (`R`-round) deterministic synchronous unauthenticated message-passing
 protocols under a Byzantine adversary and proves the tight resilience lower bound of Pease,
 Shostak, and Lamport (JACM 1980) via the covering-graph argument of Fischer, Lynch, and Merritt
 (Distributed Computing 1986):
@@ -26,7 +26,7 @@ Shostak, and Lamport (JACM 1980) via the covering-graph argument of Fischer, Lyn
 * **3-Process / 1-Byzantine Impossibility (`not_solvesByzantineAgreement_three_one`)**:
   proved via the 6-process covering hexagon (Fischer–Lynch–Merritt 1986, §3), where each adjacent
   pair on the 6-cycle simulates a 3-process execution with 1 Byzantine fault.
-* **2-Process / 1-Byzantine Impossibility (`not_solvesByzantineAgreement_two_one`)**:
+* **2-Process Byzantine Impossibility (`not_solvesByzantineAgreement_two`)**:
   direct indistinguishability argument for `n = 2, f ≥ 1`.
 * **General Resilience Lower Bound (`byzantine_agreement_lower_bound`)**: for all `2 ≤ n` and
   `1 ≤ f`, any protocol solving `f`-Byzantine Agreement on `n` processes requires `3 * f + 1 ≤ n`
@@ -311,9 +311,9 @@ end Hexagon
 
 /-! ### 2-Process Impossibility and General `n ≥ 3f + 1` Lower Bound -/
 
-/-- **2-Process / 1-Byzantine Impossibility**: No deterministic synchronous protocol on `2`
-processes solves `f`-Byzantine Agreement for `1 ≤ f`. -/
-theorem not_solvesByzantineAgreement_two_one {R f : ℕ} {S M : Type*}
+/-- **2-Process Byzantine Impossibility**: No fixed-round (`R`-round) deterministic synchronous
+protocol on `2` processes solves `f`-Byzantine Agreement for any `1 ≤ f`. -/
+theorem not_solvesByzantineAgreement_two {R f : ℕ} {S M : Type*}
     (hf : 1 ≤ f) (proto : SyncProtocol 2 R S M) :
     ¬ SolvesByzantineAgreement proto f := by
   intro hsol
@@ -385,8 +385,9 @@ private theorem card_block3_le {n f : ℕ} (hn : n ≤ 3 * f) (k : Fin 3) :
 
 /-- **General Byzantine Agreement Resilience Lower Bound** (Pease–Shostak–Lamport, JACM 1980,
 Theorem 1; Lynch, *Distributed Algorithms*, Theorem 6.27):
-For any `n ≥ 2` processes and `f ≥ 1` Byzantine faults, any deterministic synchronous
-unauthenticated protocol solving `f`-Byzantine Agreement requires `n ≥ 3f + 1`. -/
+For any `n ≥ 2` processes and `f ≥ 1` Byzantine faults, any fixed-round (`R`-round)
+deterministic synchronous unauthenticated protocol solving `f`-Byzantine Agreement requires
+`n ≥ 3f + 1`. -/
 theorem byzantine_agreement_lower_bound {n R f : ℕ} {S M : Type*}
     (hn : 2 ≤ n) (hf : 1 ≤ f) (proto : SyncProtocol n R S M)
     (hsol : SolvesByzantineAgreement proto f) :
@@ -395,7 +396,7 @@ theorem byzantine_agreement_lower_bound {n R f : ℕ} {S M : Type*}
   have hle : n ≤ 3 * f := by omega
   by_cases hn2 : n = 2
   · subst hn2
-    exact not_solvesByzantineAgreement_two_one hf proto hsol
+    exact not_solvesByzantineAgreement_two hf proto hsol
   · have hn3 : 3 ≤ n := by omega
     let rep : Fin 3 → Fin n := fun k => ⟨k.val, by omega⟩
     have hblock_rep : ∀ k : Fin 3, block3 (rep k) = k := by

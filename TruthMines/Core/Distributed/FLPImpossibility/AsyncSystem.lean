@@ -29,7 +29,7 @@ Paterson (JACM 1985, §2) over a finite process set `P`:
 * **Message Conservation (`count_le_count_applySchedule_add_deliveries`)**: messages are never
   dropped—every copy of `(p, m)` initially in the buffer is either still buffered or delivered
   along the schedule.
-* **Admissible Infinite Runs (`InfiniteRun`, `IsAdmissibleFor`, `StagedSchedule`)**:
+* **Admissible Infinite Runs (`InfiniteRun`, `IsNonfaulty`, `IsAdmissible`, `StagedSchedule`)**:
   1-crash-admissible infinite executions with multiplicity-respecting eventual message delivery
   for all non-faulty processes, together with a reusable `StagedSchedule` constructor and
   `p`-free fair run builder.
@@ -40,7 +40,7 @@ Paterson (JACM 1985, §2) over a finite process set `P`:
 
 * M. J. Fischer, N. A. Lynch, M. S. Paterson, *Impossibility of Distributed Consensus with One
   Faulty Process*, Journal of the ACM 32(2), 1985, pp. 374–382.
-* N. A. Lynch, *Distributed Algorithms*, Morgan Kaufmann, 1996, Chapter 12.
+* N. A. Lynch, *Distributed Algorithms*, Morgan Kaufmann, 1996, Chapter 21.
 -/
 
 /-- An asynchronous message-passing consensus protocol over process set `P`, local state space `S`,
@@ -264,23 +264,9 @@ section Buffer
 
 variable [DecidableEq P] [DecidableEq M]
 
-private theorem multiset_erase_comm {α : Type*} [DecidableEq α] (s : Multiset α) (a b : α) :
-    (s.erase a).erase b = (s.erase b).erase a := by
-  ext x
-  by_cases hxa : x = a <;> by_cases hxb : x = b
-  · subst hxa; subst hxb; rfl
-  · subst hxa
-    rw [Multiset.count_erase_of_ne hxb, Multiset.count_erase_self, Multiset.count_erase_self,
-      Multiset.count_erase_of_ne hxb]
-  · subst hxb
-    rw [Multiset.count_erase_self, Multiset.count_erase_of_ne hxa, Multiset.count_erase_of_ne hxa,
-      Multiset.count_erase_self]
-  · rw [Multiset.count_erase_of_ne hxb, Multiset.count_erase_of_ne hxa,
-      Multiset.count_erase_of_ne hxa, Multiset.count_erase_of_ne hxb]
-
 theorem consumeMsg_comm (buf : Multiset (P × M)) (e₁ e₂ : Event P M) :
     consumeMsg (consumeMsg buf e₁) e₂ = consumeMsg (consumeMsg buf e₂) e₁ := by
-  cases h₁ : e₁.2 <;> cases h₂ : e₂.2 <;> simp [consumeMsg, h₁, h₂, multiset_erase_comm]
+  cases h₁ : e₁.2 <;> cases h₂ : e₂.2 <;> simp [consumeMsg, h₁, h₂, Multiset.erase_comm]
 
 theorem mem_consumeMsg_of_ne {buf : Multiset (P × M)} {e : Event P M} {x : P × M}
     (hx : x ∈ buf) (hne : e ≠ (x.1, some x.2)) :
@@ -573,21 +559,29 @@ theorem InfiniteRun.reachableFrom_configAt {proto : AsyncProtocol P S M} {c₀ :
   · simpa [InfiniteRun.configAt, runConfig] using run.applicableSchedule_slice 0 t
   · simpa [InfiniteRun.configAt, runConfig] using (runConfig_add proto c₀ run.events 0 t).symm
 
-/-- Admissibility with at most one faulty process `f`:
-1. Every non-faulty process `q ≠ f` takes infinitely many steps.
-2. Every individual buffered message copy `(q, m)` addressed to any non-faulty `q ≠ f` at any
-   time `t` is eventually delivered (multiplicity-respecting fairness). -/
-def IsAdmissibleFor (proto : AsyncProtocol P S M) {c₀ : Config P S M}
-    (run : InfiniteRun proto c₀) (f : P) : Prop :=
-  (∀ q : P, q ≠ f → ∀ t : ℕ, ∃ t' ≥ t, (run.events t').1 = q) ∧
-  (∀ (q : P) (m : M), q ≠ f → ∀ t : ℕ,
+/-- A process `q` is *nonfaulty* in an infinite run `run` (FLP §2, p. 376) if it takes
+infinitely many steps. -/
+def IsNonfaulty (proto : AsyncProtocol P S M) {c₀ : Config P S M}
+    (run : InfiniteRun proto c₀) (q : P) : Prop :=
+  ∀ t : ℕ, ∃ t' ≥ t, (run.events t').1 = q
+
+/-- Admissibility of an infinite run (FLP §2, pp. 376–377):
+1. At most one process is faulty (some `f : P` has every `q ≠ f` nonfaulty).
+2. Every individual buffered message copy `(q, m)` addressed to any **nonfaulty** process `q`
+   (i.e. any process taking infinitely many steps, including `f` if `f` steps infinitely often)
+   is eventually delivered (multiplicity-respecting fairness). -/
+def IsAdmissible (proto : AsyncProtocol P S M) {c₀ : Config P S M}
+    (run : InfiniteRun proto c₀) : Prop :=
+  (∃ f : P, ∀ q : P, q ≠ f → IsNonfaulty proto run q) ∧
+  (∀ (q : P) (m : M), IsNonfaulty proto run q → ∀ t : ℕ,
     ∃ T ≥ t,
       (run.configAt t).buffer.count (q, m) ≤ (eventSlice run.events t (T - t)).count (q, some m))
 
 /-- Weak eventual delivery follows from multiplicity-respecting admissibility. -/
-theorem IsAdmissibleFor.eventually_delivered {proto : AsyncProtocol P S M} {c₀ : Config P S M}
-    {run : InfiniteRun proto c₀} {f : P} (hadm : IsAdmissibleFor proto run f)
-    {q : P} {m : M} (hq : q ≠ f) {t : ℕ} (hmem : (q, m) ∈ (run.configAt t).buffer) :
+theorem IsAdmissible.eventually_delivered {proto : AsyncProtocol P S M} {c₀ : Config P S M}
+    {run : InfiniteRun proto c₀} (hadm : IsAdmissible proto run)
+    {q : P} {m : M} (hq : IsNonfaulty proto run q) {t : ℕ}
+    (hmem : (q, m) ∈ (run.configAt t).buffer) :
     ∃ t' ≥ t, run.events t' = (q, some m) := by
   obtain ⟨T, hT, hcnt⟩ := hadm.2 q m hq t
   have hpos : 0 < (run.configAt t).buffer.count (q, m) := Multiset.count_pos.2 hmem
@@ -685,27 +679,43 @@ theorem prependSchedule_eventSlice_ge (proto : AsyncProtocol P S M) {c₀ : Conf
   have hsub : σ.length + k + i - σ.length = k + i := by omega
   simp [prependSchedule, hnot, hsub]
 
-/-- Prepending any finite applicable schedule preserves 1-crash admissibility. -/
-theorem isAdmissibleFor_prependSchedule (proto : AsyncProtocol P S M) {c₀ : Config P S M}
+/-- Prepending a finite applicable schedule preserves the set of nonfaulty processes. -/
+theorem isNonfaulty_prependSchedule_iff (proto : AsyncProtocol P S M) {c₀ : Config P S M}
     (σ : Schedule P M) (hσ : ApplicableSchedule proto c₀ σ)
-    (run : InfiniteRun proto (applySchedule proto c₀ σ)) {f : P}
-    (hadm : IsAdmissibleFor proto run f) :
-    IsAdmissibleFor proto (prependSchedule proto σ hσ run) f := by
+    (run : InfiniteRun proto (applySchedule proto c₀ σ)) (q : P) :
+    IsNonfaulty proto (prependSchedule proto σ hσ run) q ↔ IsNonfaulty proto run q := by
   constructor
-  · intro q hq t
-    obtain ⟨t', ht', hstep⟩ := hadm.1 q hq (t - σ.length)
-    refine ⟨σ.length + t', by omega, ?_⟩
-    have hnot : ¬ σ.length + t' < σ.length := by omega
+  · intro h t
+    obtain ⟨t', ht', hstep⟩ := h (σ.length + t)
+    have hnot : ¬ t' < σ.length := by omega
+    refine ⟨t' - σ.length, by omega, ?_⟩
     simpa [prependSchedule, hnot] using hstep
+  · intro h t
+    obtain ⟨t', ht', hstep⟩ := h (t - σ.length)
+    have hnot : ¬ σ.length + t' < σ.length := by omega
+    refine ⟨σ.length + t', by omega, ?_⟩
+    simpa [prependSchedule, hnot] using hstep
+
+/-- Prepending any finite applicable schedule preserves 1-crash admissibility. -/
+theorem isAdmissible_prependSchedule (proto : AsyncProtocol P S M) {c₀ : Config P S M}
+    (σ : Schedule P M) (hσ : ApplicableSchedule proto c₀ σ)
+    (run : InfiniteRun proto (applySchedule proto c₀ σ))
+    (hadm : IsAdmissible proto run) :
+    IsAdmissible proto (prependSchedule proto σ hσ run) := by
+  constructor
+  · obtain ⟨f, hf⟩ := hadm.1
+    exact ⟨f, fun q hq => (isNonfaulty_prependSchedule_iff proto σ hσ run q).2 (hf q hq)⟩
   · intro q m hq t
+    have hq' : IsNonfaulty proto run q :=
+      (isNonfaulty_prependSchedule_iff proto σ hσ run q).1 hq
     by_cases ht : σ.length ≤ t
-    · obtain ⟨T', hT', hcnt⟩ := hadm.2 q m hq (t - σ.length)
+    · obtain ⟨T', hT', hcnt⟩ := hadm.2 q m hq' (t - σ.length)
       refine ⟨σ.length + T', by omega, ?_⟩
       have htk : t = σ.length + (t - σ.length) := by omega
       have hdiff : σ.length + T' - t = T' - (t - σ.length) := by omega
       rw [hdiff, htk, prependSchedule_configAt_add, prependSchedule_eventSlice_ge]
       simpa [Nat.add_sub_cancel_left] using hcnt
-    · obtain ⟨T', hT', hcnt⟩ := hadm.2 q m hq 0
+    · obtain ⟨T', hT', hcnt⟩ := hadm.2 q m hq' 0
       refine ⟨σ.length + T', by omega, ?_⟩
       have hsplit : σ.length + T' - t = (σ.length - t) + T' := by omega
       rw [hsplit, eventSlice_add, List.count_append]
@@ -897,18 +907,19 @@ theorem StagedSchedule.reachableFrom_configAt_to_cfg_succ {proto : AsyncProtocol
       S.runConfig_stageOffset_add k j (Nat.le_of_lt hlt), ← applySchedule_append,
       List.take_append_drop, ← S.cfg_succ]
 
-/-- If every stage of a `StagedSchedule` gives every non-faulty process a step and delivers every
-copy of every buffered message addressed to a non-faulty process, then the resulting infinite run
-is admissible for faulty process `f`. -/
-theorem StagedSchedule.isAdmissibleFor {proto : AsyncProtocol P S M} {c₀ : Config P S M}
+/-- If every stage of a `StagedSchedule` gives every process `q ≠ f` a step and delivers every
+copy of every buffered message addressed to any nonfaulty process of the resulting run, then the
+resulting infinite run is admissible. -/
+theorem StagedSchedule.isAdmissible {proto : AsyncProtocol P S M} {c₀ : Config P S M}
     (S : StagedSchedule proto c₀) (f : P)
     (hproc : ∀ k, ∀ q : P, q ≠ f → ∃ e ∈ S.seg k, e.1 = q)
-    (hmsg : ∀ k, ∀ (q : P) (m : M), q ≠ f →
+    (hmsg : ∀ k, ∀ (q : P) (m : M),
+      IsNonfaulty proto S.toInfiniteRun q →
       (S.cfg k).buffer.count (q, m) ≤ (S.seg k).count (q, some m)) :
-    IsAdmissibleFor proto S.toInfiniteRun f := by
+    IsAdmissible proto S.toInfiniteRun := by
   let len := fun k => (S.seg k).length
   constructor
-  · intro q hq t
+  · refine ⟨f, fun q hq t => ?_⟩
     have hlt := locate_snd_lt len S.seg_pos t
     have ht := stageOffset_add_locate len S.seg_pos t
     set k := (locate len t).1
@@ -1028,13 +1039,13 @@ theorem pFreeStage_delivers [Fintype P] (c : Config P S M) (p q : P) (m : M) (hq
     rw [hcnt, Multiset.count_filter_of_pos (p := fun x : P × M => x.1 ≠ p) hq]
   omega
 
-/-- From any configuration `c₀`, there exists a `p`-free infinite run that is admissible for
-faulty process `p` (all processes `q ≠ p` take infinitely many steps and receive every copy of
-every message addressed to them, while `p` takes zero steps). -/
+/-- From any configuration `c₀`, there exists a `p`-free admissible infinite run (all processes
+`q ≠ p` take infinitely many steps and receive every copy of every message addressed to them, while
+`p` takes zero steps and is therefore faulty). -/
 theorem exists_pFree_admissibleRun [Fintype P] (hcard : 2 ≤ Fintype.card P)
     (proto : AsyncProtocol P S M) (c₀ : Config P S M) (p : P) :
     ∃ run : InfiniteRun proto c₀,
-      IsAdmissibleFor proto run p ∧ ∀ t : ℕ, (run.events t).1 ≠ p := by
+      IsAdmissible proto run ∧ ∀ t : ℕ, (run.events t).1 ≠ p := by
   let cfg : ℕ → Config P S M := Nat.rec c₀ (fun _ c => applySchedule proto c (pFreeStage c p))
   let S : StagedSchedule proto c₀ :=
     { cfg := cfg
@@ -1043,10 +1054,13 @@ theorem exists_pFree_admissibleRun [Fintype P] (hcard : 2 ≤ Fintype.card P)
       seg_pos := fun k => pFreeStage_pos hcard (cfg k) p
       seg_app := fun k => pFreeStage_applicable proto (cfg k) p
       cfg_succ := fun _ => rfl }
-  refine ⟨S.toInfiniteRun, S.isAdmissibleFor p (fun k q hq => pFreeStage_has_proc (cfg k) p q hq)
-    (fun k q m hq => pFreeStage_delivers (cfg k) p q m hq), ?_⟩
-  intro t
-  exact pFreeStage_not_proc (cfg _) p _ (List.getElem_mem _)
+  have hpfree : ∀ t : ℕ, (S.toInfiniteRun.events t).1 ≠ p :=
+    fun t => pFreeStage_not_proc (cfg _) p _ (List.getElem_mem _)
+  refine ⟨S.toInfiniteRun, S.isAdmissible p (fun k q hq => pFreeStage_has_proc (cfg k) p q hq)
+    (fun k q m hnf => pFreeStage_delivers (cfg k) p q m (fun hqp => by
+      subst hqp
+      obtain ⟨t, _, ht⟩ := hnf 0
+      exact hpfree t ht)), hpfree⟩
 
 /-! ### Consensus Specifications -/
 
@@ -1072,9 +1086,10 @@ structure IsOneCrashConsensus (proto : AsyncProtocol P S M) : Prop where
     ∀ (p₁ p₂ : P) (v₁ v₂ : Bool),
       proto.dec (c.state p₁) = some v₁ → proto.dec (c.state p₂) = some v₂ → v₁ = v₂
   nontrivial : ∀ v : Bool, ∃ c : Config P S M, Reachable proto c ∧ HasDecision proto c v
-  termination : ∀ (input : P → Bool) (run : InfiniteRun proto (initConfig proto input)) (f : P),
-    IsAdmissibleFor proto run f →
-    ∃ (t : ℕ) (q : P) (v : Bool), q ≠ f ∧ proto.dec ((run.configAt t).state q) = some v
+  termination : ∀ (input : P → Bool) (run : InfiniteRun proto (initConfig proto input)),
+    IsAdmissible proto run →
+    ∃ (t : ℕ) (q : P) (v : Bool),
+      IsNonfaulty proto run q ∧ proto.dec ((run.configAt t).state q) = some v
 
 /-- Standard **Validity**: if all processes start with input `v`, no process ever decides `≠ v`. -/
 def SatisfiesValidity (proto : AsyncProtocol P S M) : Prop :=
@@ -1086,15 +1101,15 @@ def SatisfiesValidity (proto : AsyncProtocol P S M) : Prop :=
 theorem nontrivial_of_validity [Fintype P] (hcard : 2 ≤ Fintype.card P)
     (proto : AsyncProtocol P S M)
     (hval : SatisfiesValidity proto)
-    (hterm : ∀ (input : P → Bool) (run : InfiniteRun proto (initConfig proto input)) (f : P),
-      IsAdmissibleFor proto run f →
+    (hterm : ∀ (input : P → Bool) (run : InfiniteRun proto (initConfig proto input)),
+      IsAdmissible proto run →
       ∃ (t : ℕ) (q : P) (v : Bool), proto.dec ((run.configAt t).state q) = some v) :
     ∀ v : Bool, ∃ c : Config P S M, Reachable proto c ∧ HasDecision proto c v := by
   intro v
   have hne : Nonempty P := Fintype.card_pos_iff.1 (by omega)
   obtain ⟨p₀⟩ := hne
   obtain ⟨run, hadm, _⟩ := exists_pFree_admissibleRun hcard proto (initConfig proto (fun _ => v)) p₀
-  obtain ⟨t, q, w, hdec⟩ := hterm (fun _ => v) run p₀ hadm
+  obtain ⟨t, q, w, hdec⟩ := hterm (fun _ => v) run hadm
   have hreach : ReachableFrom proto (initConfig proto (fun _ => v)) (run.configAt t) :=
     run.reachableFrom_configAt t
   have hw : w = v := hval v (run.configAt t) hreach q w hdec

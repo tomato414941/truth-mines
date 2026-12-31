@@ -138,8 +138,8 @@ structure IsWeakOneCrashConsensus (proto : AsyncProtocol P S M) : Prop where
     ∀ (p₁ p₂ : P) (v₁ v₂ : Bool),
       proto.dec (c.state p₁) = some v₁ → proto.dec (c.state p₂) = some v₂ → v₁ = v₂
   nontrivial : ∀ v : Bool, ∃ c : Config P S M, Reachable proto c ∧ HasDecision proto c v
-  termination : ∀ (input : P → Bool) (run : InfiniteRun proto (initConfig proto input)) (f : P),
-    IsAdmissibleFor proto run f →
+  termination : ∀ (input : P → Bool) (run : InfiniteRun proto (initConfig proto input)),
+    IsAdmissible proto run →
     ∃ (t : ℕ) (q : P) (v : Bool), proto.dec ((run.configAt t).state q) = some v
 
 /-! ### Shared Core Assumptions for Lemmas 2, 3, and Theorem 1 -/
@@ -149,8 +149,8 @@ private structure FLPCore (proto : AsyncProtocol P S M) : Prop where
     ∀ (p₁ p₂ : P) (v₁ v₂ : Bool),
       proto.dec (c.state p₁) = some v₁ → proto.dec (c.state p₂) = some v₂ → v₁ = v₂
   nontrivial : ∀ v : Bool, ∃ c : Config P S M, Reachable proto c ∧ HasDecision proto c v
-  termination : ∀ (input : P → Bool) (run : InfiniteRun proto (initConfig proto input)) (f : P),
-    IsAdmissibleFor proto run f →
+  termination : ∀ (input : P → Bool) (run : InfiniteRun proto (initConfig proto input)),
+    IsAdmissible proto run →
     ∃ (t : ℕ) (q : P) (v : Bool), proto.dec ((run.configAt t).state q) = some v
   pFree_init_nonfaulty : ∀ (input : P → Bool) (p : P),
     ∃ (σ : Schedule P M) (q : P) (v : Bool),
@@ -162,12 +162,16 @@ private theorem flpCore_of_oneCrash [Fintype P] (hcard : 2 ≤ Fintype.card P)
     {proto : AsyncProtocol P S M} (h : IsOneCrashConsensus proto) : FLPCore proto where
   agreement := h.agreement
   nontrivial := h.nontrivial
-  termination := fun input run f hadm => by
-    obtain ⟨t, q, v, _, hdec⟩ := h.termination input run f hadm
+  termination := fun input run hadm => by
+    obtain ⟨t, q, v, _, hdec⟩ := h.termination input run hadm
     exact ⟨t, q, v, hdec⟩
   pFree_init_nonfaulty := fun input p => by
     obtain ⟨run, hadm, hpfree⟩ := exists_pFree_admissibleRun hcard proto (initConfig proto input) p
-    obtain ⟨t, q, v, hqp, hdec⟩ := h.termination input run p hadm
+    obtain ⟨t, q, v, hq_nf, hdec⟩ := h.termination input run hadm
+    have hqp : q ≠ p := fun hEq => by
+      subst hEq
+      obtain ⟨t', _, ht'⟩ := hq_nf 0
+      exact hpfree t' ht'
     refine ⟨eventSlice run.events 0 t, q, v, ?_, ?_, hqp, ?_⟩
     · simpa [InfiniteRun.configAt, runConfig] using run.applicableSchedule_slice 0 t
     · intro e he
@@ -187,7 +191,7 @@ private theorem flpCore_of_weakOneCrash [Fintype P] (hcard : 2 ≤ Fintype.card 
   termination := h.termination
   pFree_init_nonfaulty := fun input p => by
     obtain ⟨run, hadm, hpfree⟩ := exists_pFree_admissibleRun hcard proto (initConfig proto input) p
-    obtain ⟨t, q, v, hdec⟩ := h.termination input run p hadm
+    obtain ⟨t, q, v, hdec⟩ := h.termination input run hadm
     have hσ_app : ApplicableSchedule proto (initConfig proto input) (eventSlice run.events 0 t) := by
       simpa [InfiniteRun.configAt, runConfig] using run.applicableSchedule_slice 0 t
     have hσ_pfree : ∀ e ∈ eventSlice run.events 0 t, e.1 ≠ p := by
@@ -219,9 +223,9 @@ private theorem exists_pFree_deciding_schedule [Fintype P] (hcard : 2 ≤ Fintyp
   obtain ⟨run, hadm, hpfree⟩ := exists_pFree_admissibleRun hcard proto
     (applySchedule proto (initConfig proto input) σ) p
   let run' := prependSchedule proto σ hσ run
-  have hadm' : IsAdmissibleFor proto run' p :=
-    isAdmissibleFor_prependSchedule proto σ hσ run hadm
-  obtain ⟨t, q, v, hdec⟩ := hcore.termination input run' p hadm'
+  have hadm' : IsAdmissible proto run' :=
+    isAdmissible_prependSchedule proto σ hσ run hadm
+  obtain ⟨t, q, v, hdec⟩ := hcore.termination input run' hadm'
   by_cases ht : t ≤ σ.length
   · have hreach : ReachableFrom proto (run'.configAt t) (applySchedule proto (initConfig proto input) σ) := by
       refine ⟨eventSlice run'.events t (σ.length - t), run'.applicableSchedule_slice t (σ.length - t), ?_⟩
@@ -718,11 +722,11 @@ private theorem flp_impossibility_core [Fintype P] (hcard : 2 ≤ Fintype.card P
       cfg_succ := fun _ => rfl }
   have hne : Nonempty P := Fintype.card_pos_iff.1 (by omega)
   obtain ⟨f₀⟩ := hne
-  have hadm : IsAdmissibleFor proto S.toInfiniteRun f₀ :=
-    S.isAdmissibleFor f₀
+  have hadm : IsAdmissible proto S.toInfiniteRun :=
+    S.isAdmissible f₀
       (fun k q _ => (hspec_k k).2.2.2.1 q)
       (fun k q m _ => (hspec_k k).2.2.2.2 q m)
-  obtain ⟨t, q, v, hdec⟩ := hcore.termination input₀ S.toInfiniteRun f₀ hadm
+  obtain ⟨t, q, v, hdec⟩ := hcore.termination input₀ S.toInfiniteRun hadm
   let k := (locate (fun k => (S.seg k).length) t).1
   have hreach_succ : ReachableFrom proto (S.toInfiniteRun.configAt t) (S.cfg (k + 1)) :=
     S.reachableFrom_configAt_to_cfg_succ t
@@ -747,14 +751,15 @@ theorem flp_impossibility_of_validity [Fintype P] (hcard : 2 ≤ Fintype.card P)
       ∀ (p₁ p₂ : P) (v₁ v₂ : Bool),
         proto.dec (c.state p₁) = some v₁ → proto.dec (c.state p₂) = some v₂ → v₁ = v₂)
     (hval : SatisfiesValidity proto)
-    (hterm : ∀ (input : P → Bool) (run : InfiniteRun proto (initConfig proto input)) (f : P),
-      IsAdmissibleFor proto run f →
-      ∃ (t : ℕ) (q : P) (v : Bool), q ≠ f ∧ proto.dec ((run.configAt t).state q) = some v) :
+    (hterm : ∀ (input : P → Bool) (run : InfiniteRun proto (initConfig proto input)),
+      IsAdmissible proto run →
+      ∃ (t : ℕ) (q : P) (v : Bool),
+        IsNonfaulty proto run q ∧ proto.dec ((run.configAt t).state q) = some v) :
     False :=
   flp_impossibility hcard proto
     { agreement := hagree
-      nontrivial := nontrivial_of_validity hcard proto hval (fun input run f hadm => by
-        obtain ⟨t, q, v, _, hdec⟩ := hterm input run f hadm
+      nontrivial := nontrivial_of_validity hcard proto hval (fun input run hadm => by
+        obtain ⟨t, q, v, _, hdec⟩ := hterm input run hadm
         exact ⟨t, q, v, hdec⟩)
       termination := hterm }
 
