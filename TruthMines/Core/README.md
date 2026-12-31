@@ -46,7 +46,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### CategoryTheory
 
-* [CategoryTheory/](CategoryTheory/README.md) — categorical descent, derived functors, hypercohomology, and spectral-sequence convergence.
+* [CategoryTheory/](CategoryTheory/README.md) — Beck–Chevalley descent and chosen adjunctions.
 
 ### Combinatorics
 
@@ -149,7 +149,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### RepresentationTheory
 
-* [RepresentationTheory/](RepresentationTheory/README.md) — compact integrated actions, discrete unitary spectrum, and finite adjoint cohomology.
+* [RepresentationTheory/](RepresentationTheory/README.md) — compact integrated actions and discrete unitary spectrum.
 
 ### RingTheory
 
