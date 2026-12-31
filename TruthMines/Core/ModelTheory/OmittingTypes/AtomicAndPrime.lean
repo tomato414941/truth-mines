@@ -3,6 +3,7 @@ module
 
 public import Mathlib.ModelTheory.Skolem
 public import TruthMines.Core.ModelTheory.OmittingTypes.OmittingTypes
+import TruthMines.Core.ModelTheory.CraigInterpolation.LanguageSum
 
 set_option autoImplicit false
 
@@ -481,19 +482,11 @@ theorem exists_countable_atomicModel_iff_dense_isolated [Countable L.Symbols] (h
     rw [dense_isolated_iff_forall_consistent_formula]
     intro θ hCons
     obtain ⟨N, b, hb⟩ := (isConsistentFormula_iff_exists_model θ).1 hCons
-    have hEx_N : N ⊨ θ.exClosure := by
-      rw [Formula.realize_exClosure]
-      refine ⟨b ∘ Subtype.val, ?_⟩
-      exact (BoundedFormula.realize_restrictFreeVar (M := N) (φ := θ) (f := id)
-        (v := b ∘ Subtype.val) (xs := default) b (fun _ => rfl)).2 hb
+    have hEx_N : N ⊨ θ.exClosure :=
+      (CraigInterpolation.realize_exClosure_iff θ).2 ⟨b, hb⟩
     have hEx_M : M ⊨ θ.exClosure :=
       (elementarilyEquivalent_iff.1 (hT.models_elementarily_equivalent N M) _).1 hEx_N
-    obtain ⟨a, ha⟩ := (Formula.realize_exClosure θ).1 hEx_M
-    let a' : Fin n → M := fun i =>
-      if h : i ∈ θ.freeVarFinset then a ⟨i, h⟩ else Classical.arbitrary M
-    have ha' : θ.Realize a' :=
-      (BoundedFormula.realize_restrictFreeVar (M := M) (φ := θ) (f := id)
-        (v := a) (xs := default) a' (fun x => by simp [a', x.2])).1 ha
+    obtain ⟨a', ha'⟩ := (CraigInterpolation.realize_exClosure_iff θ).1 hEx_M
     exact ⟨T.typeOf a', hAt n a', Theory.CompleteType.formula_mem_typeOf.2 ha'⟩
   · intro hDense
     let nonIsoType : (n : ℕ) → Set (L.Formula (Fin n)) := fun n =>

@@ -4,6 +4,7 @@ module
 public import Mathlib.ModelTheory.Encoding
 public import Mathlib.ModelTheory.Quotients
 public import Mathlib.ModelTheory.Topology.Types
+import TruthMines.Core.ModelTheory.CraigInterpolation.RobinsonCraig
 
 set_option autoImplicit false
 
@@ -322,378 +323,6 @@ theorem isIsolatedCompleteType_iff_nhds_eq_pure (p : T.CompleteType α) :
 
 end PartialTypes
 
-/-! ### Henkin Quotient Model and Truth Lemma for `L[[ℕ]]` -/
-
-section HenkinModel
-
-variable {L : Language.{u, v}}
-
-/-- Closed-term instantiation of a bounded formula with no free variables. -/
-def instClosed {k : ℕ} (φ : L.BoundedFormula Empty k) (ts : Fin k → L.Term Empty) : L.Sentence :=
-  φ.toFormula.subst (Sum.elim Empty.elim ts)
-
-theorem realize_instClosed {M : Type w} [L.Structure M] {k : ℕ}
-    (φ : L.BoundedFormula Empty k) (ts : Fin k → L.Term Empty) :
-    (instClosed φ ts).Realize M ↔
-      φ.Realize (M := M) (default : Empty → M) (fun i => (ts i).realize (default : Empty → M)) := by
-  simp only [instClosed, Sentence.Realize, Formula.Realize, BoundedFormula.realize_subst]
-  change φ.toFormula.Realize (M := M) _ ↔ _
-  rw [BoundedFormula.realize_toFormula]
-  have h1 : (fun x : Empty => (Sum.elim Empty.elim ts (Sum.inl x)).realize (default : Empty → M)) =
-      default := funext fun x => Empty.elim x
-  have h2 : (fun i : Fin k => (Sum.elim Empty.elim ts (Sum.inr i)).realize (default : Empty → M)) =
-      (fun i : Fin k => (ts i).realize (default : Empty → M)) := rfl
-  simp only [Function.comp_def, h1, h2]
-
-/-- Instantiate the first `k` bound variables of a `(k+1)`-ary bounded formula by closed terms,
-leaving the last bound variable as the single bound variable of a `1`-ary bounded formula. -/
-def instPrefix {k : ℕ} (φ : L.BoundedFormula Empty (k + 1)) (ts : Fin k → L.Term Empty) :
-    L.BoundedFormula Empty 1 :=
-  (φ.toFormula.subst
-    (Sum.elim Empty.elim
-      (Fin.snoc (fun i => (ts i).relabel Empty.elim) (Term.var (0 : Fin 1))))).relabel
-    (Sum.inr : Fin 1 → Empty ⊕ Fin 1)
-
-theorem realize_instPrefix {M : Type w} [L.Structure M] {k : ℕ}
-    (φ : L.BoundedFormula Empty (k + 1)) (ts : Fin k → L.Term Empty) (x : M) :
-    (instPrefix φ ts).Realize (M := M) (default : Empty → M) ![x] ↔
-      φ.Realize (M := M) (default : Empty → M)
-        (Fin.snoc (fun i => (ts i).realize (default : Empty → M)) x) := by
-  simp only [instPrefix, BoundedFormula.realize_relabel, BoundedFormula.realize_subst]
-  have h0 : (![x] ∘ Fin.natAdd 1 : Fin 0 → M) = default := Subsingleton.elim _ _
-  rw [h0]
-  change (φ.toFormula.Realize (M := M) _) ↔ _
-  rw [BoundedFormula.realize_toFormula]
-  have hL : (fun e : Empty =>
-      (Sum.elim (Empty.elim (C := L.Term (Fin 1)))
-        (Fin.snoc (fun i => (ts i).relabel Empty.elim) (Term.var (0 : Fin 1)))
-        (Sum.inl e)).realize (Sum.elim (default : Empty → M) (![x] ∘ Fin.castAdd 0) ∘ Sum.inr)) =
-      default := funext fun e => Empty.elim e
-  have hR : (fun i : Fin (k + 1) =>
-      (Sum.elim (Empty.elim (C := L.Term (Fin 1)))
-        (Fin.snoc (fun i => (ts i).relabel Empty.elim) (Term.var (0 : Fin 1)))
-        (Sum.inr i)).realize (Sum.elim (default : Empty → M) (![x] ∘ Fin.castAdd 0) ∘ Sum.inr)) =
-      Fin.snoc (fun i => (ts i).realize (default : Empty → M)) x := by
-    funext i
-    refine Fin.lastCases ?_ ?_ i
-    · simp
-    · intro j
-      simp only [Sum.elim_inr, Fin.snoc_castSucc, Term.realize_relabel]
-      congr 1
-      exact Subsingleton.elim _ _
-  have hEqL : ((fun a => Term.realize (Sum.elim (default : Empty → M) (![x] ∘ Fin.castAdd 0) ∘ Sum.inr)
-      (Sum.elim (Empty.elim (C := L.Term (Fin 1)))
-        (Fin.snoc (fun i => (ts i).relabel Empty.elim) (Term.var (0 : Fin 1))) a)) ∘ Sum.inl) =
-      default := hL
-  have hEqR : ((fun a => Term.realize (Sum.elim (default : Empty → M) (![x] ∘ Fin.castAdd 0) ∘ Sum.inr)
-      (Sum.elim (Empty.elim (C := L.Term (Fin 1)))
-        (Fin.snoc (fun i => (ts i).relabel Empty.elim) (Term.var (0 : Fin 1))) a)) ∘ Sum.inr) =
-      Fin.snoc (fun i => (ts i).realize (default : Empty → M)) x := hR
-  rw [hEqL, hEqR]
-
-/-- Equivalence relation on closed `L[[ℕ]]`-terms induced by a maximal `L[[ℕ]]`-theory `Tbar`. -/
-def henkinSetoid (Tbar : L[[ℕ]].Theory) (hMax : Tbar.IsMaximal) :
-    Setoid (L[[ℕ]].Term Empty) where
-  r t₁ t₂ := (t₁.equal t₂ : L[[ℕ]].Sentence) ∈ Tbar
-  iseqv :=
-    { refl := fun t => by
-        rw [hMax.mem_iff_models, Theory.models_sentence_iff]
-        intro M
-        simp [Sentence.Realize, Formula.realize_equal]
-      symm := fun {t₁ t₂} h => by
-        rw [hMax.mem_iff_models, Theory.models_sentence_iff] at h ⊢
-        intro M
-        have hM := h M
-        simp only [Sentence.Realize, Formula.realize_equal] at hM ⊢
-        exact hM.symm
-      trans := fun {t₁ t₂ t₃} h₁₂ h₂₃ => by
-        rw [hMax.mem_iff_models, Theory.models_sentence_iff] at h₁₂ h₂₃ ⊢
-        intro M
-        have h1 := h₁₂ M
-        have h2 := h₂₃ M
-        simp only [Sentence.Realize, Formula.realize_equal] at h1 h2 ⊢
-        exact h1.trans h2 }
-
-/-- The canonical `L[[ℕ]]`-prestructure on closed terms modulo a maximal theory `Tbar`. -/
-@[instance_reducible]
-def henkinPrestructure (Tbar : L[[ℕ]].Theory) (hMax : Tbar.IsMaximal) :
-    L[[ℕ]].Prestructure (henkinSetoid Tbar hMax) where
-  toStructure :=
-    { funMap := fun f ts => Term.func f ts
-      RelMap := fun r ts => (r.formula ts : L[[ℕ]].Sentence) ∈ Tbar }
-  fun_equiv := fun {n} {f} x y hxy => by
-    change (Term.equal (Term.func f x) (Term.func f y) : L[[ℕ]].Sentence) ∈ Tbar
-    rw [hMax.mem_iff_models, Theory.models_sentence_iff]
-    intro M
-    simp only [Sentence.Realize, Formula.realize_equal, Term.realize_func]
-    congr 1
-    funext i
-    have hi : ((x i).equal (y i) : L[[ℕ]].Sentence) ∈ Tbar := hxy i
-    rw [hMax.mem_iff_models, Theory.models_sentence_iff] at hi
-    simpa [Sentence.Realize, Formula.realize_equal] using hi M
-  rel_equiv := fun {n} {r} x y hxy => by
-    apply propext
-    change (r.formula x : L[[ℕ]].Sentence) ∈ Tbar ↔ (r.formula y : L[[ℕ]].Sentence) ∈ Tbar
-    rw [hMax.mem_iff_models, hMax.mem_iff_models, Theory.models_sentence_iff,
-      Theory.models_sentence_iff]
-    refine forall_congr' fun M => ?_
-    simp only [Sentence.Realize, Relations.formula, Formula.Realize, BoundedFormula.realize_rel,
-      Term.realize_relabel, Sum.elim_comp_inl]
-    have hfun : (fun i => (x i).realize (default : Empty → M)) =
-        (fun i => (y i).realize (default : Empty → M)) := by
-      funext i
-      have hi : ((x i).equal (y i) : L[[ℕ]].Sentence) ∈ Tbar := hxy i
-      rw [hMax.mem_iff_models, Theory.models_sentence_iff] at hi
-      simpa [Sentence.Realize, Formula.realize_equal] using hi M
-    rw [hfun]
-
-private lemma term_realize_henkinPrestructure (Tbar : L[[ℕ]].Theory) (hMax : Tbar.IsMaximal)
-    {β : Type*} (t : L[[ℕ]].Term β) (ts : β → L[[ℕ]].Term Empty) :
-    @Term.realize L[[ℕ]] (L[[ℕ]].Term Empty) (henkinPrestructure Tbar hMax).toStructure β ts t =
-      t.subst ts := by
-  induction t with
-  | var a => rfl
-  | func f args ih =>
-    change Term.func f (fun i =>
-      @Term.realize L[[ℕ]] (L[[ℕ]].Term Empty) (henkinPrestructure Tbar hMax).toStructure β ts
-        (args i)) = Term.func f (fun i => (args i).subst ts)
-    congr 1
-    funext i
-    exact ih i
-
-/-- Truth Lemma for the Henkin quotient model of a maximal theory `Tbar` with Henkin witnesses for
-all `1`-ary existential sentences. -/
-theorem henkin_truth (Tbar : L[[ℕ]].Theory) (hMax : Tbar.IsMaximal)
-    (hWit : ∀ ψ : L[[ℕ]].BoundedFormula Empty 1,
-      ψ.ex ∈ Tbar → ∃ c : ℕ, instClosed ψ ![Constants.term (L.con c)] ∈ Tbar) :
-    letI := henkinPrestructure Tbar hMax
-    ∀ {k : ℕ} (φ : L[[ℕ]].BoundedFormula Empty k) (ts : Fin k → L[[ℕ]].Term Empty),
-      φ.Realize (M := Quotient (henkinSetoid Tbar hMax)) default (fun i => ⟦ts i⟧) ↔
-        instClosed φ ts ∈ Tbar := by
-  let _ := henkinPrestructure Tbar hMax
-  intro k φ
-  induction φ with
-  | falsum =>
-    intro ts
-    simp only [BoundedFormula.Realize, false_iff]
-    intro hmem
-    rw [hMax.mem_iff_models, Theory.models_sentence_iff] at hmem
-    obtain ⟨M⟩ := hMax.1
-    have hM := hmem M
-    rw [realize_instClosed] at hM
-    exact hM
-  | equal t₁ t₂ =>
-    intro ts
-    simp only [BoundedFormula.Realize]
-    have ht : ∀ t : L[[ℕ]].Term (Empty ⊕ Fin _),
-        t.realize (M := Quotient (henkinSetoid Tbar hMax))
-          (Sum.elim default (fun i => ⟦ts i⟧)) =
-          ⟦t.subst (Sum.elim Empty.elim ts)⟧ := by
-      intro t
-      have h1 : (Sum.elim (default : Empty → Quotient (henkinSetoid Tbar hMax))
-          (fun i => ⟦ts i⟧)) = fun x => ⟦Sum.elim Empty.elim ts x⟧ := by
-        funext x
-        cases x with
-        | inl e => exact Empty.elim e
-        | inr i => rfl
-      rw [h1, Term.realize_quotient_mk' (henkinSetoid Tbar hMax),
-        term_realize_henkinPrestructure Tbar hMax]
-    rw [ht t₁, ht t₂, Quotient.eq]
-    change ((t₁.subst (Sum.elim Empty.elim ts)).equal (t₂.subst (Sum.elim Empty.elim ts)) :
-      L[[ℕ]].Sentence) ∈ Tbar ↔ _
-    rw [hMax.mem_iff_models, hMax.mem_iff_models, Theory.models_sentence_iff,
-      Theory.models_sentence_iff]
-    refine forall_congr' fun M => ?_
-    rw [realize_instClosed]
-    simp only [Sentence.Realize, Formula.realize_equal, Term.realize_subst]
-    have hsub : (fun x : Empty ⊕ Fin _ => (Sum.elim Empty.elim ts x).realize (default : Empty → M)) =
-        Sum.elim default (fun i => (ts i).realize default) := by
-      funext x
-      cases x with
-      | inl e => exact Empty.elim e
-      | inr i => rfl
-    rw [hsub]
-    rfl
-  | rel R args =>
-    intro ts
-    simp only [BoundedFormula.Realize]
-    have ht : ∀ i, (args i).realize (M := Quotient (henkinSetoid Tbar hMax))
-          (Sum.elim default (fun j => ⟦ts j⟧)) =
-          ⟦(args i).subst (Sum.elim Empty.elim ts)⟧ := by
-      intro i
-      have h1 : (Sum.elim (default : Empty → Quotient (henkinSetoid Tbar hMax))
-          (fun j => ⟦ts j⟧)) = fun x => ⟦Sum.elim Empty.elim ts x⟧ := by
-        funext x
-        cases x with
-        | inl e => exact Empty.elim e
-        | inr j => rfl
-      rw [h1, Term.realize_quotient_mk' (henkinSetoid Tbar hMax),
-        term_realize_henkinPrestructure Tbar hMax]
-    simp_rw [ht]
-    rw [relMap_quotient_mk' (henkinSetoid Tbar hMax)]
-    change (R.formula (fun i => (args i).subst (Sum.elim Empty.elim ts)) :
-      L[[ℕ]].Sentence) ∈ Tbar ↔ _
-    rw [hMax.mem_iff_models, hMax.mem_iff_models, Theory.models_sentence_iff,
-      Theory.models_sentence_iff]
-    refine forall_congr' fun M => ?_
-    rw [realize_instClosed]
-    simp only [Sentence.Realize, Relations.formula, Formula.Realize, BoundedFormula.realize_rel,
-      Term.realize_relabel, Sum.elim_comp_inl, Term.realize_subst]
-    have hsub : (fun x : Empty ⊕ Fin _ => (Sum.elim Empty.elim ts x).realize (default : Empty → M)) =
-        Sum.elim (default : Empty → M) (fun j => (ts j).realize (default : Empty → M)) := by
-      funext x
-      cases x with
-      | inl e => exact Empty.elim e
-      | inr j => rfl
-    simp_rw [hsub]
-    rfl
-  | imp φ₁ φ₂ ih₁ ih₂ =>
-    intro ts
-    simp only [BoundedFormula.Realize, ih₁, ih₂]
-    constructor
-    · intro himp
-      by_cases h1 : instClosed φ₁ ts ∈ Tbar
-      · have h2 := himp h1
-        rw [hMax.mem_iff_models, Theory.models_sentence_iff] at h2 ⊢
-        intro M
-        rw [realize_instClosed]
-        simp only [BoundedFormula.realize_imp]
-        intro _
-        exact (realize_instClosed φ₂ ts).1 (h2 M)
-      · have hn1 : (instClosed φ₁ ts).not ∈ Tbar := (hMax.mem_or_not_mem _).resolve_left h1
-        rw [hMax.mem_iff_models, Theory.models_sentence_iff] at hn1 ⊢
-        intro M
-        rw [realize_instClosed]
-        simp only [BoundedFormula.realize_imp]
-        intro hM1
-        exact False.elim ((Sentence.realize_not M).1 (hn1 M) ((realize_instClosed φ₁ ts).2 hM1))
-    · intro himp h1
-      rw [hMax.mem_iff_models, Theory.models_sentence_iff] at himp h1 ⊢
-      intro M
-      rw [realize_instClosed]
-      have hM := (realize_instClosed (φ₁.imp φ₂) ts).1 (himp M)
-      exact hM ((realize_instClosed φ₁ ts).1 (h1 M))
-  | all φ ih =>
-    intro ts
-    simp only [BoundedFormula.realize_all]
-    constructor
-    · intro hall
-      by_contra hnot
-      have hneg : (instClosed φ.all ts).not ∈ Tbar := (hMax.mem_or_not_mem _).resolve_left hnot
-      have hex : (instPrefix φ.not ts).ex ∈ Tbar := by
-        rw [hMax.mem_iff_models, Theory.models_sentence_iff] at hneg ⊢
-        intro M
-        have hM := hneg M
-        rw [Sentence.realize_not, realize_instClosed, BoundedFormula.realize_all, not_forall] at hM
-        obtain ⟨x, hx⟩ := hM
-        rw [Sentence.Realize, Formula.Realize, BoundedFormula.realize_ex]
-        refine ⟨x, ?_⟩
-        have h1 := (realize_instPrefix φ.not ts x).2 (by simpa using hx)
-        have hsnoc : Fin.snoc (default : Fin 0 → M) x = ![x] := by
-          funext i; fin_cases i; rfl
-        rwa [hsnoc]
-      obtain ⟨c, hc⟩ := hWit (instPrefix φ.not ts) hex
-      have hinst : (instClosed φ (Fin.snoc ts (Constants.term (L.con c)))).not ∈ Tbar := by
-        rw [hMax.mem_iff_models, Theory.models_sentence_iff] at hc ⊢
-        intro M
-        have hM := hc M
-        rw [realize_instClosed] at hM
-        have hM' : (instPrefix φ.not ts).Realize (M := M) (default : Empty → M)
-            ![(Constants.term (L.con c) : L[[ℕ]].Term Empty).realize (default : Empty → M)] := by
-          convert hM using 1
-          funext i
-          fin_cases i
-          rfl
-        rw [realize_instPrefix, BoundedFormula.realize_not] at hM'
-        rw [Sentence.realize_not, realize_instClosed]
-        have hfun : (fun i => Term.realize (default : Empty → M)
-            (Fin.snoc (α := fun _ => L[[ℕ]].Term Empty) ts (Constants.term (L.con c)) i)) =
-            Fin.snoc (fun i => (ts i).realize (default : Empty → M))
-              ((Constants.term (L.con c) : L[[ℕ]].Term Empty).realize (default : Empty → M)) := by
-          funext i
-          refine Fin.lastCases ?_ ?_ i <;> simp
-        rwa [hfun]
-      have htrue : instClosed φ (Fin.snoc ts (Constants.term (L.con c))) ∈ Tbar := by
-        have hq := hall ⟦Constants.term (L.con c)⟧
-        rw [← ih (Fin.snoc ts (Constants.term (L.con c)))]
-        convert hq using 1
-        funext i
-        refine Fin.lastCases ?_ ?_ i <;> simp
-      obtain ⟨M⟩ := hMax.1
-      exact (Sentence.realize_not M).1 (Theory.realize_sentence_of_mem Tbar hinst)
-        (Theory.realize_sentence_of_mem Tbar htrue)
-    · intro hall a
-      refine Quotient.inductionOn a fun t => ?_
-      have hmem : instClosed φ (Fin.snoc ts t) ∈ Tbar := by
-        rw [hMax.mem_iff_models, Theory.models_sentence_iff] at hall ⊢
-        intro M
-        have hM := (realize_instClosed φ.all ts).1 (hall M)
-        rw [BoundedFormula.realize_all] at hM
-        rw [realize_instClosed]
-        have h1 := hM (t.realize default)
-        convert h1 using 1
-        funext i
-        refine Fin.lastCases ?_ ?_ i <;> simp
-      have hreal := (ih (Fin.snoc ts t)).2 hmem
-      convert hreal using 1
-      funext i
-      refine Fin.lastCases ?_ ?_ i <;> simp
-
-theorem henkin_model_sentence (Tbar : L[[ℕ]].Theory) (hMax : Tbar.IsMaximal)
-    (hWit : ∀ ψ : L[[ℕ]].BoundedFormula Empty 1,
-      ψ.ex ∈ Tbar → ∃ c : ℕ, instClosed ψ ![Constants.term (L.con c)] ∈ Tbar)
-    (σ : L[[ℕ]].Sentence) :
-    letI := henkinPrestructure Tbar hMax
-    @Sentence.Realize L[[ℕ]] (Quotient (henkinSetoid Tbar hMax)) _ σ ↔ σ ∈ Tbar := by
-  let _ := henkinPrestructure Tbar hMax
-  have h := henkin_truth Tbar hMax hWit σ Fin.elim0
-  have hEq : instClosed σ Fin.elim0 ∈ Tbar ↔ σ ∈ Tbar := by
-    rw [hMax.mem_iff_models, hMax.mem_iff_models, Theory.models_sentence_iff,
-      Theory.models_sentence_iff]
-    refine forall_congr' fun M => ?_
-    rw [realize_instClosed]
-    simp only [Sentence.Realize, Formula.Realize]
-    have h0 : (fun i : Fin 0 => (Fin.elim0 i : L[[ℕ]].Term Empty).realize (default : Empty → M)) =
-        default := funext fun i => Fin.elim0 i
-    rw [h0]
-  have hL : @Sentence.Realize L[[ℕ]] (Quotient (henkinSetoid Tbar hMax)) _ σ ↔
-      BoundedFormula.Realize (M := Quotient (henkinSetoid Tbar hMax)) σ default
-        (fun i : Fin 0 => ⟦Fin.elim0 i⟧) := by
-    simp only [Sentence.Realize, Formula.Realize]
-    have h0 : (fun i : Fin 0 => (⟦Fin.elim0 i⟧ : Quotient (henkinSetoid Tbar hMax))) =
-        default := funext fun i => Fin.elim0 i
-    rw [h0]
-  exact hL.trans (h.trans hEq)
-
-/-- Every element of the Henkin quotient model is denoted by some natural-number constant `L.con c`. -/
-theorem henkin_surjective_constants (Tbar : L[[ℕ]].Theory) (hMax : Tbar.IsMaximal)
-    (hWit : ∀ ψ : L[[ℕ]].BoundedFormula Empty 1,
-      ψ.ex ∈ Tbar → ∃ c : ℕ, instClosed ψ ![Constants.term (L.con c)] ∈ Tbar) :
-    Function.Surjective
-      (fun c : ℕ => (⟦Constants.term (L.con c)⟧ : Quotient (henkinSetoid Tbar hMax))) := by
-  intro x
-  refine Quotient.inductionOn x fun t => ?_
-  let ψ : L[[ℕ]].BoundedFormula Empty 1 :=
-    (Term.var (Sum.inr (0 : Fin 1))).bdEqual (t.relabel Sum.inl)
-  have hex : ψ.ex ∈ Tbar := by
-    rw [hMax.mem_iff_models, Theory.models_sentence_iff]
-    intro M
-    rw [Sentence.Realize, Formula.Realize, BoundedFormula.realize_ex]
-    refine ⟨t.realize default, ?_⟩
-    simp [ψ, Term.realize_relabel, Fin.snoc]
-  obtain ⟨c, hc⟩ := hWit ψ hex
-  refine ⟨c, Quotient.sound ?_⟩
-  change ((Constants.term (L.con c)).equal t : L[[ℕ]].Sentence) ∈ Tbar
-  rw [hMax.mem_iff_models, Theory.models_sentence_iff] at hc ⊢
-  intro M
-  have hM := hc M
-  rw [realize_instClosed] at hM
-  simp only [ψ, BoundedFormula.realize_bdEqual, Term.realize_var, Sum.elim_inr,
-    Term.realize_relabel, Sum.elim_comp_inl, Sentence.Realize, Formula.realize_equal] at hM ⊢
-  exact hM
-
-end HenkinModel
-
 /-! ### Stagewise Henkin + Diagonal Omission Construction -/
 
 section StagewiseConstruction
@@ -763,7 +392,7 @@ private lemma exists_witness_extension {T : L.Theory} {Δ : Finset L[[ℕ]].Sent
     (hSat : ((L.lhomWithConstants ℕ).onTheory T ∪ insert ψ.ex (↑Δ : Set L[[ℕ]].Sentence)).IsSatisfiable) :
     let c : ℕ := (Δ.biUnion usedConstSent ∪ usedConstOne ψ).sup id + 1
     ((L.lhomWithConstants ℕ).onTheory T ∪
-      insert (instClosed ψ ![Constants.term (L.con c)])
+      insert (CraigInterpolation.instConstants ψ ![c])
         (insert ψ.ex (↑Δ : Set L[[ℕ]].Sentence))).IsSatisfiable := by
   classical
   intro c
@@ -821,22 +450,22 @@ private lemma exists_witness_extension {T : L.Theory} {Δ : Finset L[[ℕ]].Sent
     rwa [← hsnoc]
   have hM1_all : @Theory.Model L[[ℕ]] M str₁
       ((L.lhomWithConstants ℕ).onTheory T ∪
-        insert (instClosed ψ ![Constants.term (L.con c)])
+        insert (CraigInterpolation.instConstants ψ ![c])
           (insert ψ.ex (↑Δ : Set L[[ℕ]].Sentence))) := by
     refine ⟨fun σ hσ => ?_⟩
     rcases hσ with hT | hσ
     · exact @Theory.realize_sentence_of_mem L[[ℕ]] M str₁ ((L.lhomWithConstants ℕ).onTheory T)
         hM1_T σ hT
     · rcases hσ with rfl | rfl | hΔ
-      · rw [@realize_instClosed L[[ℕ]] M str₁]
+      · rw [(@CraigInterpolation.realize_instConstants L ℕ M str₁ 1 ψ ![c])]
         have hcval : (fun i : Fin 1 =>
-            @Term.realize L[[ℕ]] M str₁ Empty default
-              (![Constants.term (L.con c)] i)) = ![x] := by
+            @Language.constantMap L[[ℕ]] M str₁ (L.con ((![c] : Fin 1 → ℕ) i))) = ![x] := by
           funext i
           fin_cases i
           change v₁ c = x
           simp [v₁]
-        rw [hcval]
+        have hdefE : (Empty.elim : Empty → M) = default := funext fun e => e.elim
+        rw [hdefE, hcval]
         exact hM1_ψ
       · change @BoundedFormula.Realize L[[ℕ]] M str₁ _ _ ψ.ex default default
         rw [BoundedFormula.realize_ex]
@@ -1016,7 +645,7 @@ theorem exists_countable_model_omitting_family [Countable L.Symbols] {T : L.Theo
     fun Δ ψ =>
       if (T' ∪ insert ψ.ex (↑Δ : Set L[[ℕ]].Sentence)).IsSatisfiable then
         let c : ℕ := (Δ.biUnion usedConstSent ∪ usedConstOne ψ).sup id + 1
-        insert (instClosed ψ ![Constants.term (L.con c)]) (insert ψ.ex Δ)
+        insert (CraigInterpolation.instConstants ψ ![c]) (insert ψ.ex Δ)
       else insert ψ.ex.not Δ
   let stepOmit : Finset L[[ℕ]].Sentence → (Σ i : ι, Fin (P i).1 → ℕ) →
       Finset L[[ℕ]].Sentence :=
@@ -1159,7 +788,7 @@ theorem exists_countable_model_omitting_family [Countable L.Symbols] {T : L.Theo
       rw [hstep]
       exact Finset.mem_insert_self _ _
   have hTbar_wit : ∀ ψ : L[[ℕ]].BoundedFormula Empty 1,
-      ψ.ex ∈ Tbar → ∃ c : ℕ, instClosed ψ ![Constants.term (L.con c)] ∈ Tbar := by
+      ψ.ex ∈ Tbar → ∃ c : ℕ, CraigInterpolation.instConstants ψ ![c] ∈ Tbar := by
     intro ψ hψ
     obtain ⟨k, rfl⟩ := hEnumEx ψ
     have hstep : Δseq (3 * k + 2) = stepWitness (Δseq (3 * k + 1)) (enumEx k) := by
@@ -1181,15 +810,43 @@ theorem exists_countable_model_omitting_family [Countable L.Symbols] {T : L.Theo
       obtain ⟨M⟩ := hTbar_sat
       exact (Sentence.realize_not M).1 (Theory.realize_sentence_of_mem Tbar hneg)
         (Theory.realize_sentence_of_mem Tbar hψ)
-  let _ : L[[ℕ]].Prestructure (henkinSetoid Tbar hTbar_max) := henkinPrestructure Tbar hTbar_max
-  let Q := Quotient (henkinSetoid Tbar hTbar_max)
-  have hQ_surj : Function.Surjective (fun c : ℕ => (⟦Constants.term (L.con c)⟧ : Q)) :=
-    henkin_surjective_constants Tbar hTbar_max hTbar_wit
-  have _ : Countable Q := hQ_surj.countable
-  have _ : Nonempty Q := ⟨⟦Constants.term (L.con 0)⟧⟩
+  let s : Setoid ℕ :=
+    { r := fun c₁ c₂ => ((L.con c₁).term.equal (L.con c₂).term : L[[ℕ]].Sentence) ∈ Tbar
+      iseqv :=
+        { refl := fun c => by
+            apply hTbar_max.mem_of_models
+            rw [Theory.models_sentence_iff]
+            intro N
+            simp [Sentence.Realize, Formula.realize_equal]
+          symm := fun {c₁ c₂} h => by
+            apply hTbar_max.mem_of_models
+            rw [Theory.models_sentence_iff]
+            intro N
+            have hN := Theory.realize_sentence_of_mem Tbar h (M := N)
+            simp only [Sentence.Realize, Formula.realize_equal] at hN ⊢
+            exact hN.symm
+          trans := fun {c₁ c₂ c₃} h₁ h₂ => by
+            apply hTbar_max.mem_of_models
+            rw [Theory.models_sentence_iff]
+            intro N
+            have hN₁ := Theory.realize_sentence_of_mem Tbar h₁ (M := N)
+            have hN₂ := Theory.realize_sentence_of_mem Tbar h₂ (M := N)
+            simp only [Sentence.Realize, Formula.realize_equal] at hN₁ hN₂ ⊢
+            exact hN₁.trans hN₂ } }
+  let ps : L[[ℕ]].Prestructure s :=
+    CraigInterpolation.henkinPrestructure hTbar_max hTbar_wit s (fun _ _ => Iff.rfl)
+  let _ : L[[ℕ]].Prestructure s := ps
+  have hfun_ps : ∀ {n : ℕ} (f : L[[ℕ]].Functions n) (cs : Fin n → ℕ),
+      (Term.func f (fun i => (L.con (cs i)).term)).equal
+        (L.con (@Structure.funMap L[[ℕ]] ℕ ps.toStructure n f cs)).term ∈ Tbar :=
+    fun f cs => (CraigInterpolation.henkin_witness_func hTbar_max hTbar_wit f cs).choose_spec
+  let Q := Quotient s
+  have _ : Countable Q := Quotient.mk'_surjective.countable
+  have _ : Nonempty Q := ⟨⟦(0 : ℕ)⟧⟩
   have hQ_model_Tbar : Q ⊨ Tbar :=
-    ⟨fun σ hσ => (henkin_model_sentence Tbar hTbar_max hTbar_wit σ).2 hσ⟩
-  let Q_L : Theory.ModelType.{u, v, u} T :=
+    CraigInterpolation.henkin_model hTbar_max hTbar_wit s (fun _ _ => Iff.rfl)
+      hfun_ps (fun _ _ => Iff.rfl)
+  let Q_L : Theory.ModelType.{u, v, 0} T :=
     ((Theory.ModelType.of Tbar Q).subtheoryModel Set.subset_union_left).reduct
       (L.lhomWithConstants ℕ)
   have _ : Countable Q_L := inferInstanceAs (Countable Q)
@@ -1200,10 +857,10 @@ theorem exists_countable_model_omitting_family [Countable L.Symbols] {T : L.Theo
   refine ⟨M_out, hCount_out, fun i => ?_⟩
   rw [← omitsType_iff_of_equiv hEquiv (P i).2]
   intro x hx
-  have ha_ex : ∀ j : Fin (P i).1, ∃ c : ℕ, (⟦Constants.term (L.con c)⟧ : Q) = x j :=
-    fun j => hQ_surj (x j)
+  have ha_ex : ∀ j : Fin (P i).1, ∃ c : ℕ, (⟦c⟧ : Q) = x j :=
+    fun j => Quotient.exists_rep (x j)
   let a : Fin (P i).1 → ℕ := fun j => Classical.choose (ha_ex j)
-  have ha_eq : ∀ j : Fin (P i).1, (⟦Constants.term (L.con (a j))⟧ : Q) = x j :=
+  have ha_eq : ∀ j : Fin (P i).1, (⟦a j⟧ : Q) = x j :=
     fun j => Classical.choose_spec (ha_ex j)
   obtain ⟨k, hk⟩ := hEnumOmit (some ⟨i, a⟩)
   have hstep : Δseq (3 * k + 3) = stepOmit (Δseq (3 * k + 2)) ⟨i, a⟩ := by
@@ -1221,7 +878,7 @@ theorem exists_countable_model_omitting_family [Countable L.Symbols] {T : L.Theo
     rw [hstep]
     exact Finset.mem_insert_self _ _
   have hQ_neg : Q ⊨ ((L.lhomWithConstantsMap a).onSentence (Formula.equivSentence φ)).not :=
-    (henkin_model_sentence Tbar hTbar_max hTbar_wit _).2 hneg_mem
+    Theory.realize_sentence_of_mem Tbar hneg_mem
   rw [Sentence.realize_not] at hQ_neg
   apply hQ_neg
   let str_Q_n : L[[Fin (P i).1]].Structure Q := (L.lhomWithConstantsMap a).reduct Q
@@ -1238,15 +895,8 @@ theorem exists_countable_model_omitting_family [Countable L.Symbols] {T : L.Theo
   have hcon_x : (fun j : Fin (P i).1 =>
       @Language.constantMap L[[Fin (P i).1]] Q str_Q_n (L.con j)) = x := by
     funext j
-    have h1 : @Language.constantMap L[[Fin (P i).1]] Q str_Q_n (L.con j) =
-        (⟦Constants.term (L.con (a j))⟧ : Q) := by
-      change @Structure.funMap L[[ℕ]] Q _ 0 (L.con (a j)) default = _
-      have h2 := funMap_quotient_mk' (L := L[[ℕ]]) (s := henkinSetoid Tbar hTbar_max)
-        (f := L.con (a j)) (x := Fin.elim0)
-      have h3 : (fun i : Fin 0 => (⟦Fin.elim0 i⟧ : Q)) = default := funext fun i => Fin.elim0 i
-      rw [h3] at h2
-      rw [h2]
-      rfl
+    have h1 : @Language.constantMap L[[Fin (P i).1]] Q str_Q_n (L.con j) = (⟦a j⟧ : Q) :=
+      CraigInterpolation.henkin_con_eq_mk hTbar_max s (fun _ _ => Iff.rfl) hfun_ps (a j)
     rw [h1, ha_eq j]
   rw [hcon_x]
   exact hx φ hφ_mem
