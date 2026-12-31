@@ -485,11 +485,15 @@ theorem turingJump_mono {f g : ℕ →. ℕ} (h : f ≤ᵀ g) : turingJump f ≤
       OracleCode.primrec₂_comp.comp
         ((OracleCode.primrec_substOracle d).comp (Primrec.ofNat OracleCode))
         OracleCode.primrec_const
+  have hbind : ∀ (a : ℕ) (h : ℕ →. ℕ), (Part.some a).bind h = h a := fun a h =>
+    Part.ext fun y => by
+      change y ∈ (Part.some a).bind (fun z => h z) ↔ _
+      simp
   have hiff : ∀ e, jumpSet f e ↔ jumpSet g (t e) := by
     intro e
     unfold jumpSet
     simp only [t, Denumerable.ofNat_encode, u, evalOracle, evalOracle_const]
-    rw [part_some_bind_eq, evalOracle_substOracle, hd]
+    rw [hbind, evalOracle_substOracle, hd]
   rw [TuringReducible, RecursiveIn.iff_nat]
   refine ((Nat.RecursiveIn.oracle _ (Set.mem_singleton _)).comp
     (nat_recursiveIn_of_primrec ht)).of_eq fun e => ?_
@@ -536,11 +540,15 @@ theorem rePred_turingReducible_jump_zero {P : ℕ → Prop} (hP : REPred P) :
   have ht : Primrec t :=
     Primrec.encode.comp <|
       OracleCode.primrec₂_comp.comp (Primrec.const c) OracleCode.primrec_const
+  have hbind : ∀ (a : ℕ) (h : ℕ →. ℕ), (Part.some a).bind h = h a := fun a h =>
+    Part.ext fun y => by
+      change y ∈ (Part.some a).bind (fun z => h z) ↔ _
+      simp
   have hiff : ∀ n, P n ↔ jumpSet (fun _ => Part.some 0) (t n) := by
     intro n
     unfold jumpSet
     simp only [t, Denumerable.ofNat_encode, u, evalOracle]
-    rw [evalOracle_const, part_some_bind_eq, hc, Part.dom_iff_mem]
+    rw [evalOracle_const, hbind, hc, Part.dom_iff_mem]
     simp [f]
   rw [TuringReducible, RecursiveIn.iff_nat]
   refine ((Nat.RecursiveIn.oracle _ (Set.mem_singleton _)).comp

@@ -85,7 +85,7 @@ def reqCode (i : ℕ) : OracleCode :=
   ofNat OracleCode i.div2
 
 /-- Whether requirement `i` wants to act at stage `s` in state `st`: it must be currently active,
-unsatisfied, and its oracle computation on its current witness must output `0` within `s` steps. -/
+unsatisfied, and its oracle computation on its current witness must have a valid Kleene trace `< s` outputting `0`. -/
 def wantsToAct (s : ℕ) (st : FMState) (i : ℕ) : Bool :=
   match st.reqs[i]? with
   | none => false

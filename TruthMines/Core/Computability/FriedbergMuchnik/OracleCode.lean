@@ -13,13 +13,15 @@ functions, mirroring `Nat.Partrec.Code` with an additional `oracle` constructor,
 1. **Oracle Enumeration Theorem** (`turingReducible_iff_exists_code`):
    `f ≤ᵀ g ↔ ∃ c : OracleCode, evalOracle g c = f`, connecting `OracleCode` directly to
    Mathlib's `Nat.RecursiveIn` and `TuringReducible` (`≤ᵀ`).
-2. **Step-Bounded Oracle Evaluation and Use Principle** (`evalnOracle`, `evalnOracle_use`,
-   `evalnOracle_mono`, `evalnOracle_sound`, `evalnOracle_complete`):
-   a step-bounded evaluator `evalnOracle k σ c n` that queries the oracle only at arguments `< k`,
-   giving the classical use principle and soundness/completeness for total oracles.
-3. **Primitive Recursive Bitmask Evaluator** (`evalnBitmask`, `primrec_evalnBitmask`):
-   a primitive recursive specialization to finite-bitmask oracles encoded via `Nat.testBit`,
-   bridged to characteristic partial functions `charPart P` of predicates `P : ℕ → Prop`.
+2. **Kleene `T`-Predicate and Trace-Bounded Oracle Evaluation** (`isValidTrace`,
+   `evalnBitmask`, `primrec_isValidTrace`, `primrec_evalnBitmask`):
+   a primitive recursive derivation-tree verifier `isValidTrace mask t` for finite-bitmask
+   oracles encoded via `Nat.testBit`, together with the trace-bounded bitmask evaluator
+   `evalnBitmask s mask c n` that inspects oracle bits only at positions `< s`.
+3. **Use Principle, Soundness, and Completeness** (`evalnBitmask_use`, `evalnBitmask_mono`,
+   `evalnBitmask_sound_charPart`, `evalnBitmask_complete_charPart`):
+   bridging finite-bitmask trace evaluation to characteristic partial functions `charPart P`
+   of predicates `P : ℕ → Prop`.
 
 ## References
 
@@ -214,31 +216,6 @@ instance instDenumerable : Denumerable OracleCode :=
 theorem encodeCode_eq : encode = encodeCode := rfl
 theorem ofNatCode_eq : ofNat OracleCode = ofNatCode := rfl
 
-theorem encode_lt_pair (cf cg : OracleCode) :
-    encode cf < encode (pair cf cg) ∧ encode cg < encode (pair cf cg) := by
-  simp only [encodeCode_eq, encodeCode]
-  have h1 := Nat.left_le_pair (encodeCode cf) (encodeCode cg)
-  have h2 := Nat.right_le_pair (encodeCode cf) (encodeCode cg)
-  omega
-
-theorem encode_lt_comp (cf cg : OracleCode) :
-    encode cf < encode (comp cf cg) ∧ encode cg < encode (comp cf cg) := by
-  simp only [encodeCode_eq, encodeCode]
-  have h1 := Nat.left_le_pair (encodeCode cf) (encodeCode cg)
-  have h2 := Nat.right_le_pair (encodeCode cf) (encodeCode cg)
-  omega
-
-theorem encode_lt_prec (cf cg : OracleCode) :
-    encode cf < encode (prec cf cg) ∧ encode cg < encode (prec cf cg) := by
-  simp only [encodeCode_eq, encodeCode]
-  have h1 := Nat.left_le_pair (encodeCode cf) (encodeCode cg)
-  have h2 := Nat.right_le_pair (encodeCode cf) (encodeCode cg)
-  omega
-
-theorem encode_lt_rfind' (cf : OracleCode) : encode cf < encode (rfind' cf) := by
-  simp only [encodeCode_eq, encodeCode]
-  omega
-
 section PrimrecConstructors
 open Primrec
 
@@ -424,20 +401,23 @@ theorem primrec_recOn {α σ} [Primcodable α] [Primcodable σ]
   exact (hrec.comp (Primrec.id.pair (Primrec.encode.comp hc))).of_eq fun a => by
     simp [Denumerable.ofNat_encode]
 
-theorem primrec_const : Primrec OracleCode.const :=
-  (_root_.Primrec.id.nat_iterate (_root_.Primrec.const zero)
-    (primrec₂_comp.comp (_root_.Primrec.const succ) Primrec.snd).to₂).of_eq
-    fun n => by
-      simp only [id_eq]
-      induction n with
-      | zero => rfl
-      | succ n ih =>
-        rw [Function.iterate_succ_apply', ih]
-        rfl
+theorem primrec_const : Primrec OracleCode.const := by
+  have hstep : Primrec₂ (fun (_ : ℕ) (q : ℕ × OracleCode) => comp succ q.2) :=
+    primrec₂_comp.comp (_root_.Primrec.const succ) (Primrec.snd.comp Primrec.snd)
+  have hrec := Primrec.nat_rec (_root_.Primrec.const zero) hstep
+  refine (hrec.comp Primrec.id Primrec.id).of_eq fun n => ?_
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    simp only [id_eq] at ih
+    exact congrArg (comp succ) ih
 
-theorem primrec₂_curry : Primrec₂ curry :=
-  primrec₂_comp.comp Primrec.fst <|
-    primrec₂_pair.comp (primrec_const.comp Primrec.snd) (_root_.Primrec.const OracleCode.id)
+theorem primrec₂_curry : Primrec₂ curry := by
+  have hconst : Primrec (fun p : OracleCode × ℕ => OracleCode.const p.2) :=
+    primrec_const.comp Primrec.snd
+  have harg : Primrec (fun p : OracleCode × ℕ => pair (OracleCode.const p.2) OracleCode.id) :=
+    primrec₂_pair.comp hconst (_root_.Primrec.const OracleCode.id)
+  exact primrec₂_comp.comp Primrec.fst harg
 
 theorem primrec_substOracle (d : OracleCode) : Primrec (fun c : OracleCode => c.substOracle d) := by
   refine (primrec_recOn Primrec.id
@@ -471,56 +451,49 @@ end OracleCode
 
 /-! ### Oracle evaluation and the Oracle Enumeration Theorem -/
 
+/-- Explicit step-by-step partial primitive recursion helper for `evalOracle`. -/
+def evalOraclePrec (base step : ℕ →. ℕ) (a : ℕ) : ℕ → Part ℕ
+  | 0 => base a
+  | k + 1 => (evalOraclePrec base step a k).bind fun acc => step (Nat.pair a (Nat.pair k acc))
+
 /-- Interpretation of an `OracleCode` relative to a partial oracle `g : ℕ →. ℕ`. -/
 def evalOracle (g : ℕ →. ℕ) : OracleCode → ℕ →. ℕ
-  | .zero => pure 0
-  | .succ => Nat.succ
-  | .left => ↑fun n : ℕ => n.unpair.1
-  | .right => ↑fun n : ℕ => n.unpair.2
+  | .zero => fun _ => Part.some 0
+  | .succ => fun x => Part.some (x + 1)
+  | .left => fun x => Part.some x.unpair.1
+  | .right => fun x => Part.some x.unpair.2
   | .oracle => g
-  | .pair cf cg => fun n => Nat.pair <$> evalOracle g cf n <*> evalOracle g cg n
-  | .comp cf cg => fun n => evalOracle g cg n >>= evalOracle g cf
-  | .prec cf cg =>
-    Nat.unpaired fun a n =>
-      n.rec (evalOracle g cf a) fun y IH => do
-        let i ← IH
-        evalOracle g cg (Nat.pair a (Nat.pair y i))
-  | .rfind' cf =>
-    Nat.unpaired fun a m =>
-      (Nat.rfind fun n => (fun k => k = 0) <$> evalOracle g cf (Nat.pair a (n + m))).map (· + m)
+  | .pair cf cg => fun x =>
+      (evalOracle g cf x).bind fun u =>
+        (evalOracle g cg x).map fun v => Nat.pair u v
+  | .comp cf cg => fun x =>
+      (evalOracle g cg x).bind (evalOracle g cf)
+  | .prec cf cg => fun x =>
+      evalOraclePrec (evalOracle g cf) (evalOracle g cg) x.unpair.1 x.unpair.2
+  | .rfind' cf => fun x =>
+      let a := x.unpair.1
+      let m := x.unpair.2
+      (Nat.rfind fun k =>
+        (evalOracle g cf (Nat.pair a (k + m))).map fun v => decide (v = 0)).map (· + m)
 
 @[simp]
 theorem evalOracle_const (g : ℕ →. ℕ) : ∀ n m, evalOracle g (OracleCode.const n) m = Part.some n
   | 0, _ => rfl
   | n + 1, m => by
-    simp only [OracleCode.const, evalOracle, evalOracle_const g n m]
-    exact Part.bind_some_eq_map _ _ |>.trans (by rfl)
+    simp [OracleCode.const, evalOracle, evalOracle_const g n m]
 
 @[simp]
 theorem evalOracle_id (g : ℕ →. ℕ) (n : ℕ) : evalOracle g OracleCode.id n = Part.some n := by
-  simp [OracleCode.id, evalOracle, Seq.seq, Part.map_eq_map]
+  simp [OracleCode.id, evalOracle]
 
 @[simp]
 theorem evalOracle_curry (g : ℕ →. ℕ) (c : OracleCode) (n x : ℕ) :
     evalOracle g (c.curry n) x = evalOracle g c (Nat.pair n x) := by
-  simp only [OracleCode.curry, evalOracle, evalOracle_const, evalOracle_id, Seq.seq,
-    Part.map_eq_map, Part.bind_some, Part.map_some]
+  simp only [OracleCode.curry, evalOracle, evalOracle_const, evalOracle_id,
+    Part.bind_some, Part.map_some]
   exact Part.ext fun y => by
     change y ∈ (Part.some (Nat.pair n x)).bind (fun z => evalOracle g c z) ↔ _
     simp
-
-theorem evalOracle_ofCode (g : ℕ →. ℕ) (c : Nat.Partrec.Code) :
-    evalOracle g (OracleCode.ofCode c) = c.eval := by
-  induction c with
-  | zero | succ | left | right => rfl
-  | pair cf cg ihf ihg =>
-    ext n x; simp [OracleCode.ofCode, evalOracle, Nat.Partrec.Code.eval, ihf, ihg]
-  | comp cf cg ihf ihg =>
-    ext n x; simp [OracleCode.ofCode, evalOracle, Nat.Partrec.Code.eval, ihf, ihg]
-  | prec cf cg ihf ihg =>
-    ext p x; simp only [OracleCode.ofCode, evalOracle, Nat.Partrec.Code.eval, ihf, ihg]
-  | rfind' cf ihf =>
-    ext p x; simp only [OracleCode.ofCode, evalOracle, Nat.Partrec.Code.eval, ihf]
 
 theorem evalOracle_substOracle (g : ℕ →. ℕ) (d c : OracleCode) :
     evalOracle g (c.substOracle d) = evalOracle (evalOracle g d) c := by
@@ -562,50 +535,68 @@ theorem nat_recursiveIn_rfind' {O : Set (ℕ →. ℕ)} {f : ℕ →. ℕ} (hf :
   simp [Nat.unpaired, Seq.seq, Part.map_eq_map, Part.bind_eq_bind, Part.mem_bind_iff,
     Part.mem_map_iff, eq_comm]
 
+private theorem evalOraclePrec_eq_natRec (base step : ℕ →. ℕ) (a : ℕ) :
+    ∀ k, evalOraclePrec base step a k =
+      Nat.rec (base a) (fun y ih => ih.bind fun i => step (Nat.pair a (Nat.pair y i))) k
+  | 0 => rfl
+  | k + 1 => by
+    simp only [evalOraclePrec, evalOraclePrec_eq_natRec base step a k]
+
 /-- Every `OracleCode` evaluates to a function in `Nat.RecursiveIn {g}`. -/
 theorem evalOracle_recursiveIn (g : ℕ →. ℕ) (c : OracleCode) :
     Nat.RecursiveIn {g} (evalOracle g c) := by
   induction c with
-  | zero => exact Nat.RecursiveIn.zero
-  | succ => exact Nat.RecursiveIn.succ
-  | left => exact Nat.RecursiveIn.left
-  | right => exact Nat.RecursiveIn.right
+  | zero => exact Nat.RecursiveIn.zero.of_eq fun _ => rfl
+  | succ => exact Nat.RecursiveIn.succ.of_eq fun _ => rfl
+  | left => exact Nat.RecursiveIn.left.of_eq fun _ => rfl
+  | right => exact Nat.RecursiveIn.right.of_eq fun _ => rfl
   | oracle => exact Nat.RecursiveIn.oracle g (by simp)
-  | pair _ _ ih₁ ih₂ => exact ih₁.pair ih₂
-  | comp _ _ ih₁ ih₂ => exact ih₁.comp ih₂
-  | prec _ _ ih₁ ih₂ => exact ih₁.prec ih₂
-  | rfind' _ ih => exact nat_recursiveIn_rfind' ih
+  | pair _ _ ih₁ ih₂ =>
+    exact (ih₁.pair ih₂).of_eq fun x => Part.ext fun y => by
+      simp [evalOracle, Seq.seq, Part.map_eq_map, Part.mem_bind_iff, Part.mem_map_iff]
+  | comp _ _ ih₁ ih₂ =>
+    exact (ih₁.comp ih₂).of_eq fun x => by
+      simp [evalOracle, Bind.bind]
+  | prec _ _ ih₁ ih₂ =>
+    exact (ih₁.prec ih₂).of_eq fun x => by
+      simpa [evalOracle, Nat.unpaired, Part.bind_eq_bind] using
+        (evalOraclePrec_eq_natRec (evalOracle g _) (evalOracle g _) x.unpair.1 x.unpair.2).symm
+  | rfind' _ ih =>
+    exact (nat_recursiveIn_rfind' ih).of_eq fun x => by
+      simp [evalOracle, Nat.unpaired, Part.map_eq_map]
 
 /-- Every function in `Nat.RecursiveIn {g}` is realized by some `OracleCode`. -/
 theorem exists_code_of_recursiveIn {g f : ℕ →. ℕ} (hf : Nat.RecursiveIn {g} f) :
     ∃ c : OracleCode, evalOracle g c = f := by
   induction hf with
-  | zero => exact ⟨.zero, rfl⟩
-  | succ => exact ⟨.succ, rfl⟩
-  | left => exact ⟨.left, rfl⟩
-  | right => exact ⟨.right, rfl⟩
+  | zero => exact ⟨.zero, funext fun _ => rfl⟩
+  | succ => exact ⟨.succ, funext fun _ => rfl⟩
+  | left => exact ⟨.left, funext fun _ => rfl⟩
+  | right => exact ⟨.right, funext fun _ => rfl⟩
   | oracle h hh =>
     have hEq : h = g := Set.mem_singleton_iff.mp hh
     exact ⟨.oracle, by simpa [evalOracle] using hEq.symm⟩
   | pair _ _ ih₁ ih₂ =>
     obtain ⟨c₁, h₁⟩ := ih₁
     obtain ⟨c₂, h₂⟩ := ih₂
-    exact ⟨.pair c₁ c₂, by simp only [evalOracle, h₁, h₂]; rfl⟩
+    refine ⟨.pair c₁ c₂, funext fun x => Part.ext fun y => ?_⟩
+    simp [evalOracle, h₁, h₂, Seq.seq, Part.map_eq_map, Part.mem_bind_iff, Part.mem_map_iff]
   | comp _ _ ih₁ ih₂ =>
     obtain ⟨c₁, h₁⟩ := ih₁
     obtain ⟨c₂, h₂⟩ := ih₂
-    exact ⟨.comp c₁ c₂, by simp only [evalOracle, h₁, h₂]; rfl⟩
+    exact ⟨.comp c₁ c₂, funext fun x => by simp [evalOracle, h₁, h₂, Bind.bind]⟩
   | prec _ _ ih₁ ih₂ =>
     obtain ⟨c₁, h₁⟩ := ih₁
     obtain ⟨c₂, h₂⟩ := ih₂
-    exact ⟨.prec c₁ c₂, by simp only [evalOracle, h₁, h₂]; rfl⟩
+    refine ⟨.prec c₁ c₂, funext fun x => ?_⟩
+    simpa [evalOracle, h₁, h₂, Nat.unpaired, Part.bind_eq_bind] using
+      evalOraclePrec_eq_natRec _ _ x.unpair.1 x.unpair.2
   | rfind _ ih =>
     obtain ⟨c, hc⟩ := ih
     refine ⟨.comp (.rfind' c) (.pair OracleCode.id .zero), ?_⟩
     funext a
     ext v
-    simp [evalOracle, hc, OracleCode.id, Seq.seq, pure, PFun.pure,
-      Part.map_eq_map, Part.bind_eq_bind, Nat.unpaired]
+    simp [evalOracle, hc, OracleCode.id, Part.map_eq_map, Part.mem_map_iff]
 
 /-- **Oracle Enumeration Theorem**: a partial function `f : ℕ →. ℕ` is Turing reducible to `g`
 if and only if `f` is the evaluation of some `OracleCode` relative to oracle `g`. -/
@@ -1420,8 +1411,8 @@ theorem isValidTrace_sound_charPart {P : ℕ → Prop} {mask t : ℕ}
       have he₁ := hih₁ hv₁; rw [htc₁, hti₁] at he₁
       have he₂ := hih₂ hv₂; rw [htc₂, hti₂] at he₂
       rw [hT0 htag, evalOracle, hy]
-      simp only [Seq.seq, Part.map_eq_map, Part.mem_bind_iff, Part.mem_map_iff]
-      exact ⟨Nat.pair (traceOutput t₁), ⟨traceOutput t₁, he₁, rfl⟩, traceOutput t₂, he₂, rfl⟩
+      simp only [Part.mem_bind_iff, Part.mem_map_iff]
+      exact ⟨traceOutput t₁, he₁, traceOutput t₂, he₂, rfl⟩
     · -- comp
       simp only [htag, Nat.one_ne_zero, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
       obtain ⟨⟨⟨⟨⟨⟨hv₂, hv₁⟩, htc₂⟩, hti₂⟩, htc₁⟩, hti₁⟩, hy⟩ := hval
@@ -1432,27 +1423,26 @@ theorem isValidTrace_sound_charPart {P : ℕ → Prop} {mask t : ℕ}
     · -- prec
       simp only [htag, OfNat.ofNat_ne_zero, Nat.reduceEqDiff, ↓reduceIte] at hval
       rw [hT2 htag, evalOracle]
-      dsimp only [Nat.unpaired]
+      dsimp only
       by_cases hx2 : x.unpair.2 = 0
       · simp only [hx2, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
         obtain ⟨⟨⟨⟨hv₁, htc₁⟩, hti₁⟩, _⟩, hy⟩ := hval
         have he₁ := hih₁ hv₁; rw [htc₁, hti₁] at he₁
-        rw [hx2, hy]; exact he₁
+        rw [hx2, evalOraclePrec, hy]; exact he₁
       · simp only [hx2, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
         obtain ⟨⟨⟨⟨⟨⟨hv₁, hv₂⟩, htc₁⟩, hti₁⟩, htc₂⟩, hti₂⟩, hy⟩ := hval
         have he₁ := hih₁ hv₁; rw [htc₁, hti₁, hT2 htag] at he₁
         have he₂ := hih₂ hv₂; rw [htc₂, hti₂] at he₂
         obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hx2
-        rw [hm]
+        rw [hm, evalOraclePrec]
         have hm' : x.unpair.2 - 1 = m := by omega
         rw [hm'] at he₁ he₂
-        simp only [evalOracle, Nat.unpaired, Nat.unpair_pair] at he₁
+        simp only [evalOracle, Nat.unpair_pair] at he₁
         rw [hy]
         exact Part.mem_bind he₁ he₂
     · -- rfind'
       simp only [htag, OfNat.ofNat_ne_zero, Nat.reduceEqDiff, ↓reduceIte] at hval
       rw [hT3 htag, evalOracle]
-      dsimp only [Nat.unpaired]
       by_cases hy1 : traceOutput t₁ = 0
       · simp only [hy1, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
         obtain ⟨⟨⟨⟨hv₁, htc₁⟩, hti₁⟩, _⟩, hy⟩ := hval
@@ -1462,29 +1452,29 @@ theorem isValidTrace_sound_charPart {P : ℕ → Prop} {mask t : ℕ}
             (Nat.pair x.unpair.1 x.unpair.2) := by
           simpa [hy1, Nat.pair_unpair] using he₁
         let p : ℕ →. Bool := fun i =>
-          (fun k => decide (k = 0)) <$> evalOracle (charPart P) (OracleCode.ofNatCode ((code - 5) / 4))
-            (Nat.pair x.unpair.1 (i + x.unpair.2))
+          (evalOracle (charPart P) (OracleCode.ofNatCode ((code - 5) / 4))
+            (Nat.pair x.unpair.1 (i + x.unpair.2))).map fun k => decide (k = 0)
         have hzero : 0 ∈ Nat.rfind p := by
           rw [Nat.mem_rfind]
           refine ⟨?_, fun {m} hm => absurd hm (Nat.not_lt_zero _)⟩
-          simp only [p, Part.map_eq_map, Part.mem_map_iff, Nat.zero_add]
+          simp only [p, Part.mem_map_iff, Nat.zero_add]
           exact ⟨0, h0, rfl⟩
         exact (Part.mem_map_iff _).2 ⟨0, hzero, Nat.zero_add _⟩
       · simp only [hy1, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
         obtain ⟨⟨⟨⟨⟨⟨hv₁, hv₂⟩, htc₁⟩, hti₁⟩, htc₂⟩, hti₂⟩, hy⟩ := hval
         have he₁ := hih₁ hv₁; rw [htc₁, hti₁] at he₁
         have he₂ := hih₂ hv₂; rw [htc₂, hti₂, hT3 htag] at he₂
-        simp only [evalOracle, Nat.unpaired, Nat.unpair_pair, Part.mem_map_iff] at he₂
+        simp only [evalOracle, Nat.unpair_pair, Part.mem_map_iff] at he₂
         obtain ⟨j, hj, hjEq⟩ := he₂
         let p' : ℕ →. Bool := fun i =>
-          (fun k => decide (k = 0)) <$> evalOracle (charPart P) (OracleCode.ofNatCode ((code - 5) / 4))
-            (Nat.pair x.unpair.1 (i + (x.unpair.2 + 1)))
+          (evalOracle (charPart P) (OracleCode.ofNatCode ((code - 5) / 4))
+            (Nat.pair x.unpair.1 (i + (x.unpair.2 + 1)))).map fun k => decide (k = 0)
         have hj' : j ∈ Nat.rfind p' := hj
         rw [Nat.mem_rfind] at hj'
         obtain ⟨hjT, hjF⟩ := hj'
         let p : ℕ →. Bool := fun i =>
-          (fun k => decide (k = 0)) <$> evalOracle (charPart P) (OracleCode.ofNatCode ((code - 5) / 4))
-            (Nat.pair x.unpair.1 (i + x.unpair.2))
+          (evalOracle (charPart P) (OracleCode.ofNatCode ((code - 5) / 4))
+            (Nat.pair x.unpair.1 (i + x.unpair.2))).map fun k => decide (k = 0)
         have hstep : j + 1 ∈ Nat.rfind p := by
           rw [Nat.mem_rfind]
           refine ⟨?_, fun {m} hm => ?_⟩
@@ -1492,7 +1482,7 @@ theorem isValidTrace_sound_charPart {P : ℕ → Prop} {mask t : ℕ}
             simpa only [p, p', hadd] using hjT
           · cases m with
             | zero =>
-              simp only [p, Nat.zero_add, Part.map_eq_map, Part.mem_map_iff]
+              simp only [p, Nat.zero_add, Part.mem_map_iff]
               exact ⟨traceOutput t₁, by simpa [Nat.pair_unpair] using he₁,
                 decide_eq_false hy1⟩
             | succ m =>
@@ -1513,7 +1503,7 @@ theorem exists_isValidTrace_of_evalOracle_charPart {P : ℕ → Prop} :
   induction c with
   | zero =>
     intro n x hx
-    simp only [evalOracle, pure, PFun.pure, Part.mem_some_iff] at hx
+    simp only [evalOracle, Part.mem_some_iff] at hx
     subst hx
     refine ⟨packTrace .zero n 0 0, traceCode_packTrace .., traceInput_packTrace ..,
       traceOutput_packTrace .., fun mask _ => ?_⟩
@@ -1522,7 +1512,7 @@ theorem exists_isValidTrace_of_evalOracle_charPart {P : ℕ → Prop} :
     simp [packTrace, traceCode, traceOutput, tracePayload, OracleCode.encodeCode]
   | succ =>
     intro n x hx
-    simp only [evalOracle, PFun.coe_val, Part.mem_some_iff] at hx
+    simp only [evalOracle, Part.mem_some_iff] at hx
     subst hx
     refine ⟨packTrace .succ n (n + 1) 0, traceCode_packTrace .., traceInput_packTrace ..,
       traceOutput_packTrace .., fun mask _ => ?_⟩
@@ -1531,7 +1521,7 @@ theorem exists_isValidTrace_of_evalOracle_charPart {P : ℕ → Prop} :
     simp [packTrace, traceCode, traceInput, traceOutput, tracePayload, OracleCode.encodeCode]
   | left =>
     intro n x hx
-    simp only [evalOracle, PFun.coe_val, Part.mem_some_iff] at hx
+    simp only [evalOracle, Part.mem_some_iff] at hx
     subst hx
     refine ⟨packTrace .left n n.unpair.1 0, traceCode_packTrace .., traceInput_packTrace ..,
       traceOutput_packTrace .., fun mask _ => ?_⟩
@@ -1540,7 +1530,7 @@ theorem exists_isValidTrace_of_evalOracle_charPart {P : ℕ → Prop} :
     simp [packTrace, traceCode, traceInput, traceOutput, tracePayload, OracleCode.encodeCode]
   | right =>
     intro n x hx
-    simp only [evalOracle, PFun.coe_val, Part.mem_some_iff] at hx
+    simp only [evalOracle, Part.mem_some_iff] at hx
     subst hx
     refine ⟨packTrace .right n n.unpair.2 0, traceCode_packTrace .., traceInput_packTrace ..,
       traceOutput_packTrace .., fun mask _ => ?_⟩
@@ -1564,8 +1554,8 @@ theorem exists_isValidTrace_of_evalOracle_charPart {P : ℕ → Prop} :
       simp [hf]
   | pair cf cg ihf ihg =>
     intro n x hx
-    simp only [evalOracle, Seq.seq, Part.map_eq_map, Part.mem_bind_iff, Part.mem_map_iff] at hx
-    obtain ⟨f, ⟨y₁, hy₁, rfl⟩, y₂, hy₂, rfl⟩ := hx
+    simp only [evalOracle, Part.mem_bind_iff, Part.mem_map_iff] at hx
+    obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := hx
     obtain ⟨t₁, htc₁, hti₁, hto₁, hv₁⟩ := ihf hy₁
     obtain ⟨t₂, htc₂, hti₂, hto₂, hv₂⟩ := ihg hy₂
     let t := packTrace (.pair cf cg) n (Nat.pair y₁ y₂) (Nat.pair t₁ t₂)
@@ -1638,7 +1628,7 @@ theorem exists_isValidTrace_of_evalOracle_charPart {P : ℕ → Prop} :
       induction m with
       | zero =>
         intro x hx
-        simp only [evalOracle, Nat.unpaired, Nat.unpair_pair] at hx
+        simp only [evalOracle, evalOraclePrec, Nat.unpair_pair] at hx
         obtain ⟨t₁, htc₁, hti₁, hto₁, hv₁⟩ := ihf hx
         let t := packTrace (.prec cf cg) (Nat.pair a 0) x (Nat.pair t₁ 0)
         refine ⟨t, traceCode_packTrace .., traceInput_packTrace .., traceOutput_packTrace ..,
@@ -1665,10 +1655,10 @@ theorem exists_isValidTrace_of_evalOracle_charPart {P : ℕ → Prop} :
           htc₁, hti₁, hto₁, decide_true, Bool.and_true]
       | succ m ihm =>
         intro x hx
-        simp only [evalOracle, Nat.unpaired, Nat.unpair_pair] at hx
+        simp only [evalOracle, evalOraclePrec, Nat.unpair_pair] at hx
         obtain ⟨y₁, hy₁, hy₂⟩ := Part.mem_bind_iff.1 hx
         have hy₁' : y₁ ∈ evalOracle (charPart P) (.prec cf cg) (Nat.pair a m) := by
-          simpa [evalOracle, Nat.unpaired, Nat.unpair_pair] using hy₁
+          simpa [evalOracle, Nat.unpair_pair] using hy₁
         obtain ⟨t₁, htc₁, hti₁, hto₁, hv₁⟩ := ihm y₁ hy₁'
         obtain ⟨t₂, htc₂, hti₂, hto₂, hv₂⟩ := ihg hy₂
         let t := packTrace (.prec cf cg) (Nat.pair a (m + 1)) x (Nat.pair t₁ t₂)
@@ -1702,11 +1692,11 @@ theorem exists_isValidTrace_of_evalOracle_charPart {P : ℕ → Prop} :
     simpa [Nat.pair_unpair] using hpair n.unpair.1 n.unpair.2 x (by simpa [Nat.pair_unpair] using hx)
   | rfind' cf ihf =>
     intro n x hx
-    simp only [evalOracle, Nat.unpaired, Part.mem_map_iff] at hx
+    simp only [evalOracle, Part.mem_map_iff] at hx
     obtain ⟨j, hj, rfl⟩ := hx
     have haux : ∀ j m,
         j ∈ Nat.rfind (p := fun i =>
-          (fun k => decide (k = 0)) <$> evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + m))) →
+          (evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + m))).map fun k => decide (k = 0)) →
         ∃ t : ℕ, traceCode t = OracleCode.encodeCode (.rfind' cf) ∧
           traceInput t = Nat.pair n.unpair.1 m ∧ traceOutput t = j + m ∧
           ∀ mask, (∀ q < t, Nat.testBit mask q = true ↔ P q) → isValidTrace mask t = true := by
@@ -1715,8 +1705,8 @@ theorem exists_isValidTrace_of_evalOracle_charPart {P : ℕ → Prop} :
       | zero =>
         intro m hm
         obtain ⟨hm0, _⟩ := (Nat.mem_rfind (p := fun i =>
-          (fun k => decide (k = 0)) <$> evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + m)))).1 hm
-        simp only [Nat.zero_add, Part.map_eq_map, Part.mem_map_iff] at hm0
+          (evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + m))).map fun k => decide (k = 0))).1 hm
+        simp only [Nat.zero_add, Part.mem_map_iff] at hm0
         obtain ⟨v, hv, hv0⟩ := hm0
         have hvEq : v = 0 := of_decide_eq_true hv0
         subst hvEq
@@ -1745,16 +1735,16 @@ theorem exists_isValidTrace_of_evalOracle_charPart {P : ℕ → Prop} :
       | succ j ihj =>
         intro m hm
         obtain ⟨hmT, hmF⟩ := (Nat.mem_rfind (p := fun i =>
-          (fun k => decide (k = 0)) <$> evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + m)))).1 hm
+          (evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + m))).map fun k => decide (k = 0))).1 hm
         have h0F := hmF (Nat.zero_lt_succ j)
-        simp only [Nat.zero_add, Part.map_eq_map, Part.mem_map_iff] at h0F
+        simp only [Nat.zero_add, Part.mem_map_iff] at h0F
         obtain ⟨v, hv, hvF⟩ := h0F
         have hvne : v ≠ 0 := of_decide_eq_false hvF
         obtain ⟨t₁, htc₁, hti₁, hto₁, hv₁⟩ := ihf hv
         have hj' : j ∈ Nat.rfind (p := fun i =>
-            (fun k => decide (k = 0)) <$> evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + (m + 1)))) := by
+            (evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + (m + 1)))).map fun k => decide (k = 0)) := by
           refine (Nat.mem_rfind (p := fun i =>
-            (fun k => decide (k = 0)) <$> evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + (m + 1))))).2 ?_
+            (evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + (m + 1)))).map fun k => decide (k = 0))).2 ?_
           refine ⟨?_, fun {k} hk => ?_⟩
           · have hadd : j + (m + 1) = j + 1 + m := by omega
             simpa only [hadd] using hmT
