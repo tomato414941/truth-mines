@@ -42,7 +42,7 @@ lemma AutQ.comp_apply {d : ℕ} (g1 g2 : AutQ d) (v : QVert d) :
 
 lemma AutQ.comap_comp {d : ℕ} (g1 g2 : AutQ d) (K : SimpleGraph (QVert d)) :
     (g1.comp g2).comap K = g2.comap (g1.comap K) := by
-  ext u v; simp only [AutQ.comap, AutQ.comp_apply]
+  ext u v; simp only [AutQ.comap, AutQ.comp_apply, SimpleGraph.comap_adj]
 
 lemma q3Mask_eq_of_adj_iff {G1 G2 : SimpleGraph (QVert 3)} [DecidableRel G1.Adj]
     [DecidableRel G2.Adj] (h : ∀ u v, G1.Adj u v ↔ G2.Adj u v) : q3Mask G1 = q3Mask G2 := by

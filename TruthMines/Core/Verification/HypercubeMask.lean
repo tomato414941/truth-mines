@@ -53,7 +53,7 @@ def hasAllEdges (m : Nat) : List Nat → Bool
   | [] => true
   | e :: rest => if Nat.beq (bit m e) 1 then hasAllEdges m rest else false
 
-/-- Combine a 4-bit `Q₂` mask and an 8-bit extension mask into a 12-bit `Q₃` mask. -/
+/-- Scatter consecutive bits of a source mask into the listed destination bit positions. -/
 def scatterBitsGo (src : Nat) : Nat → List Nat → Nat
   | _, [] => 0
   | idx, dst :: rest =>

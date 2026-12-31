@@ -137,9 +137,6 @@ lemma q2Mask_lt (K : SimpleGraph (QVert 2)) [DecidableRel K.Adj] : q2Mask K < 16
 lemma q3Mask_lt (K : SimpleGraph (QVert 3)) [DecidableRel K.Adj] : q3Mask K < 4096 :=
   graphMaskOfEdges_lt K q3Edges
 
-lemma q4Mask_lt (K : SimpleGraph (QVert 4)) [DecidableRel K.Adj] : q4Mask K < 2 ^ 32 :=
-  graphMaskOfEdges_lt K q4Edges
-
 /-- Two natural numbers `< 2 ^ n` with identical bits `0..n-1` are equal. -/
 lemma eq_of_bit_eq {n x y : ℕ} (hx : x < 2 ^ n) (hy : y < 2 ^ n)
     (h : ∀ k < n, bit x k = bit y k) : x = y := by
@@ -671,14 +668,12 @@ lemma AutQ.apply_flipCoord {d : ℕ} (g : AutQ d) (v : QVert d) (i : Fin d) :
     simp only [AutQ.apply, flipCoord_apply_ne _ h, flipCoord_apply_ne _ hne]
 
 /-- Pullback of a graph `K` on `Q_d` along `g : AutQ d`. -/
-def AutQ.comap {d : ℕ} (g : AutQ d) (K : SimpleGraph (QVert d)) : SimpleGraph (QVert d) where
-  Adj u v := K.Adj (g.apply u) (g.apply v)
-  symm := ⟨fun _ _ h => K.adj_symm h⟩
-  loopless := ⟨fun _ h => K.loopless.irrefl _ h⟩
+def AutQ.comap {d : ℕ} (g : AutQ d) (K : SimpleGraph (QVert d)) : SimpleGraph (QVert d) :=
+  K.comap g.apply
 
 instance AutQ.comap_decidableRel {d : ℕ} (g : AutQ d) (K : SimpleGraph (QVert d))
     [DecidableRel K.Adj] : DecidableRel (g.comap K).Adj :=
-  fun u v => inferInstanceAs (Decidable (K.Adj (g.apply u) (g.apply v)))
+  SimpleGraph.instDecidableComapAdj g.apply K
 
 lemma AutQ.comap_inv_comap {d : ℕ} (g : AutQ d) (K : SimpleGraph (QVert d)) :
     g.inv.comap (g.comap K) = K := by

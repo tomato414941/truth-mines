@@ -11,7 +11,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **No root-level modules**: Do not add `.lean` files directly under `TruthMines/Core/`.
 * **Lean 4.35 `module` isolation**: Begin with `module`, use narrow `public import`s (never `import Mathlib`), and export via `@[expose] public section`.
 * **Dependency direction**: Never import problem-specific packages outside `TruthMines/Core/`.
-* **No compatibility shims**: Migrate callers directly instead of keeping re-export shims.
+* **No compatibility shims**: Migrate callers directly instead of keeping re-export shims. The existing frozen hypercube headline vocabulary and KroneckerSDP claim wrappers are documented in [Hypercube/README.md](Combinatorics/Hypercube/README.md); proof consumers use Core directly.
 * **Licensing**: MIT unless marked `Apache-2.0` or `mixed`; see [LICENSE](../../LICENSE), [NOTICE](NOTICE), and [LICENSE-APACHE](LICENSE-APACHE).
 
 ---

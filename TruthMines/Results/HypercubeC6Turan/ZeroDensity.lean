@@ -1,5 +1,8 @@
 module
 
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 public import TruthMines.Results.HypercubeC6Turan.Defs
 
 /-!

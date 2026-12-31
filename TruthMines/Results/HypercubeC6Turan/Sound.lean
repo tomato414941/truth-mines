@@ -104,7 +104,7 @@ theorem q3Ub_autQ3_inv (g : AutQ 3) (K : SimpleGraph (QVert 3)) [DecidableRel K.
     have h1 := ha G hG
     have h2 := hb (a.comap G) h1.1
     have hm : q3Mask ((a.comp b).comap G) = q3Mask (b.comap (a.comap G)) :=
-      q3Mask_eq_of_adj_iff fun u v => by simp only [AutQ.comap, AutQ.comp_apply]
+      q3Mask_eq_of_adj_iff fun u v => by rw [AutQ.comap_comp]
     rw [hm]
     exact ⟨h2.1, h2.2.trans h1.2⟩
   have hid : Q3UbInv ⟨Equiv.refl _, fun _ => false⟩ := by
@@ -113,7 +113,7 @@ theorem q3Ub_autQ3_inv (g : AutQ 3) (K : SimpleGraph (QVert 3)) [DecidableRel K.
       q3Mask_eq_of_adj_iff fun u v => by
         have h1 : ∀ x : QVert 3, (⟨Equiv.refl _, fun _ => false⟩ : AutQ 3).apply x = x := by
           intro x; ext i; simp [AutQ.apply]
-        simp only [AutQ.comap, h1]
+        simp only [AutQ.comap, h1, SimpleGraph.comap_adj]
     rw [hm]; exact ⟨hG, rfl⟩
   have hS01 : Q3UbInv aut3GenSwap01 := fun G _ hG => q3Ub_gen_inv 0 G hG
   have hS12 : Q3UbInv aut3GenSwap12 := fun G _ hG => q3Ub_gen_inv 1 G hG
@@ -743,7 +743,7 @@ private lemma surviving_root_psi_le
     obtain ⟨f', σ, hspec⟩ := autQ4_facet_pullback g f
     have hfac_eq : facetMask (q4Mask K3) f = q3Mask (σ.comap ((facetSubcube f').pullback K)) := by
       rw [facetMask_q4Mask_eq]
-      exact q3Mask_eq_of_adj_iff fun u v => by simp only [OrientedSubcube.pullback, AutQ.comap, K3, hspec]
+      exact q3Mask_eq_of_adj_iff fun u v => by simp only [OrientedSubcube.pullback, AutQ.comap, K3, hspec, SimpleGraph.comap_adj]
     have hcl_f' : isCleanQ3 (q3Mask ((facetSubcube f').pullback K)) = true := by
       rw [← facetMask_q4Mask_eq]; exact hcl_K.1 f'
     have hinv := (q3Ub_autQ3_inv σ ((facetSubcube f').pullback K) hcl_f').2
@@ -806,7 +806,7 @@ theorem clean_q4_psi_le {K : SimpleGraph (QVert 4)} [DecidableRel K.Adj]
     have hfac_eq : facetMask (q4Mask K1) 6 =
         q3Mask (σ.comap ((facetSubcube fStar).pullback K)) := by
       rw [facetMask_q4Mask_eq]
-      exact q3Mask_eq_of_adj_iff fun u v => by simp only [OrientedSubcube.pullback, AutQ.comap, K1, hspec']
+      exact q3Mask_eq_of_adj_iff fun u v => by simp only [OrientedSubcube.pullback, AutQ.comap, K1, hspec', SimpleGraph.comap_adj]
     have hcl_f : isCleanQ3 (q3Mask ((facetSubcube fStar).pullback K)) = true := by
       rw [← facetMask_q4Mask_eq]; exact hcl_K.1 fStar
     rw [hfac_eq, (q3Ub_autQ3_inv σ ((facetSubcube fStar).pullback K) hcl_f).2, ← facetMask_q4Mask_eq]
@@ -817,7 +817,7 @@ theorem clean_q4_psi_le {K : SimpleGraph (QVert 4)} [DecidableRel K.Adj]
     obtain ⟨f', σ, hspec⟩ := autQ4_facet_pullback g1 f
     have hfac_eq : facetMask (q4Mask K1) f = q3Mask (σ.comap ((facetSubcube f').pullback K)) := by
       rw [facetMask_q4Mask_eq]
-      exact q3Mask_eq_of_adj_iff fun u v => by simp only [OrientedSubcube.pullback, AutQ.comap, K1, hspec]
+      exact q3Mask_eq_of_adj_iff fun u v => by simp only [OrientedSubcube.pullback, AutQ.comap, K1, hspec, SimpleGraph.comap_adj]
     have hcl_f' : isCleanQ3 (q3Mask ((facetSubcube f').pullback K)) = true := by
       rw [← facetMask_q4Mask_eq]; exact hcl_K.1 f'
     rw [hfac_eq, (q3Ub_autQ3_inv σ ((facetSubcube f').pullback K) hcl_f').2,
@@ -897,7 +897,7 @@ theorem clean_q4_psi_le {K : SimpleGraph (QVert 4)} [DecidableRel K.Adj]
     subst hf'6
     have hfac_eq : facetMask (q4Mask K2) 6 = q3Mask (σ.comap ((facetSubcube 6).pullback K1)) := by
       rw [facetMask_q4Mask_eq]
-      exact q3Mask_eq_of_adj_iff fun u v => by simp only [OrientedSubcube.pullback, AutQ.comap, K2, hspec]
+      exact q3Mask_eq_of_adj_iff fun u v => by simp only [OrientedSubcube.pullback, AutQ.comap, K2, hspec, SimpleGraph.comap_adj]
     have hcl6 : isCleanQ3 (q3Mask ((facetSubcube 6).pullback K1)) = true := by
       rw [← facetMask_q4Mask_eq]; exact hcl_K1.1 6
     rw [hfac_eq, (q3Ub_autQ3_inv σ ((facetSubcube 6).pullback K1) hcl6).2, ← facetMask_q4Mask_eq]
@@ -908,7 +908,7 @@ theorem clean_q4_psi_le {K : SimpleGraph (QVert 4)} [DecidableRel K.Adj]
     obtain ⟨f', σ, hspec⟩ := autQ4_facet_pullback g2 f
     have hfac_eq : facetMask (q4Mask K2) f = q3Mask (σ.comap ((facetSubcube f').pullback K1)) := by
       rw [facetMask_q4Mask_eq]
-      exact q3Mask_eq_of_adj_iff fun u v => by simp only [OrientedSubcube.pullback, AutQ.comap, K2, hspec]
+      exact q3Mask_eq_of_adj_iff fun u v => by simp only [OrientedSubcube.pullback, AutQ.comap, K2, hspec, SimpleGraph.comap_adj]
     have hcl_f' : isCleanQ3 (q3Mask ((facetSubcube f').pullback K1)) = true := by
       rw [← facetMask_q4Mask_eq]; exact hcl_K1.1 f'
     rw [hfac_eq, (q3Ub_autQ3_inv σ ((facetSubcube f').pullback K1) hcl_f').2,

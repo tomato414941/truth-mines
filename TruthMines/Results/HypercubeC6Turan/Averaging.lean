@@ -43,10 +43,10 @@ lemma f2RowOfExt_comp {m n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.Ad
       (show q2Mask (F.pullback (E.pullback G)) < 2 ^ 4 from q2Mask_lt _) fun k hk => ?_
     rw [q2Mask, bit_graphMaskOfEdges, ite_eq_left (show k < q2Edges.length from hk),
       q2Mask, bit_graphMaskOfEdges, ite_eq_left (show k < q2Edges.length from hk)]
-    exact ite_congr_prop (by simp only [OrientedSubcube.pullback, OrientedSubcube.comp_vertex])
+    exact ite_congr_prop (by simp only [OrientedSubcube.pullback, OrientedSubcube.comp_vertex, SimpleGraph.comap_adj])
   · unfold extQ2Mask
     refine Finset.sum_congr rfl fun k _ => ?_
-    exact ite_congr_prop (by simp only [OrientedSubcube.pullback, extendQ2ToQ3_comp])
+    exact ite_congr_prop (by simp only [OrientedSubcube.pullback, extendQ2ToQ3_comp, SimpleGraph.comap_adj])
 
 lemma q2EdgeCount_comp {m n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.Adj]
     (E : OrientedSubcube m n) (F : OrientedSubcube 2 m) :
@@ -57,7 +57,7 @@ lemma q2EdgeCount_comp {m n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.A
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
   fin_cases s <;>
     simp only [q2EdgeAdj, OrientedSubcube.comp, OrientedSubcube.pullback,
-      Function.Embedding.trans_apply, E.vertex_flip]
+      Function.Embedding.trans_apply, E.vertex_flip, SimpleGraph.comap_adj]
 
 /-- Exact dirty `Q₂`-face count sum over all oriented `Q₄`-subcubes:
 `∑ E : OrientedSubcube 4 n, dirtyQ2Count4 (E.pullback G) = 6 * (n-2)(n-3) * (dirtyOrientedQ2 G).card`. -/

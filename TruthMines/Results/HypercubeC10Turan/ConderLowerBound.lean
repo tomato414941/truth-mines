@@ -3,6 +3,10 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 public import TruthMines.Results.HypercubeC10Turan.Defs
 
 /-!
@@ -25,8 +29,6 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace TruthMines.Results.HypercubeC10Turan
-
-open TruthMines.Core.Verification.HypercubeMask
 
 open TruthMines.Core.Combinatorics.Hypercube
 

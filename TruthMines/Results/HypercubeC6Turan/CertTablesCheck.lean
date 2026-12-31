@@ -82,7 +82,6 @@ def checkCanonCoverFast : Bool :=
 def checkBitsetsMatch : Bool :=
   Nat.beq canonQ3Bitset (mkBitset canonQ3Masks)
 
-/-- Fast check that `getQ3Ub` is invariant under the 3 generators of `Aut(Q₃)`. -/
 /-- Check that `q2AutEdgePerms` and `q2ExtPerms` reduce every `Aut(Q₂)` action on `f2GlobalIdx`
 to a certified stabilizer element in `stabColCerts`. -/
 def checkQ2AutStabLaw : Bool :=

@@ -29,8 +29,6 @@ open TruthMines.Core.Verification.HypercubeMask
 
 open TruthMines.Core.Combinatorics.Hypercube
 
-open TruthMines.Results.HypercubeC6Turan
-
 private lemma ite_congr_prop {α : Type*} {p q : Prop} [Decidable p] [Decidable q] {a b : α}
     (h : p ↔ q) : (if p then a else b) = if q then a else b := by
   by_cases hp : p
@@ -46,10 +44,10 @@ lemma f2RowOfExt_comp {m n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.Ad
       (show q2Mask (F.pullback (E.pullback G)) < 2 ^ 4 from q2Mask_lt _) fun k hk => ?_
     rw [q2Mask, bit_graphMaskOfEdges, ite_eq_left (show k < q2Edges.length from hk),
       q2Mask, bit_graphMaskOfEdges, ite_eq_left (show k < q2Edges.length from hk)]
-    exact ite_congr_prop (by simp only [OrientedSubcube.pullback, OrientedSubcube.comp_vertex])
+    exact ite_congr_prop (by simp only [OrientedSubcube.pullback, OrientedSubcube.comp_vertex, SimpleGraph.comap_adj])
   · unfold extQ2Mask
     refine Finset.sum_congr rfl fun k _ => ?_
-    exact ite_congr_prop (by simp only [OrientedSubcube.pullback, extendQ2ToQ3_comp])
+    exact ite_congr_prop (by simp only [OrientedSubcube.pullback, extendQ2ToQ3_comp, SimpleGraph.comap_adj])
 
 /-! ## Bijection for `Q₃`-Facets: `OrientedSubcube 4 n × Fin 8` -/
 

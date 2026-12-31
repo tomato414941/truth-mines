@@ -586,7 +586,7 @@ theorem two_mul_q4Q1Score_eq_sum_oriented1 (K : SimpleGraph (QVert 4)) [Decidabl
         (facetSubcube f).vertex (flipCoord v i) =
           flipCoord ((facetSubcube f).vertex v) ((facetSubcube f).dirs i) :=
       fun v i => (facetSubcube f).vertex_flip v i
-    dsimp only [q1Bit, extQ1Mask, OrientedSubcube.pullback, q4FacetEdgeSub1]
+    dsimp only [q1Bit, extQ1Mask, OrientedSubcube.pullback, q4FacetEdgeSub1, SimpleGraph.comap]
     simp only [Function.Embedding.trans_apply, hflip]
   have hrhs_eq :
       (∑ E1 : OrientedSubcube 1 4, ∑ cA : Fin 4, ∑ cB : Fin 4,
@@ -662,7 +662,7 @@ theorem q4Q1Score_autQ4_inv (g : AutQ 4) (K : SimpleGraph (QVert 4)) [DecidableR
         · simp [d0']
         · simp [d0', flipCoord_flipCoord]
       have hbit : q1Bit (g.comap K) E1 = q1Bit K E1' := by
-        simp only [q1Bit, AutQ.comap, hu, hv, hd0'_eq]
+        simp only [q1Bit, AutQ.comap, hu, hv, hd0'_eq, SimpleGraph.comap_adj]
         cases g.flip d0'
         · rfl
         · simp only [↓reduceIte]
@@ -673,7 +673,7 @@ theorem q4Q1Score_autQ4_inv (g : AutQ 4) (K : SimpleGraph (QVert 4)) [DecidableR
             if g.flip d0' then swapExt3 (extQ1Mask K E1' (g.perm.symm c))
             else extQ1Mask K E1' (g.perm.symm c) := by
         intro c
-        simp only [extQ1Mask, AutQ.comap, g.apply_flipCoord, hu, hd0'_eq, hd0'_def]
+        simp only [extQ1Mask, AutQ.comap, g.apply_flipCoord, hu, hd0'_eq, hd0'_def, SimpleGraph.comap_adj]
         cases g.flip d0'
         · simp only [Bool.false_eq_true, ↓reduceIte]
         · simp only [↓reduceIte, flipCoord_flipCoord]

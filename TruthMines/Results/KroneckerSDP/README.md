@@ -6,13 +6,13 @@ and copositive matrix certificates with `decide +kernel`.
 ## Modules
 
 - `TruthMines/Core/Verification/KroneckerPacking.lean` has zero `import` statements. Verification shards that
-  import only `Core` load Lean 4 core without Mathlib and evaluate Kronecker dot products using
+  import only `KroneckerPacking` load Lean 4 core without Mathlib and evaluate Kronecker dot products using
   GMP `Nat.mul`, `Nat.div`, and `Nat.mod`.
-- `TruthMines/Core/Verification/KroneckerPackingSoundness.lean` imports `Core` and narrow Mathlib algebra and order
+- `TruthMines/Core/Verification/KroneckerPackingSoundness.lean` imports `KroneckerPacking` and narrow Mathlib algebra and order
   modules. It proves the Kronecker substitution theorem, Horner unpacker exactness, quadratic-form
   nonnegativity, and polymorphic range-checker soundness.
 
-## Core definitions in `TruthMines.Results.KroneckerSDP.Core`
+## Core definitions in `TruthMines.Core.Verification.KroneckerPacking`
 
 - `PackingSpec` holds `dim`, `bias`, `cBase`, `rBase`, and `shiftDiv`.
 - `PackedVec` holds `polyAsc`, `polyDesc`, and `sumBiased` for one biased length-`dim` vector.
@@ -33,7 +33,7 @@ and copositive matrix certificates with `decide +kernel`.
 - `checkListRange pred lo hi items` checks `pred items[i] = true` for every index `i` with
   `lo ≤ i < hi`.
 
-## Soundness theorems in `TruthMines.Core.Verification.KroneckerPacking`
+## Soundness theorems in `KroneckerPackingSoundness.lean` (same namespace)
 
 - `ValidSpec spec` bundles `1 ≤ spec.dim`, `spec.bias < spec.cBase`,
   `spec.dim * spec.cBase * spec.cBase < spec.rBase`, and
@@ -55,7 +55,9 @@ and copositive matrix certificates with `decide +kernel`.
 Run these commands from the repository root on a build machine:
 
 ```bash
-lake build TruthMines.Results.KroneckerSDP.Statement.Core TruthMines.Results.KroneckerSDP.Statement.Spec TruthMines.Results.KroneckerSDP.Statement TruthMines.Results.KroneckerSDP.Solution
+lake build TruthMines.Core.Verification.KroneckerPacking \
+  TruthMines.Core.Verification.KroneckerPackingSoundness \
+  TruthMines.Results.KroneckerSDP.Statement TruthMines.Results.KroneckerSDP.Solution
 python3 -E -B tools/verify_lean.py --compiled --require-compiled \
   TruthMines/Core/Verification/KroneckerPacking.lean \
   TruthMines/Results/KroneckerSDP/Statement.lean TruthMines/Core/Verification/KroneckerPackingSoundness.lean \

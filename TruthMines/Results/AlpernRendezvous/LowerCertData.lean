@@ -5,7 +5,7 @@ public import TruthMines.Core.Verification.KroneckerPacking
 /-!
 # Compact 20-Bit Exact Integer Cholesky Data and Pure-Kernel Checker (`n = 9`)
 
-This module imports only the zero-import `TruthMines.Core.Verification.KroneckerPacking.Core`, so each verification
+This module imports only the zero-import `TruthMines.Core.Verification.KroneckerPacking`, so each verification
 shard loads only Lean core and stays under ~2.5 GB MAXRSS under `decide +kernel`. It defines:
 
 * The exact integer parameters (`n = 9`, `K = 256`, `f = 4199 / 1000`, `B = 100000`,

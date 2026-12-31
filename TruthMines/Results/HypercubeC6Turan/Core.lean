@@ -7,8 +7,8 @@ public import TruthMines.Core.Verification.IntervalChainEngine
 /-!
 # Zero-Import Pure-Kernel Core for the Clean-`Q₄` Hypercube `C₆` Turán Bound (`≤ 179/500`)
 
-This module imports only `TruthMines.Core.Verification.KroneckerPacking.Core` and
-`TruthMines.Core.IntervalChainEngine` so all downstream `decide +kernel` shards
+This module imports only the pure-kernel `KroneckerPacking`, `HypercubeMask`,
+and `IntervalChainEngine` modules of `TruthMines.Core.Verification`, so all downstream `decide +kernel` shards
 load minimal Lean 4 core and execute via pure GMP `Nat` arithmetic and `O(log n)` `PTree Nat`
 table lookups.
 

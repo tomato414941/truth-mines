@@ -169,17 +169,6 @@ lemma popcountList_eq_sum_bit (m : ℕ) (es : List ℕ) :
     rw [ih, Fin.sum_univ_succ]
     simp
 
-lemma sideContrib_eq_sum (m : ℕ) (pairs : List (ℕ × ℕ)) :
-    sideContrib m pairs = ∑ i : Fin pairs.length,
-      bit m (pairs.getD i.1 (0, 0)).1 * 2 ^ (pairs.getD i.1 (0, 0)).2 := by
-  induction pairs with
-  | nil => simp [sideContrib]
-  | cons p rest ih =>
-    rcases p with ⟨src, dst⟩
-    simp only [sideContrib, nat_add_eq, nat_mul_eq, nat_pow_eq, List.length_cons]
-    rw [ih, Fin.sum_univ_succ]
-    simp
-
 lemma permMaskGo_eq_sum (m : ℕ) (idx : ℕ) (ep : List ℕ) :
     permMaskGo m idx ep =
       ∑ i : Fin ep.length, bit m (idx + i.1) * 2 ^ (ep.getD i.1 0) := by

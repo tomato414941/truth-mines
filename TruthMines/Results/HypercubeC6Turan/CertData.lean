@@ -10,7 +10,7 @@ Stores the exact `S = 1024` clean `Q₂ → Q₃` and `Q₁ → Q₂` integer Gr
 Type-2 identically zero), the LP-optimal 1D additive `u₂` upper bounds, the pure-GMP packed-`Nat`
 lookup tables, and the 12 surviving canonical clean `Q₃` root candidate slices.
 
-Imports only `TruthMines.Results.HypercubeC6Turan.Core`.
+Imports the local pure-kernel evaluator and the shared exact hypercube automorphism tables.
 -/
 
 set_option autoImplicit false

@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Combinatorics.Hypercube.Geometry
 public import TruthMines.Core.Verification.KroneckerPackingSoundness
-public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Oriented hypercube incidence and exact double counting
@@ -41,7 +41,7 @@ lemma q1Bit_comp {m n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.Adj]
     (E : OrientedSubcube m n) (F : OrientedSubcube 1 m) :
     q1Bit G (E.comp F) = q1Bit (E.pullback G) F := by
   simp only [q1Bit, OrientedSubcube.comp, OrientedSubcube.pullback,
-    Function.Embedding.trans_apply, E.vertex_flip]
+    Function.Embedding.trans_apply, E.vertex_flip, SimpleGraph.comap_adj]
 
 lemma extQ1Mask_comp {m n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.Adj]
     (E : OrientedSubcube m n) (F : OrientedSubcube 1 m) (c : Fin m) :
@@ -49,11 +49,11 @@ lemma extQ1Mask_comp {m n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.Adj
   unfold extQ1Mask
   refine congrArg₂ (· + ·) (congrArg₂ (· + ·) ?_ ?_) ?_
   · exact ite_congr_prop (by
-      simp only [OrientedSubcube.comp, OrientedSubcube.pullback, E.vertex_flip])
+      simp only [OrientedSubcube.comp, OrientedSubcube.pullback, E.vertex_flip, SimpleGraph.comap_adj])
   · exact ite_congr_prop (by
-      simp only [OrientedSubcube.comp, OrientedSubcube.pullback, Function.Embedding.trans_apply, E.vertex_flip])
+      simp only [OrientedSubcube.comp, OrientedSubcube.pullback, Function.Embedding.trans_apply, E.vertex_flip, SimpleGraph.comap_adj])
   · exact ite_congr_prop (by
-      simp only [OrientedSubcube.comp, OrientedSubcube.pullback, Function.Embedding.trans_apply, E.vertex_flip])
+      simp only [OrientedSubcube.comp, OrientedSubcube.pullback, Function.Embedding.trans_apply, E.vertex_flip, SimpleGraph.comap_adj])
 
 /-! ## Bijection 1: `OrientedSubcube 4 n × OrientedSubcube 1 4` -/
 
@@ -484,20 +484,11 @@ theorem sum_oriented4_edgeCount {n : ℕ} {G : SimpleGraph (QVert n)} [Decidable
       ∑ F : OrientedSubcube 1 4,
         if G.Adj (E.comp F).base (flipCoord (E.comp F).base ((E.comp F).dirs 0)) then 1 else 0 := by
     intro E
-    have hE_le : E.pullback G ≤ hypercubeGraph 4 := by
-      intro x y hxy
-      rcases hG hxy with ⟨j, hj⟩
-      by_cases hm : ∃ i : Fin 4, E.dirs i = j
-      · rcases hm with ⟨i, rfl⟩
-        exact ⟨i, E.vertex_injective (by rw [E.vertex_flip, hj])⟩
-      · exfalso; push Not at hm
-        have h1 := congrFun hj j
-        rw [E.vertex_other y hm, flipCoord_apply_self, E.vertex_other x hm] at h1
-        cases hb : E.base j <;> simp [hb] at h1
+    have hE_le : E.pullback G ≤ hypercubeGraph 4 := pullback_le_hypercube E hG
     rw [edgeCount_eq_card_oriented1 hE_le, Finset.card_filter]
     refine Finset.sum_congr rfl fun F _ => ?_
     simp only [OrientedSubcube.comp, OrientedSubcube.pullback, Function.Embedding.trans_apply,
-      E.vertex_flip]
+      E.vertex_flip, SimpleGraph.comap_adj]
   simp_rw [heq_in]
   rw [← Fintype.sum_prod_type', Fintype.sum_equiv (compSubcube1Equiv n)
     (fun p => if G.Adj (p.1.comp p.2).base (flipCoord (p.1.comp p.2).base ((p.1.comp p.2).dirs 0)) then 1 else 0)

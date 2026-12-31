@@ -223,10 +223,6 @@ lemma unpackEntry_add_bias (spec : PackingSpec) (compact len : ℕ) (k : Fin spe
   · simp only [Int.ofNat_eq_natCast]; omega
   · omega
 
-lemma unpackEntry_add_bias_toNat (spec : PackingSpec) (compact len : ℕ) (k : Fin spec.dim) :
-    (unpackEntry spec compact len k + (spec.bias : ℤ)).toNat = unpackBiased spec compact len k.1 := by
-  rw [unpackEntry_add_bias, Int.toNat_natCast]
-
 private lemma unpackExtract_spec (cBase rBase len cur : ℕ) (rev : List ℕ) (qAcc sAcc : ℕ) :
     let res := unpackExtract cBase rBase len cur rev qAcc sAcc
     res.1 = ((List.range len).map (fun j => (cur / cBase ^ j) % cBase)).reverse ++ rev ∧

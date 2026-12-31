@@ -29,8 +29,6 @@ open TruthMines.Core.Verification.HypercubeMask
 
 open TruthMines.Core.Combinatorics.Hypercube
 
-open TruthMines.Results.HypercubeC6Turan
-
 /-- Global `F₂` row index for extending `E2 : OrientedSubcube 2 n` in direction `c`. -/
 noncomputable def f2RowOfExt {n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.Adj]
     (E2 : OrientedSubcube 2 n) (c : Fin n) : ℕ :=
@@ -295,7 +293,7 @@ lemma comap_hasB5InQ4_imp (g : AutQ 4) {K4 : SimpleGraph (QVert 4)}
   refine ⟨g.perm.symm j, g.perm.symm dA, g.perm.symm dB, g.perm.symm dC, g.apply u,
     g.perm.symm.injective.ne hAj, g.perm.symm.injective.ne hBj, g.perm.symm.injective.ne hCj,
     g.perm.symm.injective.ne hAB, g.perm.symm.injective.ne hAC, g.perm.symm.injective.ne hBC, ?_⟩
-  dsimp only [AutQ.comap] at h1 h2 h3 h4 h5
+  dsimp only [AutQ.comap, SimpleGraph.comap] at h1 h2 h3 h4 h5
   simp only [g.apply_flipCoord] at h1 h2 h3 h4 h5
   exact ⟨h1, h2, h3, h4, h5⟩
 
@@ -511,7 +509,7 @@ theorem two_mul_q4Q1Score_eq_sum_oriented1 (K : SimpleGraph (QVert 4)) [Decidabl
         (facetSubcube f).vertex (flipCoord v i) =
           flipCoord ((facetSubcube f).vertex v) ((facetSubcube f).dirs i) :=
       fun v i => (facetSubcube f).vertex_flip v i
-    dsimp only [q1Bit, extQ1Mask, OrientedSubcube.pullback, q4FacetEdgeSub1]
+    dsimp only [q1Bit, extQ1Mask, OrientedSubcube.pullback, q4FacetEdgeSub1, SimpleGraph.comap]
     simp only [Function.Embedding.trans_apply, hflip]
   have hrhs_eq :
       (∑ E1 : OrientedSubcube 1 4, ∑ cA : Fin 4, ∑ cB : Fin 4,
@@ -587,7 +585,7 @@ theorem q4Q1Score_autQ4_inv (g : AutQ 4) (K : SimpleGraph (QVert 4)) [DecidableR
         · simp [d0']
         · simp [d0', flipCoord_flipCoord]
       have hbit : q1Bit (g.comap K) E1 = q1Bit K E1' := by
-        simp only [q1Bit, AutQ.comap, hu, hv, hd0'_eq]
+        simp only [q1Bit, AutQ.comap, hu, hv, hd0'_eq, SimpleGraph.comap_adj]
         cases g.flip d0'
         · rfl
         · simp only [↓reduceIte]
@@ -598,7 +596,7 @@ theorem q4Q1Score_autQ4_inv (g : AutQ 4) (K : SimpleGraph (QVert 4)) [DecidableR
             if g.flip d0' then swapExt3 (extQ1Mask K E1' (g.perm.symm c))
             else extQ1Mask K E1' (g.perm.symm c) := by
         intro c
-        simp only [extQ1Mask, AutQ.comap, g.apply_flipCoord, hu, hd0'_eq, hd0'_def]
+        simp only [extQ1Mask, AutQ.comap, g.apply_flipCoord, hu, hd0'_eq, hd0'_def, SimpleGraph.comap_adj]
         cases g.flip d0'
         · simp only [Bool.false_eq_true, ↓reduceIte]
         · simp only [↓reduceIte, flipCoord_flipCoord]

@@ -10,8 +10,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.HypercubeC6Turan
 
-export TruthMines.Core.Combinatorics.Hypercube (QVert flipCoord hypercubeGraph hypercubeGraph_decidableRel
-  edgeCount edgeDensity)
+export TruthMines.Core.Combinatorics.Hypercube (QVert hypercubeGraph edgeDensity)
 
 /-- A graph `G` on `Qₙ` contains a 6-cycle `C₆`. -/
 def HasC6 {n : ℕ} (G : SimpleGraph (QVert n)) : Prop :=

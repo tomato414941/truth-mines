@@ -3,16 +3,13 @@ module
 public import TruthMines.Core.Combinatorics.Hypercube.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.CardEmbedding
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 
 /-!
 # Oriented subcubes of the finite hypercube
@@ -60,10 +57,6 @@ lemma flipCoord_ne_self {n : ℕ} (v : QVert n) (i : Fin n) :
   have h1 := congrFun h i
   rw [flipCoord_apply_self] at h1
   cases hv : v i <;> simp [hv] at h1
-
-lemma flipCoord_eq_iff {n : ℕ} (u v : QVert n) (i : Fin n) :
-    flipCoord u i = v ↔ flipCoord v i = u := by
-  constructor <;> (intro h; rw [← h, flipCoord_flipCoord])
 
 lemma flipCoord_unique {n : ℕ} {u v : QVert n} {i j : Fin n}
     (hi : v = flipCoord u i) (hj : v = flipCoord u j) : i = j := by
@@ -189,15 +182,13 @@ lemma OrientedSubcube.vertex_false {k n : ℕ} (E : OrientedSubcube k n) :
 
 /-- Pullback of a graph `G` on `Qₙ` along an oriented `k`-subcube embedding `E`. -/
 noncomputable def OrientedSubcube.pullback {k n : ℕ} (G : SimpleGraph (QVert n))
-    (E : OrientedSubcube k n) : SimpleGraph (QVert k) where
-  Adj x y := G.Adj (E.vertex x) (E.vertex y)
-  symm := ⟨fun _ _ h => G.adj_symm h⟩
-  loopless := ⟨fun _ h => G.loopless.irrefl _ h⟩
+    (E : OrientedSubcube k n) : SimpleGraph (QVert k) :=
+  G.comap E.vertex
 
 /-- Canonical `DecidableRel` instance for pulling back a decidable graph along an oriented subcube. -/
 noncomputable instance OrientedSubcube.pullback_decidableRel {k n : ℕ} (G : SimpleGraph (QVert n))
     [DecidableRel G.Adj] (E : OrientedSubcube k n) : DecidableRel (E.pullback G).Adj :=
-  fun x y => inferInstanceAs (Decidable (G.Adj (E.vertex x) (E.vertex y)))
+  SimpleGraph.instDecidableComapAdj E.vertex G
 
 /-- Pulling back a subgraph `G ≤ Qₙ` along an oriented `k`-subcube yields a subgraph of `Qₖ`. -/
 theorem pullback_le_hypercube {k n : ℕ} (E : OrientedSubcube k n)
@@ -315,6 +306,6 @@ lemma OrientedSubcube.comp_pullback {k m n : ℕ}
     (G : SimpleGraph (QVert n)) (E : OrientedSubcube m n) (F : OrientedSubcube k m) :
     (E.comp F).pullback G = F.pullback (E.pullback G) := by
   ext x y
-  simp only [OrientedSubcube.pullback, OrientedSubcube.comp_vertex]
+  simp only [OrientedSubcube.pullback, OrientedSubcube.comp_vertex, SimpleGraph.comap_adj]
 
 end TruthMines.Core.Combinatorics.Hypercube
