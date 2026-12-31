@@ -141,32 +141,68 @@ theorem exists_unique_primitive_of_simplyConnected [SimplyConnectedSpace M]
 
 /-- **Global Exactness of `C¹` Closed `1`-Forms on Simply Connected Manifolds**:
 On any simply connected boundaryless smooth manifold `M`, every `C¹` closed `1`-form `ω` admits a
-global differentiable primitive `f` with `mfderiv I 𝓘(ℝ, ℝ) f x = ω x` everywhere. -/
+global `C²` primitive `f` (`ContMDiff I 𝓘(ℝ, ℝ) 2 f`) with `mfderiv I 𝓘(ℝ, ℝ) f x = ω x` everywhere. -/
 theorem exists_primitive_of_simplyConnected_C1 [SimplyConnectedSpace M]
     {ω : (x : M) → TangentSpace I x →L[ℝ] ℝ}
     (hω : IsSmoothOneForm I 1 ω) (hclosed : IsClosedOneForm I ω) :
-    ∃ f : M → ℝ, MDifferentiable I 𝓘(ℝ, ℝ) f ∧ ∀ x : M, mfderiv I 𝓘(ℝ, ℝ) f x = ω x := by
+    ∃ f : M → ℝ, ContMDiff I 𝓘(ℝ, ℝ) 2 f ∧ ∀ x : M, mfderiv I 𝓘(ℝ, ℝ) f x = ω x := by
   obtain ⟨x₀⟩ := PathConnectedSpace.nonempty (X := M)
   let S := manifoldLocallyExactSystem hω hclosed
   have hper : S.periodHom x₀ = 1 := S.periodHom_eq_one_of_simplyConnected x₀
   let F : M → ℝ := S.globalPrimitive x₀
-  have hderiv : ∀ x : M, HasMFDerivAt I 𝓘(ℝ, ℝ) F x (ω x) := by
+  have hloc : ∀ x : M, ∃ (U : Set M) (f : M → ℝ) (c : ℝ),
+      IsOpen U ∧ x ∈ U ∧ ContMDiffOn I 𝓘(ℝ, ℝ) 2 f U ∧
+      (∀ y ∈ U, HasMFDerivAt I 𝓘(ℝ, ℝ) f y (ω y)) ∧ ∀ y ∈ U, F y = f y + c := by
     intro x
-    obtain ⟨U, f, hU_open, hU_pc, hxU, hf_deriv⟩ :=
+    obtain ⟨U, f, hU_open, hU_pc, hxU, hf_c2, hf_deriv⟩ :=
       exists_localPrimitive_of_isClosedOneForm hω hclosed x
-    have hFeq : ∀ y ∈ U, F y = f y + (F x - f x) :=
-      S.globalPrimitive_eq_local_add_const hper ⟨hU_open, hf_deriv⟩ Set.Subset.rfl hU_pc hxU
-    have hev : F =ᶠ[𝓝 x] fun y => f y + (F x - f x) :=
-      Filter.eventually_of_mem (hU_open.mem_nhds hxU) hFeq
-    have hconst : HasMFDerivAt I 𝓘(ℝ, ℝ) (fun _ : M => F x - f x) x
-        (0 : TangentSpace I x →L[ℝ] ℝ) := hasMFDerivAt_const (F x - f x) x
-    have hsum : HasMFDerivAt I 𝓘(ℝ, ℝ) (fun y => f y + (F x - f x)) x
+    exact ⟨U, f, F x - f x, hU_open, hxU, hf_c2, hf_deriv,
+      S.globalPrimitive_eq_local_add_const hper ⟨hU_open, hf_deriv⟩ Set.Subset.rfl hU_pc hxU⟩
+  refine ⟨F, ?_, ?_⟩
+  · intro x
+    obtain ⟨U, f, c, hU_open, hxU, hf_c2, _, hFeq⟩ := hloc x
+    have hev : F =ᶠ[𝓝 x] fun y => f y + c := Filter.eventually_of_mem (hU_open.mem_nhds hxU) hFeq
+    have hf_at : ContMDiffAt I 𝓘(ℝ, ℝ) 2 (fun y => f y + c) x :=
+      (hf_c2.contMDiffAt (hU_open.mem_nhds hxU)).add contMDiffAt_const
+    exact (hf_at.congr_of_eventuallyEq hev).contMDiffWithinAt
+  · intro x
+    obtain ⟨U, f, c, hU_open, hxU, _, hf_deriv, hFeq⟩ := hloc x
+    have hev : F =ᶠ[𝓝 x] fun y => f y + c := Filter.eventually_of_mem (hU_open.mem_nhds hxU) hFeq
+    have hconst : HasMFDerivAt I 𝓘(ℝ, ℝ) (fun _ : M => c) x (0 : TangentSpace I x →L[ℝ] ℝ) :=
+      hasMFDerivAt_const c x
+    have hsum : HasMFDerivAt I 𝓘(ℝ, ℝ) (fun y => f y + c) x
         (ω x + (0 : TangentSpace I x →L[ℝ] ℝ)) := (hf_deriv x hxU).add hconst
     rw [add_zero] at hsum
-    exact hsum.congr_of_eventuallyEq hev
-  exact ⟨F, fun x => (hderiv x).mdifferentiableAt, fun x => (hderiv x).mfderiv⟩
+    exact (hsum.congr_of_eventuallyEq hev).mfderiv
 
 end SimplyConnectedManifold
+
+section SimplyConnectedSmoothForm
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
+
+/-- **Global Exactness of Closed `CoefficientSmoothForm E M ℝ 1` on Simply Connected Manifolds**:
+Every closed smooth real-valued `1`-form `α : CoefficientSmoothForm E M ℝ 1`
+(`α.exteriorDerivative.field = 0`) on a simply connected smooth manifold `M` admits a smooth global
+primitive `f : M → ℝ` whose differential equals `α`. -/
+theorem exists_primitive_of_simplyConnected_coefficientSmoothForm [SimplyConnectedSpace M]
+    (α : TruthMines.Core.Geometry.Hodge.CoefficientSmoothForm E M ℝ 1)
+    (hclosed : α.exteriorDerivative.field = 0) :
+    ∃ f : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) (⊤ : ℕ∞) f ∧
+      toAltOneFormField (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) f) = α.field := by
+  have hsm : IsSmoothOneForm 𝓘(ℝ, E) (⊤ : ℕ∞) (fromAltOneFormField α.field) :=
+    (isSmoothOneForm_iff_mem_coefficientSmoothFormSubmodule _).mpr
+      (by simp [toAltOneFormField_fromAltOneFormField])
+  have hcl : IsClosedOneForm 𝓘(ℝ, E) (fromAltOneFormField α.field) :=
+    (isClosedOneForm_iff_exteriorDerivative_eq_zero α).mpr hclosed
+  obtain ⟨f, hf_sm, hf_deriv⟩ := exists_primitive_of_simplyConnected hsm hcl
+  refine ⟨f, hf_sm, ?_⟩
+  funext x
+  rw [← toAltOneFormField_fromAltOneFormField α.field]
+  exact congrArg (fun g => toAltOneFormField g x) (funext hf_deriv)
+
+end SimplyConnectedSmoothForm
 
 section OpenSetNormedSpace
 
@@ -337,7 +373,7 @@ theorem openPathIntegral_eq_integral {U : Set E} (hU : IsOpen U) {ω : E → E �
     simp only [a, Nat.lt_succ_of_lt hk_lt, Nat.succ_lt_succ hk_lt, dite_true] at hs
     exact ⟨le_trans (unitInterval.nonneg _) hs.1, le_trans hs.2 (unitInterval.le_one _)⟩
 
-/-- Agreement of `openPathIntegral` with Mathlib'''s `curveIntegral` (`∫ᶜ x in γ.map Subtype.val, ω x`)
+/-- Agreement of `openPathIntegral` with Mathlib's `curveIntegral` (`∫ᶜ x in γ.map Subtype.val, ω x`)
 along any `C¹` curve `Γ : ℝ → E` in `U` representing the path `γ`. -/
 theorem openPathIntegral_eq_curveIntegral {U : Set E} (hU : IsOpen U) {ω : E → E →L[ℝ] ℝ}
     (hω : ContDiffOn ℝ 1 ω U) (hclosed : ∀ x ∈ U, extDeriv (toAltOneForm ω) x = 0)

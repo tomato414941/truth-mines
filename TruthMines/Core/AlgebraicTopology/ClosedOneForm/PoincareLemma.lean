@@ -30,14 +30,14 @@ exterior derivative `extDeriv` and the converse that every exact `C¹` `1`-form 
 * `extDeriv_toAltOneForm_eq_zero_of_hasFDerivAt`: converse — every exact differentiable `1`-form
   is closed (`d(df) = 0`).
 * `hasFDerivAt_curveIntegral_segment_of_starConvex`, `contDiffOn_curveIntegral_segment_of_starConvex`,
-  `contDiffOn_infty_curveIntegral_segment_of_starConvex`: star-shaped extension of Mathlib'''s
+  `contDiffOn_infty_curveIntegral_segment_of_starConvex`: star-shaped extension of Mathlib's
   convex segment integral `fun x => ∫ᶜ y in Path.segment x₀ x, ω y` on any star-shaped open subset
   `U` of an arbitrary real normed space `E`, proving `HasFDerivAt` and `C^{n+1}` / `C^∞` regularity.
 * `poincareLemma_starConvex`, `poincareLemma_convex`, `poincareLemma_ball`, and
   `poincareLemma_altOneForm_starConvex`: packaged exactness statements in both continuous-linear-map
   and `ContinuousAlternatingMap` (`extDeriv`) form.
-* `isLocallyConstant_sub_of_hasFDerivAt` and `exists_const_sub_of_hasFDerivAt`: any two primitives
-  of the same `1`-form on a connected open set differ by a constant.
+* `isLocallyConstant_sub_of_hasFDerivAt`: any two primitives of the same `1`-form on an open set
+  differ by a locally constant function (complementing Mathlib's `IsOpen.exists_eq_add_of_fderiv_eq`).
 -/
 
 set_option autoImplicit false
@@ -185,7 +185,7 @@ section RadialPoincare
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Express Mathlib'''s segment curve integral `∫ᶜ y in Path.segment x₀ x, ω y` explicitly as the
+/-- Express Mathlib's segment curve integral `∫ᶜ y in Path.segment x₀ x, ω y` explicitly as the
 radial interval integral `∫ t in 0..1, ω (x₀ + t • (x - x₀)) (x - x₀)`. -/
 private lemma curveIntegral_segment_eq_radial (ω : E → E →L[ℝ] ℝ) (x₀ x : E) :
     ∫ᶜ y in Path.segment x₀ x, ω y = ∫ t in (0 : ℝ)..1, ω (x₀ + t • (x - x₀)) (x - x₀) := by
@@ -417,7 +417,7 @@ theorem contDiffOn_curveIntegral_segment_of_starConvex
     fun h => (WithTop.coe_ne_top h).elim, ?_⟩
   exact hω.congr fun x hx => (hfd x hx).fderiv
 
-/-- Smoothness (`C^∞`) of `radialPrimitive`: if `ω` is smooth (`C^∞`) and closed on a star-shaped
+/-- Smoothness (`C^∞`) of the segment curve integral: if `ω` is smooth (`C^∞`) and closed on a star-shaped
 open set `U`, then `(fun y => ∫ᶜ z in Path.segment x₀ y, ω z)` is `C^∞` on `U`. -/
 theorem contDiffOn_infty_curveIntegral_segment_of_starConvex
     {U : Set E} (hU : IsOpen U) {x₀ : E} (hstar : StarConvex ℝ x₀ U)
@@ -443,7 +443,7 @@ theorem poincareLemma_starConvex
     curveIntegral_segment_self ω x₀,
     fun _ hx => hasFDerivAt_curveIntegral_segment_of_starConvex hU hstar (hω.of_le (by simp)) hclosed hx⟩
 
-/-- **Poincaré Lemma on Convex Open Sets** (smooth regularity upgrade of Mathlib'''s
+/-- **Poincaré Lemma on Convex Open Sets** (smooth regularity upgrade of Mathlib's
 `Convex.exists_forall_hasFDerivAt_of_fderiv_symmetric`): every smooth closed `1`-form on a convex
 open subset `U` of a real normed space `E` has a `C^∞` primitive on `U`. -/
 theorem poincareLemma_convex
@@ -462,7 +462,7 @@ theorem poincareLemma_convex
         hω.congr fun x hx => (hf x hx).fderiv⟩
   exact ⟨f, hf_sm, hf⟩
 
-/-- **Poincaré Lemma on Open Balls** (derived from Mathlib'''s
+/-- **Poincaré Lemma on Open Balls** (derived from Mathlib's
 `Convex.exists_forall_hasFDerivAt_of_fderiv_symmetric`): every smooth closed `1`-form on
 `Metric.ball x₀ r` in a real normed space `E` has a smooth primitive vanishing at `x₀`. -/
 theorem poincareLemma_ball
@@ -523,22 +523,6 @@ theorem isLocallyConstant_sub_of_hasFDerivAt
     ((hf₁ y (hball hy)).sub (hf₂ y (hball hy))).differentiableAt.differentiableWithinAt
   exact (convex_ball p.1 r).is_const_of_fderivWithin_eq_zero hdiff hzero
     hq (Metric.mem_ball_self hr)
-
-/-- Any two primitives of the same `1`-form on a connected open set `U` differ by a constant. -/
-theorem exists_const_sub_of_hasFDerivAt
-    {U : Set E} (hU : IsOpen U) (hconn : IsPreconnected U) {ω : E → E →L[ℝ] ℝ} {f₁ f₂ : E → ℝ}
-    (hf₁ : ∀ x ∈ U, HasFDerivAt f₁ (ω x) x) (hf₂ : ∀ x ∈ U, HasFDerivAt f₂ (ω x) x) :
-    ∃ c : ℝ, ∀ x ∈ U, f₁ x - f₂ x = c := by
-  by_cases hne : U.Nonempty
-  · rcases hne with ⟨x₀, hx₀⟩
-    refine ⟨f₁ x₀ - f₂ x₀, fun x hx => ?_⟩
-    have hlc := isLocallyConstant_sub_of_hasFDerivAt hU hf₁ hf₂
-    have hpre : IsPreconnected (Set.univ : Set U) :=
-      (isPreconnected_iff_preconnectedSpace.mp hconn).isPreconnected_univ
-    exact hlc.apply_eq_of_isPreconnected hpre (Set.mem_univ ⟨x, hx⟩) (Set.mem_univ ⟨x₀, hx₀⟩)
-  · rw [Set.not_nonempty_iff_eq_empty] at hne
-    subst hne
-    exact ⟨0, fun _ hx => hx.elim⟩
 
 end Uniqueness
 

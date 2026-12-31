@@ -7,6 +7,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import TruthMines.Core.AlgebraicTopology.ClosedOneForm.LocallyExact
 public import TruthMines.Core.AlgebraicTopology.ClosedOneForm.PoincareLemma
+public import TruthMines.Core.Geometry.Hodge.ChernWeil.SmoothForm
 
 /-!
 # Closed 1-Forms, Local Exactness, Line Integrals, and Periods on Smooth Manifolds
@@ -15,9 +16,14 @@ This module develops closed and exact `1`-forms on boundaryless smooth manifolds
 arbitrary real normed spaces (J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., GTM 218,
 Springer, 2013, Chapter 11: Theorem 11.39, Theorem 11.42, Corollary 11.50).
 
-A `1`-form (covector field) on a manifold `M` with model `I : ModelWithCorners ℝ E H` is represented
-directly as a dependent section `ω : (x : M) → TangentSpace I x →L[ℝ] ℝ`, matching the exact
-codomain of Mathlib's `mvfderiv I f x` and `mfderiv I 𝓘(ℝ, ℝ) f x`.
+A `1`-form (covector field) on a boundaryless manifold `M` with model `I : ModelWithCorners ℝ E H`
+(`[I.Boundaryless]`) is represented directly as a dependent section
+`ω : (x : M) → TangentSpace I x →L[ℝ] ℝ`, matching the exact codomain of Mathlib's
+`mfderiv I 𝓘(ℝ, ℝ) f x`. This covector-field presentation handles arbitrary boundaryless models `I`
+and finite regularity `C^n` (`1 ≤ n ≤ ∞`). When `I = 𝓘(ℝ, E)` and `n = ∞`, Section
+`SmoothFormBridge` establishes the canonical equivalence with `TruthMines.Core.Geometry.Hodge`'s
+`CoefficientFormField E M ℝ 1`, `chartForm`, `coefficientSmoothFormSubmodule E M ℝ 1`, and
+`CoefficientSmoothForm.exteriorDerivative`.
 
 ## Main Definitions and Results
 
@@ -52,26 +58,28 @@ open scoped Manifold Topology
 section ManifoldDefs
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
 /-- Coordinate pullback of a `1`-form `ω : (x : M) → TangentSpace I x →L[ℝ] ℝ` along the inverse
-of the extended chart at `p : M`. -/
-noncomputable def chartOneForm (I : ModelWithCorners ℝ E H)
+of the extended chart at `p : M` on a boundaryless manifold (`[I.Boundaryless]`). -/
+noncomputable def chartOneForm (I : ModelWithCorners ℝ E H) [I.Boundaryless]
     (ω : (x : M) → TangentSpace I x →L[ℝ] ℝ) (p : M) (y : E) : E →L[ℝ] ℝ :=
   (ω ((extChartAt I p).symm y)).comp
     ((mfderiv 𝓘(ℝ, E) I (extChartAt I p).symm y).comp
       (NormedSpace.fromTangentSpace y).symm.toContinuousLinearMap)
 
-/-- A `1`-form `ω` is `C^n` on `M` if its pullback into every extended chart is `C^n` on the
-chart target. -/
-def IsSmoothOneForm (I : ModelWithCorners ℝ E H) (n : WithTop ℕ∞)
+/-- A `1`-form `ω` on a boundaryless manifold `M` is `C^n` if its pullback into every extended
+chart is `C^n` on the chart target. -/
+def IsSmoothOneForm (I : ModelWithCorners ℝ E H) [I.Boundaryless] (n : WithTop ℕ∞)
     (ω : (x : M) → TangentSpace I x →L[ℝ] ℝ) : Prop :=
   ∀ p : M, ContDiffOn ℝ n (chartOneForm I ω p) (extChartAt I p).target
 
-/-- A `1`-form `ω` on `M` is closed if its coordinate pullback in every extended chart has
-vanishing exterior derivative `extDeriv`. -/
-def IsClosedOneForm (I : ModelWithCorners ℝ E H)
+/-- A `1`-form `ω` on a boundaryless manifold `M` is closed if its coordinate pullback in every
+extended chart has vanishing exterior derivative `extDeriv`. Note that Mathlib's `extDeriv`
+defaults to `0` at points where the coordinate pullback is not differentiable, so `IsClosedOneForm`
+is mathematically meaningful alongside `IsSmoothOneForm I n ω` for `1 ≤ n`. -/
+def IsClosedOneForm (I : ModelWithCorners ℝ E H) [I.Boundaryless]
     (ω : (x : M) → TangentSpace I x →L[ℝ] ℝ) : Prop :=
   ∀ p : M, ∀ y ∈ (extChartAt I p).target, extDeriv (toAltOneForm (chartOneForm I ω p)) y = 0
 
@@ -399,12 +407,14 @@ theorem exists_smooth_localPrimitive_of_isClosedOneForm
 
 /-- **Local Exactness of Closed `C¹` `1`-Forms** (Lee, Corollary 11.50, `C¹` version):
 Every point `p ∈ M` has an open path-connected neighborhood `U` on which a `C¹` closed `1`-form
-admits a local primitive `f` (`HasMFDerivAt I 𝓘(ℝ, ℝ) f x (ω x)` on `U`). -/
+admits a `C²` local primitive `f` (`ContMDiffOn I 𝓘(ℝ, ℝ) 2 f U` and
+`HasMFDerivAt I 𝓘(ℝ, ℝ) f x (ω x)` on `U`). -/
 theorem exists_localPrimitive_of_isClosedOneForm
     {ω : (x : M) → TangentSpace I x →L[ℝ] ℝ}
     (hω : IsSmoothOneForm I 1 ω) (hclosed : IsClosedOneForm I ω) (p : M) :
     ∃ (U : Set M) (f : M → ℝ),
       IsOpen U ∧ IsPathConnected U ∧ p ∈ U ∧
+      ContMDiffOn I 𝓘(ℝ, ℝ) 2 f U ∧
       ∀ x ∈ U, HasMFDerivAt I 𝓘(ℝ, ℝ) f x (ω x) := by
   let c := extChartAt I p
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp (isOpen_extChartAt_target p) (c p) (mem_extChartAt_target p)
@@ -456,7 +466,22 @@ theorem exists_localPrimitive_of_isClosedOneForm
       ext v
       exact oneForm_comp_mfderiv_extChartAt_symm_comp_mfderiv_extChartAt ω hx.1 v
     exact hL ▸ hcomp
-  exact ⟨U, f, hU_open, hU_pconn, hpU, hf_deriv⟩
+  have hg_c2 : ContDiffOn ℝ 2 g (Metric.ball (c p) r) := by
+    have hiff := contDiffOn_succ_iff_fderiv_of_isOpen (𝕜 := ℝ) (f := g) (n := (1 : ℕ∞)) (s := Metric.ball (c p) r) Metric.isOpen_ball
+    have h11 : ((1 : ℕ∞) + 1 : WithTop ℕ∞) = 2 := by norm_cast
+    rw [← h11]
+    refine hiff.mpr ⟨fun y hy => (hg_fd y hy).differentiableAt.differentiableWithinAt,
+      fun h => (WithTop.coe_ne_top h).elim, ?_⟩
+    exact hω_ball.congr fun y hy => (hg_fd y hy).fderiv
+  have hf_c2 : ContMDiffOn I 𝓘(ℝ, ℝ) 2 f U := by
+    intro x hx
+    have hcx : c x ∈ Metric.ball (c p) r := hx.2
+    have hg_at : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, ℝ) 2 g (c x) :=
+      contMDiffAt_iff_contDiffAt.mpr (hg_c2.contDiffAt (Metric.isOpen_ball.mem_nhds hcx))
+    have hc_at : ContMDiffAt I 𝓘(ℝ, E) 2 c x :=
+      (contMDiffAt_extChartAt' (I := I) (n := (⊤ : ℕ∞)) (by simpa [c] using hx.1)).of_le (by simp)
+    exact (hg_at.comp x hc_at).contMDiffWithinAt
+  exact ⟨U, f, hU_open, hU_pconn, hpU, hf_c2, hf_deriv⟩
 
 end ManifoldCharts
 
@@ -475,7 +500,7 @@ noncomputable def manifoldLocallyExactSystem
   IsLocalPrimitive U f := IsOpen U ∧ ∀ x ∈ U, HasMFDerivAt I 𝓘(ℝ, ℝ) f x (ω x)
   isOpen_of_isLocalPrimitive h := h.1
   exists_local x := by
-    obtain ⟨U, f, hU, _, hxU, hf⟩ := exists_localPrimitive_of_isClosedOneForm hω hclosed x
+    obtain ⟨U, f, hU, _, hxU, _, hf⟩ := exists_localPrimitive_of_isClosedOneForm hω hclosed x
     exact ⟨U, f, hxU, hU, hf⟩
   locallyConstant_sub hU hV :=
     isLocallyConstant_sub_of_hasMFDerivAt (hU.1.inter hV.1)
@@ -809,5 +834,140 @@ theorem isExact_iff_pathIndependent [PathConnectedSpace M]
     x₀).symm
 
 end ManifoldPeriods
+
+
+section SmoothFormBridge
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+
+/-- Convert a covector field `ω : (x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ` to a real-valued
+`1`-form field `TruthMines.Core.Geometry.Hodge.CoefficientFormField E M ℝ 1`. -/
+noncomputable def toAltOneFormField
+    (ω : (x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ) :
+    TruthMines.Core.Geometry.Hodge.CoefficientFormField E M ℝ 1 :=
+  fun x => ContinuousAlternatingMap.ofSubsingleton ℝ E ℝ (0 : Fin 1) (ω x)
+
+/-- Convert a real-valued `1`-form field `TruthMines.Core.Geometry.Hodge.CoefficientFormField E M ℝ 1`
+to a covector field `(x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ`. -/
+noncomputable def fromAltOneFormField
+    (α : TruthMines.Core.Geometry.Hodge.CoefficientFormField E M ℝ 1) :
+    (x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ :=
+  fun x =>
+    (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ) (0 : Fin 1)).symm (α x)
+
+@[simp]
+lemma toAltOneFormField_apply (ω : (x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ)
+    (x : M) (v : Fin 1 → E) :
+    toAltOneFormField ω x v = ω x (v 0) :=
+  rfl
+
+@[simp]
+lemma fromAltOneFormField_apply
+    (α : TruthMines.Core.Geometry.Hodge.CoefficientFormField E M ℝ 1) (x : M) (v : E) :
+    fromAltOneFormField α x v = α x (fun _ => v) :=
+  rfl
+
+@[simp]
+lemma fromAltOneFormField_toAltOneFormField (ω : (x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ) :
+    fromAltOneFormField (toAltOneFormField ω) = ω := by
+  funext x
+  ext v
+  rfl
+
+@[simp]
+lemma toAltOneFormField_fromAltOneFormField
+    (α : TruthMines.Core.Geometry.Hodge.CoefficientFormField E M ℝ 1) :
+    toAltOneFormField (fromAltOneFormField α) = α := by
+  funext x
+  ext v
+  have hv : (fun _ : Fin 1 => v 0) = v := funext fun i => by rw [Fin.eq_zero i]
+  change α x (fun _ => v 0) = α x v
+  rw [hv]
+
+/-- For `I = 𝓘(ℝ, E)`, the alternating chart pullback `toAltOneForm (chartOneForm 𝓘(ℝ, E) ω p)`
+agrees identically with `TruthMines.Core.Geometry.Hodge.chartForm (toAltOneFormField ω) p`. -/
+theorem toAltOneForm_chartOneForm_eq_chartForm
+    (ω : (x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ) (p : M) :
+    toAltOneForm (chartOneForm 𝓘(ℝ, E) ω p) =
+      TruthMines.Core.Geometry.Hodge.chartForm (toAltOneFormField ω) p := by
+  funext y
+  ext v
+  rfl
+
+/-- For `I = 𝓘(ℝ, E)`, smoothness (`IsSmoothOneForm 𝓘(ℝ, E) (⊤ : ℕ∞)`) is equivalent to membership
+in `TruthMines.Core.Geometry.Hodge.coefficientSmoothFormSubmodule E M ℝ 1`. -/
+theorem isSmoothOneForm_iff_mem_coefficientSmoothFormSubmodule
+    (ω : (x : M) → TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ) :
+    IsSmoothOneForm 𝓘(ℝ, E) (⊤ : ℕ∞) ω ↔
+      toAltOneFormField ω ∈ TruthMines.Core.Geometry.Hodge.coefficientSmoothFormSubmodule E M ℝ 1 := by
+  let e := ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ) (0 : Fin 1)
+  have htarget : ∀ p : M, (extChartAt 𝓘(ℝ, E) p).target = (chartAt E p).target := fun p => by
+    simp [extChartAt]
+  constructor
+  · intro h p
+    have hcomp : ContDiffOn ℝ (⊤ : ℕ∞) (fun y => e (chartOneForm 𝓘(ℝ, E) ω p y)) (chartAt E p).target :=
+      e.toContinuousLinearEquiv.toContinuousLinearMap.contDiff.comp_contDiffOn
+        (by simpa [htarget p] using h p)
+    have heq : (fun y => e (chartOneForm 𝓘(ℝ, E) ω p y)) =
+        TruthMines.Core.Geometry.Hodge.chartForm (toAltOneFormField ω) p :=
+      toAltOneForm_chartOneForm_eq_chartForm ω p
+    simpa [heq] using hcomp
+  · intro h p
+    have hcomp : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun y => e.symm (TruthMines.Core.Geometry.Hodge.chartForm (toAltOneFormField ω) p y))
+        (chartAt E p).target :=
+      e.symm.toContinuousLinearEquiv.toContinuousLinearMap.contDiff.comp_contDiffOn (h p)
+    have heq : (fun y => e.symm (TruthMines.Core.Geometry.Hodge.chartForm (toAltOneFormField ω) p y)) =
+        chartOneForm 𝓘(ℝ, E) ω p := by
+      rw [← toAltOneForm_chartOneForm_eq_chartForm ω p]
+      exact fromAltOneForm_toAltOneForm (chartOneForm 𝓘(ℝ, E) ω p)
+    simpa [htarget p, heq] using hcomp
+
+/-- For a smooth real-valued `1`-form `α : CoefficientSmoothForm E M ℝ 1` on a smooth manifold
+modeled on `𝓘(ℝ, E)`, closedness `IsClosedOneForm 𝓘(ℝ, E) (fromAltOneFormField α.field)` is
+equivalent to vanishing of `TruthMines.Core.Geometry.Hodge`'s intrinsic exterior derivative
+`α.exteriorDerivative.field = 0`. -/
+theorem isClosedOneForm_iff_exteriorDerivative_eq_zero [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
+    (α : TruthMines.Core.Geometry.Hodge.CoefficientSmoothForm E M ℝ 1) :
+    IsClosedOneForm 𝓘(ℝ, E) (fromAltOneFormField α.field) ↔ α.exteriorDerivative.field = 0 := by
+  have htarget : ∀ p : M, (extChartAt 𝓘(ℝ, E) p).target = (chartAt E p).target := fun p => by
+    simp [extChartAt]
+  have hchart : ∀ p : M,
+      toAltOneForm (chartOneForm 𝓘(ℝ, E) (fromAltOneFormField α.field) p) =
+        TruthMines.Core.Geometry.Hodge.chartForm α.field p := fun p => by
+    rw [toAltOneForm_chartOneForm_eq_chartForm, toAltOneFormField_fromAltOneFormField]
+  constructor
+  · intro hclosed
+    funext p
+    ext v
+    let y : E := chartAt E p p
+    have hy : y ∈ (chartAt E p).target := (chartAt E p).map_source (mem_chart_source E p)
+    have h0 : TruthMines.Core.Geometry.Hodge.chartForm α.exteriorDerivative.field p y = 0 := by
+      change TruthMines.Core.Geometry.Hodge.chartForm
+        (TruthMines.Core.Geometry.Hodge.exteriorDerivativeField α) p y = 0
+      rw [TruthMines.Core.Geometry.Hodge.chartForm_exteriorDerivativeField α p hy, ← hchart p]
+      exact hclosed p y (by simpa [htarget p] using hy)
+    let w : Fin 2 → E := fun i => mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E p : M → E) p (v i)
+    have h0w : TruthMines.Core.Geometry.Hodge.chartForm α.exteriorDerivative.field p y w = 0 := by
+      simp [h0]
+    rw [TruthMines.Core.Geometry.Hodge.chartForm_apply] at h0w
+    have hinv : (chartAt E p).symm y = p := (chartAt E p).left_inv (mem_chart_source E p)
+    have hcomp : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ((chartAt E p).symm : E → M) y).comp
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E p : M → E) p) = ContinuousLinearMap.id ℝ E :=
+      mfderiv_extChartAt_symm_comp_mfderiv_extChartAt (I := 𝓘(ℝ, E)) (mem_extChartAt_source p)
+    have hvec : (fun i => mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ((chartAt E p).symm : E → M) y (w i)) = v := by
+      funext i
+      exact congrArg (fun L => L (v i)) hcomp
+    rw [hvec, hinv] at h0w
+    exact h0w
+  · intro hd p y hy
+    have hy' : y ∈ (chartAt E p).target := by simpa [htarget p] using hy
+    have hd' : TruthMines.Core.Geometry.Hodge.exteriorDerivativeField α = 0 := hd
+    rw [hchart p, ← TruthMines.Core.Geometry.Hodge.chartForm_exteriorDerivativeField α p hy', hd']
+    ext v
+    rfl
+
+end SmoothFormBridge
 
 end TruthMines.Core.AlgebraicTopology.ClosedOneForm
