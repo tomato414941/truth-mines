@@ -383,7 +383,7 @@ private noncomputable def elemHeight [Fintype α] (x : α) : ℕ :=
 
 private theorem elemHeight_cast [Fintype α] (x : α) :
     (elemHeight x : ℕ∞) = (Set.Iic x).chainHeight (· ≤ ·) :=
-  ENat.coe_toNat (Set.chainHeight_ne_top_of_finite (Set.Iic x) (· ≤ ·) (Set.toFinite _))
+  ENat.natCast_toNat (Set.chainHeight_ne_top_of_finite (Set.Iic x) (· ≤ ·) (Set.toFinite _))
 
 private theorem one_le_elemHeight [Fintype α] (x : α) : 1 ≤ elemHeight x := by
   have h1 : (1 : ℕ∞) ≤ (Set.Iic x).chainHeight (· ≤ ·) :=
