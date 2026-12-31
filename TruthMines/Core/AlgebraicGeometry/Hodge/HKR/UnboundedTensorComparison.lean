@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
 On each chart the HKR map is a homotopy equivalence before tensoring, so it survives tensoring with every unbounded coefficient, with no flatness assumption. -/
 @[expose] public noncomputable section
 namespace TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.KernelAction
-open CategoryTheory CategoryTheory.Limits HomologicalComplex AlgebraicGeometry Opposite GlobalHKR ZariskiHKR SignedBar
+open CategoryTheory CategoryTheory.Limits HomologicalComplex _root_.AlgebraicGeometry Opposite GlobalHKR ZariskiHKR SignedBar
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

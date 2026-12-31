@@ -129,7 +129,7 @@ def dualPresheaf (h : ∀ ⦃U V : Cᵒᵖ⦄ (e : U ⟶ V), IsIso (comparison M
     intro x
     exact dualMove_comp M e g x
 
-open AlgebraicGeometry
+open _root_.AlgebraicGeometry
 
 variable {X S : Scheme.{w}} (f : X ⟶ S)
 

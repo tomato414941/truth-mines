@@ -77,7 +77,7 @@ variable {X S : Scheme.{u}} (f : X ⟶ S) (e : Spec (.of R) ≅ S)
 /-- The open chart of the geometric fiber square associated to an affine chart
 of the source. Its whole spectrum is used; no rectangular basis for the square is assumed. -/
 def diagonalSquareChart : Spec (.of (Envelope R A)) ⟶ pullback f f :=
-  (AlgebraicGeometry.pullbackSpecIso R A A).inv ≫
+  (_root_.AlgebraicGeometry.pullbackSpecIso R A A).inv ≫
     pullback.map _ _ f f j j e.hom hj.symm hj.symm
 
 instance [IsOpenImmersion j] : IsOpenImmersion (diagonalSquareChart R A f e j hj) := by
@@ -108,7 +108,7 @@ theorem diagonalSquareChart_comm :
       pullback.map _ _ f f j j e.hom hj.symm hj.symm =
         j ≫ pullback.diagonal f := by
     apply pullback.hom_ext <;> simp
-  rw [AlgebraicGeometry.diagonal_SpecMap, Category.assoc] at h
+  rw [_root_.AlgebraicGeometry.diagonal_SpecMap, Category.assoc] at h
   exact h
 
 /-- Equality of the points in the actual geometric square, not just contracted ideals. -/

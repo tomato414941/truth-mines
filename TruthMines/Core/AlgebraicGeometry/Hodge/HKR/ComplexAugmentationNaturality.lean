@@ -30,7 +30,7 @@ theorem coefficientTotalUnit_naturality (P : CochainComplex (PresheafOfModulesOf
   simp only [NatTrans.id_app]
   exact (coefficientDiagonalUnit_natural_coefficient l r μ hl hr (g.f q) (P.X p))
 
-variable {X S : AlgebraicGeometry.Scheme.{u}} (f : X ⟶ S)
+variable {X S : _root_.AlgebraicGeometry.Scheme.{u}} (f : X ⟶ S)
 
 theorem siteTotalAugmentation_naturality
     {M N : CochainComplex (PresheafOfModulesOfCommRing.{u} (siteRings X)) ℤ} (g : M ⟶ N) :

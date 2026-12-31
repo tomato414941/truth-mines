@@ -295,7 +295,7 @@ theorem module_isSheaf_of_projective {C : Type w} [Category.{w} C] (J : Grothend
   · intro V e m
     exact extensionAt_split M N e.op a b hab m
 
-open AlgebraicGeometry
+open _root_.AlgebraicGeometry
 open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild
 open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.EtaleHKR
 
