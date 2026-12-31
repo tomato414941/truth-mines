@@ -83,13 +83,13 @@ def negLaplacianOp (n : ℕ) : DivergenceEllipticOp n where
   b := fun _ _ => 0
   c := fun _ => 0
 
-/-- Uniform ellipticity on `U` with ellipticity constant `θ > 0` (Evans §6.1.1 eq. (5)). -/
+/-- Pointwise uniform ellipticity on `U` with ellipticity constant `θ > 0` (Evans §6.1.1 eq. (5)). -/
 def IsUniformlyEllipticOn (L : DivergenceEllipticOp n)
     (U : Set (EuclideanSpace ℝ (Fin n))) (θ : ℝ) : Prop :=
   0 < θ ∧ ∀ x ∈ U, ∀ ξ : Fin n → ℝ,
     θ * ∑ i : Fin n, (ξ i) ^ 2 ≤ ∑ i : Fin n, ∑ j : Fin n, L.a x i j * ξ i * ξ j
 
-/-- Measurability and uniform `L^∞` coefficient bounds on `U`. -/
+/-- Measurability and pointwise uniform coefficient bounds on `U`. -/
 def IsBoundedCoeffsOn (L : DivergenceEllipticOp n)
     (U : Set (EuclideanSpace ℝ (Fin n))) (Λ B₀ C₀ : ℝ) : Prop :=
   0 ≤ Λ ∧ 0 ≤ B₀ ∧ 0 ≤ C₀ ∧
@@ -1173,7 +1173,7 @@ private lemma isWeakSolutionOn_of_toH1ZeroBilinForm_eq {L : DivergenceEllipticOp
   simp [RCLike.inner_apply, hfx, hφx, mul_comm]
 
 /-- **First Existence Theorem for Weak Solutions** (Evans §6.2.2, Theorem 3; Gilbarg–Trudinger
-Theorem 8.3): For any uniformly elliptic bounded operator `L`, any shift
+special case of Theorem 8.3 for shifted coercive operators): For any uniformly elliptic bounded operator `L`, any shift
 `μ ≥ θ / 2 + n B₀² / (2 θ) + C₀`, and any `f ∈ L²(U)`, there exists a unique weak solution
 `u ∈ H¹₀(U)` of `L u + μ u = f`, satisfying `IsWeakSolutionOn (L.shift μ) U f u` and the energy
 estimate `‖u‖_{H¹} ≤ (2 / θ) ‖f‖_{L²}`. -/
@@ -1500,7 +1500,7 @@ theorem isCoercive_of_bounded_nonnegZeroOrder [NeZero n] {L : DivergenceElliptic
   exact le_trans hgoal hint
 
 /-- **Unshifted Dirichlet Solvability on Bounded Domains** (Evans §6.2.1–6.2.2; Gilbarg–Trudinger
-Theorem 8.3): On any bounded measurable domain `U ⊆ closedBall 0 R` (`n ≥ 1`), for uniformly
+special case of Theorem 8.3 with `b = 0`, `c ≥ 0`, and homogeneous Dirichlet data): On any bounded measurable domain `U ⊆ closedBall 0 R` (`n ≥ 1`), for uniformly
 elliptic `L` with `b = 0` and `c ≥ 0` and any `f ∈ L²(U)`, the homogeneous Dirichlet problem
 `-div(a ∇u) + c u = f` has a unique weak solution `u ∈ H¹₀(U)` via Mathlib's `LaxMilgram`. -/
 theorem existsUnique_weakSolution_dirichlet_of_bounded [NeZero n] {L : DivergenceEllipticOp n}

@@ -358,9 +358,8 @@ theorem hasWeakPartialDerivOn_univ_of_ae_zero_outside {U K : Set (EuclideanSpace
     (hu_zero : ∀ᵐ x ∂volume, x ∉ K → u x = 0)
     (hg_zero : ∀ᵐ x ∂volume, x ∉ K → g x = 0) :
     HasWeakPartialDerivOn Set.univ j u g := by
-  obtain ⟨W, hW_open, hW_comp, hKW, hWU⟩ :=
-    exists_intermediate_open (by rwa [hK.isClosed.closure_eq]) (by rwa [hK.isClosed.closure_eq]) hU
-  have hKW' : K ⊆ W := fun x hx => hKW (subset_closure hx)
+  obtain ⟨W, hW_open, hKW', hWU, hW_comp⟩ :=
+    exists_open_between_and_isCompact_closure hK hU hKU
   obtain ⟨χ, hχ_test, _, _, hχ_one⟩ :=
     exists_smoothCutoff_of_isCompact_subset_isOpen hW_comp hU hWU
   have hloc_u : LocallyIntegrableOn u Set.univ volume :=

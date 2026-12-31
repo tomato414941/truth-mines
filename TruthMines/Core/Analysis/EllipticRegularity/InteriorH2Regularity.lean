@@ -1045,7 +1045,7 @@ private lemma isWeakSolutionWithGradOn_mono_open
   exact hsol.2 φ hφU
 
 /-- **Interior `H²` Elliptic Regularity for Lipschitz Principal Coefficients**
-(Gilbarg–Trudinger, *Elliptic Partial Differential Equations of Second Order*, §8.3, Theorem 8.8):
+(special case of Gilbarg–Trudinger, *Elliptic Partial Differential Equations of Second Order*, §8.3, Theorem 8.8, with `b = 0` divergence-free drift omitted):
 let `U ⊆ ℝ^n` be open, let `L` be a uniformly elliptic (`θ > 0`) bounded (`Λ, B₀, C₀`) divergence
 operator on `U` whose principal coefficients `a_{ij}` are uniformly `M`-Lipschitz on `U`.
 Then for every open `V ⊂⊂ U` (`IsCompact (closure V)` and `closure V ⊆ U`), there exists a constant
@@ -1069,7 +1069,7 @@ theorem DivergenceEllipticOp.interior_H2_regularity_of_lipschitz
           (∫ x in V, (u x) ^ 2) + (∑ i : Fin n, ∫ x in V, (gu i x) ^ 2) +
             (∑ i : Fin n, ∑ j : Fin n, ∫ x in V, (h i j x) ^ 2) ≤
             C * ((∫ x in U, (f x) ^ 2) + ∫ x in U, (u x) ^ 2) := by
-  obtain ⟨W, hW_open, hW_comp, hVW, hWU⟩ := exists_intermediate_open hV_comp hVU hU
+  obtain ⟨W, hW_open, hVW, hWU, hW_comp⟩ := exists_open_between_and_isCompact_closure hV_comp hU hVU
   obtain ⟨η, hη_test, hη_nn, hη_le, hη_one⟩ :=
     exists_smoothCutoff_of_isCompact_subset_isOpen hV_comp hW_open hVW
   obtain ⟨δ, hδ_pos, hηδ⟩ :=
@@ -1161,7 +1161,7 @@ theorem DivergenceEllipticOp.interior_H2_regularity_evans
           (∫ x in V, (u x) ^ 2) + (∑ i : Fin n, ∫ x in V, (gu i x) ^ 2) +
             (∑ i : Fin n, ∑ j : Fin n, ∫ x in V, (h i j x) ^ 2) ≤
             C * ((∫ x in U, (f x) ^ 2) + ∫ x in U, (u x) ^ 2) := by
-  obtain ⟨W, hW_open, hW_comp, hVW, hWU⟩ := exists_intermediate_open hV_comp hVU hU
+  obtain ⟨W, hW_open, hVW, hWU, hW_comp⟩ := exists_open_between_and_isCompact_closure hV_comp hU hVU
   obtain ⟨η, hη_test, hη_nn, hη_le, hη_one⟩ :=
     exists_smoothCutoff_of_isCompact_subset_isOpen hV_comp hW_open hVW
   obtain ⟨δ2, hδ2_pos, hηδ2⟩ :=

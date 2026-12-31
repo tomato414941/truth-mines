@@ -10,7 +10,10 @@ public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.ProdL2
 public import Mathlib.MeasureTheory.Function.ContinuousMapDense
+public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+public import Mathlib.Geometry.Manifold.PartitionOfUnity
 public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Topology.MetricSpace.Thickening
 
 /-!
 # Weak Derivatives, Sobolev Spaces `H¹(U)`, `H¹₀(U)`, `H²_loc(U)`, and Friedrichs Mollification
@@ -35,7 +38,6 @@ This module develops the foundational Sobolev-space machinery on open subsets
 
 ## Main Results
 
-* `ae_eq_zero_of_integral_mul_test_eq_zero`: Fundamental Lemma of Calculus of Variations on open `U`.
 * `HasWeakPartialDerivOn.ae_eq`: a.e. uniqueness of weak partial derivatives on open `U`.
 * `isClosed_H1Submodule`: completeness of `H¹(U)` (Evans §5.2.2, Theorem 1).
 * `mollify_tendsto_L2`: `L²`-convergence of Friedrichs mollifiers.
@@ -481,167 +483,27 @@ lemma norm_fderiv_ballCutoff_le {x₀ : EuclideanSpace ℝ (Fin n)} {r R : ℝ}
       _ = ballCutoffGradConst / (R - r) := by
           simp [ballCutoffGradConst, M]
 
-/-- Smooth cutoff equal to `1` on a compact subset `K` of an open set `U`. -/
+/-- Smooth cutoff equal to `1` on a compact subset `K` of an open set `U`, built directly from
+Mathlib's `exists_open_between_and_isCompact_closure` and `exists_contDiff_support_eq_eq_one_iff`. -/
 lemma exists_smoothCutoff_of_isCompact_subset_isOpen
     {K U : Set (EuclideanSpace ℝ (Fin n))} (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U) :
     ∃ η : EuclideanSpace ℝ (Fin n) → ℝ,
       IsSmoothTestOn U η ∧ (∀ x, 0 ≤ η x) ∧ (∀ x, η x ≤ 1) ∧ (∀ x ∈ K, η x = 1) := by
-  classical
-  have hcover : ∀ x : EuclideanSpace ℝ (Fin n),
-      ∃ r : ℝ, 0 < r ∧ (x ∈ K → closedBall x (2 * r) ⊆ U) := by
-    intro x
-    by_cases hx : x ∈ K
-    · obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU x (hKU hx)
-      refine ⟨ε / 3, by linarith, fun _ y hy => hball ?_⟩
-      rw [mem_closedBall] at hy
-      rw [mem_ball]
-      linarith
-    · exact ⟨1, zero_lt_one, fun h => absurd h hx⟩
-  choose rad hrad_pos hrad_sub using hcover
-  obtain ⟨s_set, hsK, hs_fin, hs_cover⟩ := hK.elim_finite_subcover_image
-    (fun x _ => isOpen_ball (x := x) (ε := rad x))
-    (fun x hx => mem_biUnion hx (mem_ball_self (hrad_pos x)))
-  let s : Finset (EuclideanSpace ℝ (Fin n)) := hs_fin.toFinset
-  have hs_mem : ∀ c, c ∈ s ↔ c ∈ s_set := fun c => Set.Finite.mem_toFinset hs_fin
-  let φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ := fun c x =>
-    ballCutoff c (rad c) (2 * rad c) x
-  let η : EuclideanSpace ℝ (Fin n) → ℝ := fun x => 1 - ∏ c ∈ s, (1 - φ c x)
-  have hφ_cd : ∀ c ∈ s, ContDiff ℝ (⊤ : ℕ∞) (φ c) := fun c _ =>
-    ballCutoff_contDiff c (rad c) (2 * rad c)
-  have hφ_bounds : ∀ c ∈ s, ∀ x, 0 ≤ φ c x ∧ φ c x ≤ 1 := fun c _ x =>
-    ⟨ballCutoff_nonneg _ _ _ _, ballCutoff_le_one _ _ _ _⟩
-  have hprod_bounds : ∀ x, 0 ≤ ∏ c ∈ s, (1 - φ c x) ∧ ∏ c ∈ s, (1 - φ c x) ≤ 1 := by
-    intro x
-    refine ⟨Finset.prod_nonneg fun c hc => by linarith [(hφ_bounds c hc x).2], ?_⟩
-    have hle1 : ∀ t : Finset (EuclideanSpace ℝ (Fin n)), (∀ c ∈ t, 0 ≤ 1 - φ c x ∧ 1 - φ c x ≤ 1) →
-        ∏ c ∈ t, (1 - φ c x) ≤ 1 := by
-      intro t
-      induction t using Finset.induction_on with
-      | empty => intro _; simp
-      | insert a t ha ih =>
-        intro ht
-        rw [Finset.prod_insert ha]
-        have ha' := ht a (Finset.mem_insert_self a t)
-        have ht' : ∏ c ∈ t, (1 - φ c x) ≤ 1 := ih fun c hc => ht c (Finset.mem_insert_of_mem hc)
-        have ht0 : 0 ≤ ∏ c ∈ t, (1 - φ c x) :=
-          Finset.prod_nonneg fun c hc => (ht c (Finset.mem_insert_of_mem hc)).1
-        nlinarith
-    exact hle1 s fun c hc => ⟨by linarith [(hφ_bounds c hc x).2], by linarith [(hφ_bounds c hc x).1]⟩
-  let B : Set (EuclideanSpace ℝ (Fin n)) := ⋃ c ∈ s, closedBall c (2 * rad c)
-  have hB_compact : IsCompact B :=
-    s.finite_toSet.isCompact_biUnion fun _ _ => isCompact_closedBall _ _
-  have hB_sub : B ⊆ U := by
-    intro x hx
-    simp only [B, mem_iUnion, exists_prop] at hx
-    rcases hx with ⟨c, hc, hxc⟩
-    exact hrad_sub c (hsK ((hs_mem c).mp hc)) hxc
-  have hsupp_B : Function.support η ⊆ B := by
-    intro x hx
-    by_contra hnot
-    have hprod_one : ∏ c ∈ s, (1 - φ c x) = 1 := by
-      refine Finset.prod_eq_one fun c hc => ?_
-      have hnotc : x ∉ closedBall c (2 * rad c) := fun hmem =>
-        hnot (mem_biUnion hc hmem)
-      rw [mem_closedBall, not_le] at hnotc
-      have hzero : φ c x = 0 :=
-        ballCutoff_eq_zero_of_le_dist (hrad_pos c).le (by linarith [hrad_pos c]) hnotc.le
-      rw [hzero, sub_zero]
-    exact hx (by simp [η, hprod_one])
-  refine ⟨η, ⟨?_, HasCompactSupport.of_support_subset_isCompact hB_compact hsupp_B,
-    (closure_minimal hsupp_B hB_compact.isClosed).trans hB_sub⟩,
-    fun x => by linarith [(hprod_bounds x).2],
-    fun x => by linarith [(hprod_bounds x).1],
-    fun x hx => ?_⟩
-  · refine contDiff_const.sub ?_
-    have hcd : ∀ t : Finset (EuclideanSpace ℝ (Fin n)),
-        (∀ c ∈ t, ContDiff ℝ (⊤ : ℕ∞) (φ c)) →
-        ContDiff ℝ (⊤ : ℕ∞) (fun x => ∏ c ∈ t, (1 - φ c x)) := by
-      intro t
-      induction t using Finset.induction_on with
-      | empty => intro _; simpa using (contDiff_const (c := (1 : ℝ)))
-      | insert a t ha ih =>
-        intro ht
-        have hfun : (fun x => ∏ c ∈ insert a t, (1 - φ c x)) =
-            fun x => (1 - φ a x) * ∏ c ∈ t, (1 - φ c x) := by
-          ext x; exact Finset.prod_insert ha
-        rw [hfun]
-        exact (contDiff_const.sub (ht a (Finset.mem_insert_self a t))).mul
-          (ih fun c hc => ht c (Finset.mem_insert_of_mem hc))
-    exact hcd s hφ_cd
-  · have hx_cov := hs_cover hx
-    simp only [mem_iUnion, exists_prop] at hx_cov
-    rcases hx_cov with ⟨c, hc, hxc⟩
-    have hφ_one : φ c x = 1 :=
-      ballCutoff_eq_one_of_mem_closedBall (hrad_pos c).le (by linarith [hrad_pos c])
-        (ball_subset_closedBall hxc)
-    have hprod_zero : ∏ d ∈ s, (1 - φ d x) = 0 :=
-      Finset.prod_eq_zero ((hs_mem c).mpr hc) (by rw [hφ_one, sub_self])
-    simp [η, hprod_zero]
+  obtain ⟨V, hV_open, hKV, hVU, hV_comp⟩ := exists_open_between_and_isCompact_closure hK hU hKU
+  obtain ⟨η, hη_cd, hη_rng, hη_supp, hη_one⟩ :=
+    exists_contDiff_support_eq_eq_one_iff (n := (⊤ : ℕ∞)) hV_open hK.isClosed hKV
+  have hts : tsupport η = closure V := by rw [tsupport, hη_supp]
+  refine ⟨η, ⟨hη_cd, by rw [HasCompactSupport, hts]; exact hV_comp, by rw [hts]; exact hVU⟩,
+    fun x => (hη_rng ⟨x, rfl⟩).1, fun x => (hη_rng ⟨x, rfl⟩).2, fun x hx => (hη_one x).mp hx⟩
 
-/-- For `V ⊂⊂ U` (`closure V` compact and `closure V ⊆ U` with `U` open), there exists an
-intermediate open set `W` with `closure V ⊆ W`, `IsCompact (closure W)`, and `closure W ⊆ U`. -/
-lemma exists_intermediate_open {V U : Set (EuclideanSpace ℝ (Fin n))}
-    (hK : IsCompact (closure V)) (hsub : closure V ⊆ U) (hU : IsOpen U) :
-    ∃ W : Set (EuclideanSpace ℝ (Fin n)),
-      IsOpen W ∧ IsCompact (closure W) ∧ closure V ⊆ W ∧ closure W ⊆ U := by
-  classical
-  have hcover : ∀ x : EuclideanSpace ℝ (Fin n),
-      ∃ r : ℝ, 0 < r ∧ (x ∈ closure V → closedBall x (2 * r) ⊆ U) := by
-    intro x
-    by_cases hx : x ∈ closure V
-    · obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU x (hsub hx)
-      refine ⟨ε / 3, by linarith, fun _ y hy => hball ?_⟩
-      rw [mem_closedBall] at hy
-      rw [mem_ball]
-      linarith
-    · exact ⟨1, zero_lt_one, fun h => absurd h hx⟩
-  choose rad hrad_pos hrad_sub using hcover
-  obtain ⟨s_set, hsK, hs_fin, hs_cover⟩ := hK.elim_finite_subcover_image
-    (fun x _ => isOpen_ball (x := x) (ε := rad x))
-    (fun x hx => mem_biUnion hx (mem_ball_self (hrad_pos x)))
-  let W : Set (EuclideanSpace ℝ (Fin n)) := ⋃ c ∈ s_set, ball c (rad c)
-  let B : Set (EuclideanSpace ℝ (Fin n)) := ⋃ c ∈ s_set, closedBall c (2 * rad c)
-  have hW_open : IsOpen W := isOpen_biUnion fun _ _ => isOpen_ball
-  have hB_compact : IsCompact B :=
-    hs_fin.isCompact_biUnion fun _ _ => isCompact_closedBall _ _
-  have hWB : W ⊆ B := by
-    intro x hx
-    simp only [W, B, mem_iUnion, exists_prop] at hx ⊢
-    rcases hx with ⟨c, hc, hxc⟩
-    refine ⟨c, hc, ?_⟩
-    rw [mem_ball] at hxc
-    rw [mem_closedBall]
-    linarith [hrad_pos c]
-  have hclW_B : closure W ⊆ B := closure_minimal hWB hB_compact.isClosed
-  refine ⟨W, hW_open, hB_compact.of_isClosed_subset isClosed_closure hclW_B, hs_cover, ?_⟩
-  refine hclW_B.trans ?_
-  intro x hx
-  simp only [B, mem_iUnion, exists_prop] at hx
-  rcases hx with ⟨c, hc, hxc⟩
-  exact hrad_sub c (hsK hc) hxc
-
-/-- Positive safety distance between a compact subset `K` and the complement of an open set `U`. -/
+/-- Every compact subset `K` of an open set `U` admits `δ > 0` such that `closedBall x δ ⊆ U` for
+all `x ∈ K`, derived directly from Mathlib's `IsCompact.exists_cthickening_subset_open`. -/
 lemma exists_pos_closedBall_subset_of_isCompact_subset_isOpen
     {K U : Set (EuclideanSpace ℝ (Fin n))} (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, closedBall x δ ⊆ U := by
-  by_cases hne : K.Nonempty
-  · by_cases hUc : Uᶜ.Nonempty
-    · have hcont : ContinuousOn (fun x => Metric.infDist x Uᶜ) K :=
-        (Metric.continuous_infDist_pt Uᶜ).continuousOn
-      obtain ⟨x₀, hx₀K, hx₀min⟩ := hK.exists_isMinOn hne hcont
-      have hpos : 0 < Metric.infDist x₀ Uᶜ := by
-        rw [← hU.isClosed_compl.notMem_iff_infDist_pos hUc]
-        exact fun h => h (hKU hx₀K)
-      refine ⟨Metric.infDist x₀ Uᶜ / 2, half_pos hpos, fun x hx y hy => ?_⟩
-      by_contra hyU
-      have hle : Metric.infDist x Uᶜ ≤ dist x y := Metric.infDist_le_dist_of_mem hyU
-      have hmin : Metric.infDist x₀ Uᶜ ≤ Metric.infDist x Uᶜ := hx₀min hx
-      rw [mem_closedBall, dist_comm] at hy
-      linarith
-    · rw [not_nonempty_iff_eq_empty, compl_empty_iff] at hUc
-      exact ⟨1, zero_lt_one, fun _ _ _ _ => by simp [hUc]⟩
-  · rw [not_nonempty_iff_eq_empty] at hne
-    exact ⟨1, zero_lt_one, fun x hx => by simp [hne] at hx⟩
+  obtain ⟨δ, hδ_pos, hδ_sub⟩ := hK.exists_cthickening_subset_open hU hKU
+  exact ⟨δ, hδ_pos, fun x hx y hy =>
+    hδ_sub (Metric.closedBall_subset_cthickening hx δ hy)⟩
 
 /-! ### Weak Partial Derivatives -/
 
@@ -1190,120 +1052,33 @@ lemma mollify_tendsto_L2 {ι : Type*} {l : Filter ι}
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (integral_nonneg fun _ => sq_nonneg _)]
   linarith
 
-/-- Pointwise partial derivative of a Friedrichs mollification by differentiating under
-the integral sign. -/
+/-- Pointwise partial derivative of a Friedrichs mollification, derived directly from Mathlib's
+`HasCompactSupport.hasFDerivAt_convolution_left`. -/
 lemma partialDeriv_mollify_eq_integral (φ : ContDiffBump (0 : EuclideanSpace ℝ (Fin n)))
     {w : EuclideanSpace ℝ (Fin n) → ℝ} (hw : LocallyIntegrable w volume)
     (k : Fin n) (x : EuclideanSpace ℝ (Fin n)) :
     partialDeriv k (mollify φ w) x =
       ∫ y, partialDeriv k (φ.normed volume) (x - y) * w y := by
-  have hdiff_mol : DifferentiableAt ℝ (mollify φ w) x :=
-    ((mollify_contDiff φ hw).of_le (by simp)).differentiable one_ne_zero x
-  have hline : HasDerivAt (fun t : ℝ => mollify φ w (x + t • stdBasis k))
-      (partialDeriv k (mollify φ w) x) 0 := by
-    have harg : HasDerivAt (fun t : ℝ => x + t • stdBasis k) (stdBasis k) 0 := by
-      have h1 := (hasDerivAt_const (0 : ℝ) x).add ((hasDerivAt_id (0 : ℝ)).smul_const (stdBasis k))
-      rw [zero_add, one_smul] at h1
-      exact h1
-    have hfd0 : HasFDerivAt (mollify φ w)
-        (fderiv ℝ (mollify φ w) x) (x + (0 : ℝ) • stdBasis k) := by
-      simpa using hdiff_mol.hasFDerivAt
-    exact hfd0.comp_hasDerivAt 0 harg
-  let K : Set (EuclideanSpace ℝ (Fin n)) := closedBall x (φ.rOut + 1)
-  have hK_int : IntegrableOn w K volume := hw.integrableOn_isCompact (isCompact_closedBall x (φ.rOut + 1))
-  have hφ1 : ContDiff ℝ 1 (φ.normed volume) := φ.contDiff_normed (n := (1 : ℕ∞))
-  have hdφ_cont : Continuous (partialDeriv k (φ.normed volume)) :=
-    (hφ1.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  have hdφ_cs : HasCompactSupport (partialDeriv k (φ.normed volume)) :=
-    (φ.hasCompactSupport_normed (μ := volume)).fderiv_apply ℝ (stdBasis k)
-  obtain ⟨C, hC⟩ := hdφ_cs.exists_bound_of_continuousOn hdφ_cont.continuousOn
-  let M : ℝ := max C 0
-  have hM_bound : ∀ z, ‖partialDeriv k (φ.normed volume) z‖ ≤ M := fun z => by
-    by_cases hz : z ∈ tsupport (partialDeriv k (φ.normed volume))
-    · exact le_trans (hC z hz) (le_max_left _ _)
-    · rw [image_eq_zero_of_notMem_tsupport hz, norm_zero]
-      exact le_max_right _ _
-  let F : ℝ → EuclideanSpace ℝ (Fin n) → ℝ :=
-    fun t y => φ.normed volume (x + t • stdBasis k - y) * w y
-  let F' : ℝ → EuclideanSpace ℝ (Fin n) → ℝ :=
-    fun t y => partialDeriv k (φ.normed volume) (x + t • stdBasis k - y) * w y
-  let bound : EuclideanSpace ℝ (Fin n) → ℝ := fun y => M * ‖K.indicator w y‖
-  have hF_meas : ∀ᶠ t in 𝓝 (0 : ℝ), AEStronglyMeasurable (F t) volume :=
-    Eventually.of_forall fun t =>
-      (φ.continuous_normed.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul
-        hw.aestronglyMeasurable
-  have hF_int0 : Integrable (F 0) volume := by
-    obtain ⟨C0, hC0⟩ := (φ.hasCompactSupport_normed (μ := volume)).exists_bound_of_continuousOn
-      φ.continuous_normed.continuousOn
-    let M0 : ℝ := max C0 0
-    have hM0 : ∀ z, ‖φ.normed volume z‖ ≤ M0 := fun z => by
-      by_cases hz : z ∈ tsupport (φ.normed volume)
-      · exact le_trans (hC0 z hz) (le_max_left _ _)
-      · rw [image_eq_zero_of_notMem_tsupport hz, norm_zero]
-        exact le_max_right _ _
-    refine Integrable.mono'
-      (((integrable_indicator_iff measurableSet_closedBall).mpr hK_int).norm.const_mul M0)
-      ((φ.continuous_normed.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul
-        hw.aestronglyMeasurable)
-      (Eventually.of_forall fun y => ?_)
-    simp only [F, zero_smul, add_zero, norm_mul]
-    by_cases hy : y ∈ K
-    · rw [indicator_of_mem hy]
-      gcongr
-      exact hM0 _
-    · have hnot : x - y ∉ tsupport (φ.normed volume) := by
-        rw [φ.tsupport_normed_eq, mem_closedBall, dist_zero_right, norm_sub_rev]
-        intro hle
-        apply hy
-        rw [mem_closedBall, dist_eq_norm]
-        linarith
-      rw [image_eq_zero_of_notMem_tsupport hnot, indicator_of_notMem hy]
-      simp
-  have hF'_meas : AEStronglyMeasurable (F' 0) volume :=
-    (hdφ_cont.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul
-      hw.aestronglyMeasurable
-  have hbound_int : Integrable bound volume :=
-    ((integrable_indicator_iff measurableSet_closedBall).mpr hK_int).norm.const_mul M
-  have hbound_le : ∀ᵐ y ∂volume, ∀ t ∈ Metric.ball (0 : ℝ) 1, ‖F' t y‖ ≤ bound y := by
-    refine Eventually.of_forall fun y t ht => ?_
-    rw [mem_ball, dist_zero_right, Real.norm_eq_abs] at ht
-    simp only [F', norm_mul, bound]
-    by_cases hy : y ∈ K
-    · simp only [hy, indicator_of_mem]
-      gcongr
-      exact hM_bound _
-    · have hnot : x + t • stdBasis k - y ∉ tsupport (partialDeriv k (φ.normed volume)) := by
-        intro hmem
-        have hmem' := IsSmoothTestOn.tsupport_partialDeriv_subset_tsupport (φ.normed volume) k hmem
-        rw [φ.tsupport_normed_eq, mem_closedBall, dist_zero_right] at hmem'
-        apply hy
-        rw [mem_closedBall, dist_eq_norm]
-        have htri : ‖y - x‖ ≤ ‖x + t • stdBasis k - y‖ + ‖t • stdBasis k‖ := by
-          have heq : y - x = -(x + t • stdBasis k - y) + t • stdBasis k := by abel
-          rw [heq]
-          calc ‖-(x + t • stdBasis k - y) + t • stdBasis k‖
-              ≤ ‖-(x + t • stdBasis k - y)‖ + ‖t • stdBasis k‖ := norm_add_le _ _
-            _ = ‖x + t • stdBasis k - y‖ + ‖t • stdBasis k‖ := by rw [norm_neg]
-        have hts : ‖t • stdBasis k‖ = |t| := by
-          rw [norm_smul, Real.norm_eq_abs, norm_stdBasis, mul_one]
-        linarith
-      simp [hy, image_eq_zero_of_notMem_tsupport hnot]
-  have hF_deriv : ∀ᵐ y ∂volume, ∀ t ∈ Metric.ball (0 : ℝ) 1, HasDerivAt (fun s => F s y) (F' t y) t := by
-    refine Eventually.of_forall fun y t _ => ?_
-    have harg : HasDerivAt (fun s : ℝ => x + s • stdBasis k - y) (stdBasis k) t := by
-      have h1 := ((hasDerivAt_const t x).add ((hasDerivAt_id t).smul_const (stdBasis k))).sub_const y
-      rw [zero_add, one_smul] at h1
-      exact h1
-    have hcomp := (hφ1.differentiable one_ne_zero (x + t • stdBasis k - y)).hasFDerivAt.comp_hasDerivAt t harg
-    exact hcomp.mul_const (w y)
-  have hderiv_under : HasDerivAt (fun t : ℝ => ∫ y, F t y) (∫ y, F' 0 y) 0 :=
-    (hasDerivAt_integral_of_dominated_loc_of_deriv_le (Metric.ball_mem_nhds (0 : ℝ) zero_lt_one)
-      hF_meas hF_int0 hF'_meas hbound_le hbound_int hF_deriv).2
-  have hfun_eq : (fun t : ℝ => mollify φ w (x + t • stdBasis k)) = fun t : ℝ => ∫ y, F t y := by
-    ext t; exact mollify_apply φ w (x + t • stdBasis k)
-  rw [hfun_eq] at hline
-  have heq := hline.unique hderiv_under
-  simpa [F'] using heq
+  let L := (lsmul ℝ ℝ (E := ℝ)).precompL (EuclideanSpace ℝ (Fin n))
+  have hfd : HasFDerivAt (mollify φ w) ((fderiv ℝ (φ.normed volume) ⋆[L, volume] w) x) x :=
+    (φ.hasCompactSupport_normed (μ := volume)).hasFDerivAt_convolution_left
+      (lsmul ℝ ℝ) (φ.contDiff_normed (n := (1 : ℕ∞))) hw x
+  have hconv_int : ConvolutionExistsAt (fderiv ℝ (φ.normed volume)) w x L volume :=
+    ((φ.hasCompactSupport_normed (μ := volume)).fderiv ℝ).convolutionExists_left L
+      ((φ.contDiff_normed (n := (1 : ℕ∞))).continuous_fderiv one_ne_zero) hw x
+  have heval : partialDeriv k (mollify φ w) x =
+      (ContinuousLinearMap.apply ℝ ℝ (stdBasis k))
+        ((fderiv ℝ (φ.normed volume) ⋆[L, volume] w) x) :=
+    congrArg (fun T => T (stdBasis k)) hfd.fderiv
+  rw [heval, convolution_def, ← ContinuousLinearMap.integral_comp_comm _ hconv_int]
+  have hbody : (fun t => (ContinuousLinearMap.apply ℝ ℝ (stdBasis k))
+      (L (fderiv ℝ (φ.normed volume) t) (w (x - t)))) =
+      fun t => partialDeriv k (φ.normed volume) t * w (x - t) := by
+    ext t
+    simp [L, partialDeriv]
+  rw [hbody]
+  simpa [sub_sub_cancel] using
+    integral_sub_left_eq_self (fun y => partialDeriv k (φ.normed volume) (x - y) * w y) volume x
 
 /-- Commutation of Friedrichs mollification with weak partial derivatives. -/
 lemma mollify_partialDeriv_eq (φ : ContDiffBump (0 : EuclideanSpace ℝ (Fin n)))
@@ -1352,119 +1127,28 @@ lemma mollify_partialDeriv_eq (φ : ContDiffBump (0 : EuclideanSpace ℝ (Fin n)
 
 /-! ### Fundamental Lemma of Calculus of Variations & Uniqueness of Weak Derivatives -/
 
-/-- Fundamental Lemma of Calculus of Variations: if `w` is locally integrable on an open set `U`
-and `∫_U w φ = 0` for all `φ ∈ C^∞_c(U)`, then `w = 0` a.e. on `U`. -/
-theorem ae_eq_zero_of_integral_mul_test_eq_zero {U : Set (EuclideanSpace ℝ (Fin n))}
-    (hU : IsOpen U) {w : EuclideanSpace ℝ (Fin n) → ℝ}
-    (hw : LocallyIntegrableOn w U volume)
-    (hzero : ∀ φ, IsSmoothTestOn U φ → ∫ x in U, w x * φ x = 0) :
-    w =ᵐ[volume.restrict U] 0 := by
-  have hlocal : ∀ x₀ : U, ∃ r > 0, w =ᵐ[volume.restrict (ball x₀.1 r)] 0 := by
-    rintro ⟨x₀, hx₀⟩
-    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU x₀ hx₀
-    refine ⟨ε / 4, by positivity, ?_⟩
-    have hRsub : closedBall x₀ (ε / 2) ⊆ U := fun y hy => hball (by
-      rw [mem_closedBall] at hy; rw [mem_ball]; linarith)
-    let w₀ : EuclideanSpace ℝ (Fin n) → ℝ := (closedBall x₀ (ε / 2)).indicator w
-    have hw₀_int : Integrable w₀ volume :=
-      (integrable_indicator_iff measurableSet_closedBall).mpr
-        (hw.integrableOn_compact_subset hRsub (isCompact_closedBall x₀ (ε / 2)))
-    let φm : ℕ → ContDiffBump (0 : EuclideanSpace ℝ (Fin n)) := fun m =>
-      stdMollifier (ε / (4 * ((m : ℝ) + 2))) (by positivity)
-    have hrOut : Tendsto (fun m => (φm m).rOut) atTop (𝓝 0) := by
-      have h1 : Tendsto (fun m : ℕ => (ε / 4) / ((m : ℝ) + 2)) atTop (𝓝 0) :=
-        tendsto_const_nhds.div_atTop
-          (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
-      refine h1.congr fun m => ?_
-      simp only [φm, stdMollifier, div_div]
-    have hratio : ∀ᶠ m in atTop, (φm m).rOut ≤ (2 : ℝ) * (φm m).rIn :=
-      Eventually.of_forall fun m => by
-        simp only [φm, stdMollifier]
-        linarith
-    have hae := ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable
-      (φ := φm) (g := w₀) (μ := volume) hrOut hratio hw₀_int.locallyIntegrable
-    have hball_ae : ∀ᵐ x ∂(volume.restrict (ball x₀ (ε / 4))),
-        Tendsto (fun m => mollify (φm m) w₀ x) atTop (𝓝 (w₀ x)) :=
-      ae_restrict_of_ae hae
-    filter_upwards [ae_restrict_mem measurableSet_ball, hball_ae] with x hx htend
-    have hmol_zero : ∀ m, mollify (φm m) w₀ x = 0 := by
-      intro m
-      rw [mollify_apply]
-      let ψ : EuclideanSpace ℝ (Fin n) → ℝ := fun y => (φm m).normed volume (x - y)
-      have hts_ψ : tsupport ψ = closedBall x ((φm m).rOut) := by
-        have h1 := tsupport_comp_eq_preimage ((φm m).normed volume) (Homeomorph.subLeft x)
-        change tsupport (((φm m).normed volume) ∘ (Homeomorph.subLeft x)) = _
-        rw [h1, (φm m).tsupport_normed_eq]
-        ext y
-        simp [Homeomorph.subLeft, mem_closedBall, dist_eq_norm, norm_sub_rev]
-      have hts_sub_R : tsupport ψ ⊆ closedBall x₀ (ε / 2) := by
-        rw [hts_ψ]
-        intro y hy
-        rw [mem_closedBall] at hy ⊢
-        rw [mem_ball] at hx
-        have hrle : (φm m).rOut ≤ ε / 4 := by
-          simp only [φm, stdMollifier]
-          have : (4 : ℝ) ≤ 4 * ((m : ℝ) + 2) := by linarith
-          exact div_le_div_of_nonneg_left hε.le (by norm_num) this
-        calc dist y x₀ ≤ dist y x + dist x x₀ := dist_triangle y x x₀
-          _ ≤ (φm m).rOut + ε / 4 := by linarith
-          _ ≤ ε / 2 := by linarith
-      have hψ_test : IsSmoothTestOn U ψ :=
-        ⟨(φm m).contDiff_normed.comp (contDiff_const.sub contDiff_id),
-          (φm m).hasCompactSupport_normed.comp_homeomorph (Homeomorph.subLeft x),
-          hts_sub_R.trans hRsub⟩
-      have hEq : ∀ y, ψ y * w₀ y = w y * ψ y := by
-        intro y
-        by_cases hy : y ∈ closedBall x₀ (ε / 2)
-        · simp [w₀, hy, mul_comm]
-        · have hnot : y ∉ tsupport ψ := fun hmem => hy (hts_sub_R hmem)
-          have hψ0 : ψ y = 0 := image_eq_zero_of_notMem_tsupport hnot
-          rw [hψ0, zero_mul, mul_zero]
-      change ∫ y, ψ y * w₀ y = 0
-      simp_rw [hEq]
-      rw [← hψ_test.integral_restrict_eq w]
-      exact hzero ψ hψ_test
-    simp_rw [hmol_zero] at htend
-    have hw₀_zero : w₀ x = 0 := tendsto_nhds_unique htend tendsto_const_nhds
-    have hxR : x ∈ closedBall x₀ (ε / 2) := by
-      rw [mem_ball] at hx; rw [mem_closedBall]; linarith
-    simpa [w₀, hxR] using hw₀_zero
-  choose rad hrad_pos hrad_ae using hlocal
-  obtain ⟨s, hs_count, hs_cov⟩ :=
-    TopologicalSpace.isOpen_iUnion_countable (fun x : U => ball x.1 (rad x))
-      (fun _ => isOpen_ball)
-  have hU_cov : U ⊆ ⋃ x ∈ s, ball x.1 (rad x) := by
-    rw [hs_cov]
-    intro x hx
-    exact mem_iUnion.mpr ⟨⟨x, hx⟩, mem_ball_self (hrad_pos ⟨x, hx⟩)⟩
-  have hcount_ae : ∀ᵐ y ∂(volume.restrict (⋃ x ∈ s, ball x.1 (rad x))), w y = 0 := by
-    rw [ae_restrict_iff' (MeasurableSet.biUnion hs_count fun _ _ => measurableSet_ball)]
-    have h1 : ∀ x ∈ s, ∀ᵐ y ∂volume, y ∈ ball x.1 (rad x) → w y = 0 := fun x _ =>
-      (ae_restrict_iff' measurableSet_ball).mp (hrad_ae x)
-    have h2 : ∀ᵐ y ∂volume, ∀ x ∈ s, y ∈ ball x.1 (rad x) → w y = 0 :=
-      (ae_ball_iff hs_count).mpr h1
-    filter_upwards [h2] with y hy hyU
-    rcases mem_iUnion₂.mp hyU with ⟨x, hxs, hyx⟩
-    exact hy x hxs hyx
-  exact ae_restrict_of_ae_restrict_of_subset hU_cov hcount_ae
-
-/-- Uniqueness of weak partial derivatives a.e. on an open set `U`. -/
+/-- Uniqueness of weak partial derivatives a.e. on an open set `U`, derived directly from
+Mathlib's `IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero`. -/
 theorem HasWeakPartialDerivOn.ae_eq {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
     {k : Fin n} {u g₁ g₂ : EuclideanSpace ℝ (Fin n) → ℝ}
     (h₁ : HasWeakPartialDerivOn U k u g₁) (h₂ : HasWeakPartialDerivOn U k u g₂) :
     g₁ =ᵐ[volume.restrict U] g₂ := by
-  have hzero : ∀ φ, IsSmoothTestOn U φ → ∫ x in U, (g₁ x - g₂ x) * φ x = 0 := by
-    intro φ hφ
-    have h1 := integrableOn_mul_test h₁.2.1 hφ
-    have h2 := integrableOn_mul_test h₂.2.1 hφ
-    have hsub : (fun x => (g₁ x - g₂ x) * φ x) = fun x => g₁ x * φ x - g₂ x * φ x := by ext x; ring
-    rw [hsub, integral_sub h1 h2]
-    have heq := h₁.2.2 φ hφ
-    rw [h₂.2.2 φ hφ] at heq
-    linarith
-  have hae := ae_eq_zero_of_integral_mul_test_eq_zero hU (h₁.2.1.sub h₂.2.1) hzero
-  filter_upwards [hae] with x hx
-  exact sub_eq_zero.mp hx
+  have hae := hU.ae_eq_zero_of_integral_contDiff_smul_eq_zero (h₁.2.1.sub h₂.2.1)
+    fun φ hφ_cd hφ_cs hφ_ts => by
+      have hφ : IsSmoothTestOn U φ := ⟨hφ_cd, hφ_cs, hφ_ts⟩
+      have h1 := integrableOn_mul_test h₁.2.1 hφ
+      have h2 := integrableOn_mul_test h₂.2.1 hφ
+      have hcomm : (fun x => φ x • (g₁ - g₂) x) = fun x => (g₁ x - g₂ x) * φ x := by
+        ext x; simp [Pi.sub_apply, smul_eq_mul, mul_comm]
+      rw [hcomm, ← hφ.integral_restrict_eq (fun x => g₁ x - g₂ x)]
+      have hsub : (fun x => (g₁ x - g₂ x) * φ x) = fun x => g₁ x * φ x - g₂ x * φ x := by
+        ext x; ring
+      rw [hsub, integral_sub h1 h2]
+      have heq := h₁.2.2 φ hφ
+      rw [h₂.2.2 φ hφ] at heq
+      linarith
+  exact (ae_restrict_iff' hU.measurableSet).mpr
+    (hae.mono fun x hx hxU => sub_eq_zero.mp (hx hxU))
 
 /-! ### Unbundled Sobolev Predicates `H¹`, `H²`, and `H²_loc` -/
 

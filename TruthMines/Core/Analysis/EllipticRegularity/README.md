@@ -18,20 +18,26 @@ elliptic divergence-form partial differential equations on arbitrary open sets
 
 * **Mathlib**: Mathlib provides the abstract Lax–Milgram theorem
   (`Mathlib.Analysis.InnerProductSpace.LaxMilgram`, `IsCoercive.continuousLinearEquivOfBilin`),
-  Hilbert spaces `MeasureTheory.Lp ℝ 2`, smooth compactly supported bump functions
-  (`ContDiffBump`), weak-* compactness (`WeakDual.isCompact_closedBall`), and Fréchet derivatives,
-  but does not contain weak partial derivatives on general open sets `U ⊆ ℝ^n`, the Sobolev Hilbert
-  spaces `H¹(U)` and `H¹₀(U)`, divergence-form elliptic operators, Gårding/Poincaré energy
-  estimates, Caccioppoli inequalities, Nirenberg difference quotients, or interior `H²` elliptic
-  regularity.
-* **`TruthMines/Core/Analysis/EllipticPDE/`**: Formalizes classical Chapter 3 maximum principles
-  and the Hopf lemma for non-divergence-form operators. It has zero overlap with this package,
-  which develops the Chapter 6 / Chapter 8 weak divergence-form $L^2$ energy and interior $H^2$
-  regularity theory.
-* **Zero duplication**: Unique weak solvability in `H¹₀(U)` applies Mathlib's
-  `IsCoercive.continuousLinearEquivOfBilin` directly without re-proving Lax–Milgram. Weak
-  compactness in `L²(V)` applies Mathlib's `WeakDual.isCompact_closedBall` and Riesz representation
-  `InnerProductSpace.toDual` directly.
+  Hilbert spaces `MeasureTheory.Lp ℝ 2`, smooth compactly supported bump functions (`ContDiffBump`),
+  smooth cutoffs (`exists_open_between_and_isCompact_closure`, `exists_contDiff_support_eq_eq_one_iff`,
+  `IsCompact.exists_cthickening_subset_open`), convolution differentiation
+  (`HasCompactSupport.hasFDerivAt_convolution_left`), the fundamental lemma of the calculus of
+  variations (`IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero`), distributional derivatives
+  (`Mathlib.Analysis.Distribution.Distribution`: `lineDerivCLM`, `ofFun`), and weak-* compactness
+  (`WeakDual.isCompact_closedBall`), but does not contain the `L²`-based Sobolev Hilbert spaces
+  `H¹(U)` and `H¹₀(U)`, divergence-form elliptic operators, Gårding/Poincaré energy estimates,
+  Caccioppoli inequalities, Nirenberg difference quotients, or interior `H²` elliptic regularity.
+* **`TruthMines/Core/Analysis/`**: `EllipticPDE/` formalizes classical Chapter 3 maximum principles
+  and the Hopf lemma for non-divergence-form operators, and `HyperbolicPDE/CauchyEuclidean.lean`
+  defines an `energyDomain` for hyperbolic evolution; neither overlaps with this package's weak
+  divergence-form $L^2$ energy and interior $H^2$ elliptic regularity theory.
+* **Mathlib reuse**: Unique weak solvability in `H¹₀(U)` applies Mathlib's
+  `IsCoercive.continuousLinearEquivOfBilin` directly; weak-derivative uniqueness applies
+  `IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero`; smooth cutoffs and intermediate open sets
+  use `exists_open_between_and_isCompact_closure`, `exists_contDiff_support_eq_eq_one_iff`, and
+  `IsCompact.exists_cthickening_subset_open`; mollifier differentiation uses
+  `HasCompactSupport.hasFDerivAt_convolution_left`; and weak compactness in `L²(V)` applies
+  `WeakDual.isCompact_closedBall` and `InnerProductSpace.toDual` directly.
 * **Full generality**: Every definition and theorem works for arbitrary dimension `n : ℕ` (including
   `n = 0` where applicable) and arbitrary open sets `U ⊆ EuclideanSpace ℝ (Fin n)` (unbounded,
   non-convex, disconnected, or empty).
@@ -45,16 +51,16 @@ elliptic divergence-form partial differential equations on arbitrary open sets
 | [`Sobolev.lean`](Sobolev.lean) | `HasH1GradOn`, `H1Space`, `H1ZeroSpace`, `HasH2DerivsOn`, `MemH2LocOn` | Evans §§5.2.1–5.2.2 | Hilbert spaces `H¹(U)` and `H¹₀(U)` (as closed subspaces of `L²(U) × L²(U)^n`) and local Sobolev membership `H²_loc(U)` |
 | [`DivergenceOperator.lean`](DivergenceOperator.lean) | `DivergenceEllipticOp`, `IsUniformlyEllipticOn`, `IsBoundedCoeffsOn`, `bilinearFormOn`, `IsWeakSolutionWithGradOn` | Evans §6.1.1; GT §8.1 | General divergence-form operator `-div(a ∇u) + b · ∇u + c u` and its weak bilinear form |
 | [`DivergenceOperator.lean`](DivergenceOperator.lean) | `DivergenceEllipticOp.garding_inequality` | Evans §6.2.2, Theorem 2 | Boundedness and Gårding energy estimate `β ‖u‖²_{H¹} ≤ B[u, u] + γ ‖u‖²_{L²}` |
-| [`DivergenceOperator.lean`](DivergenceOperator.lean) | `poincare_inequality_of_subset_closedBall` | Evans §5.6 / §6.2; GT §7.8 | Poincaré inequality on any bounded domain `U ⊆ closedBall x₀ R` (`n ≥ 1`) for `u ∈ H¹₀(U)` |
-| [`DivergenceOperator.lean`](DivergenceOperator.lean) | `DivergenceEllipticOp.existsUnique_weakSolution_shifted`, `existsUnique_weakSolution_dirichlet_of_bounded` | Evans §6.2.2, Theorem 3; GT Theorem 8.3 | Unique weak solvability in `H¹₀(U)` directly via Mathlib's `IsCoercive.continuousLinearEquivOfBilin` (Lax–Milgram) |
+| [`DivergenceOperator.lean`](DivergenceOperator.lean) | `poincare_inequality_of_subset_closedBall` | Evans §5.6 / §6.2; GT §7.8 | Poincaré inequality on any bounded domain `U ⊆ closedBall 0 R` (`n ≥ 1`) for `u ∈ H¹₀(U)` |
+| [`DivergenceOperator.lean`](DivergenceOperator.lean) | `DivergenceEllipticOp.existsUnique_weakSolution_shifted`, `existsUnique_weakSolution_dirichlet_of_bounded` | Evans §6.2.2, Theorem 3; special case of GT Theorem 8.3 | Unique weak solvability in `H¹₀(U)` directly via Mathlib's `IsCoercive.continuousLinearEquivOfBilin` (Lax–Milgram) |
 | [`Caccioppoli.lean`](Caccioppoli.lean) | `DivergenceEllipticOp.caccioppoli_principal`, `caccioppoli_homogeneous`, `caccioppoli_general`, `caccioppoli_general_compact` | Giaquinta–Martinazzi Ch. 4; Evans §6.3.1 | Smooth-cutoff and compact-subdomain Caccioppoli energy inequalities |
 | [`Caccioppoli.lean`](Caccioppoli.lean) | `DivergenceEllipticOp.caccioppoli_concentric_balls`, `caccioppoli_concentric_balls_L2` | Giaquinta–Martinazzi Ch. 4 | Concentric-ball Caccioppoli bounds (`‖∇u‖_{L²(B_r)} ≤ C ((R - r)⁻¹ ‖u‖_{L²(B_R)} + (R - r) ‖f‖_{L²(B_R)})`) |
-| [`Caccioppoli.lean`](Caccioppoli.lean) | `DivergenceEllipticOp.caccioppoli_liouville_grad_zero`, `caccioppoli_liouville_L2` | Giaquinta–Martinazzi Ch. 4 | Liouville-type consequence: global weak solutions on `ℝ^n` with `R⁻² ∫_{B_{2R}} u² → 0` (in particular `u ∈ L²(ℝ^n)`) have `∇u = 0` a.e. |
+| [`Caccioppoli.lean`](Caccioppoli.lean) | `DivergenceEllipticOp.caccioppoli_liouville_grad_zero`, `caccioppoli_liouville_L2` | Giaquinta–Martinazzi Ch. 4 | Liouville-type consequence: global `H¹(ℝ^n)` weak solutions on `ℝ^n` have `∇u = 0` a.e. |
 | [`DifferenceQuotients.lean`](DifferenceQuotients.lean) | `diffQuot`, `diffQuot_mul`, `integral_mul_diffQuot_neg`, `setIntegral_mul_diffQuot_neg_on` | Evans §5.8.2; GT §7.11 | Nirenberg difference quotients, discrete product rule, discrete integration by parts, and weak-derivative commutation |
 | [`DifferenceQuotients.lean`](DifferenceQuotients.lean) | `diffQuot_L2_le_weakDeriv`, `diffQuot_L2_le_weakDeriv_of_compact_support` | Evans §5.8.2, Theorem 3(i); GT Lemma 7.23 | Uniform `L²` difference-quotient bound `∫_V (D_k^h u)² ≤ ∫_U (∂_k u)²` |
 | [`DifferenceQuotients.lean`](DifferenceQuotients.lean) | `exists_weakPartialDerivOn_of_diffQuot_bound` | Evans §5.8.2, Theorem 3(ii); GT Lemma 7.24 | Converse existence and `L²` norm bound of weak derivatives from uniform `L²` difference-quotient bounds via Banach–Alaoglu (`WeakDual.isCompact_closedBall`) |
 | [`InteriorH2Regularity.lean`](InteriorH2Regularity.lean) | `DivergenceEllipticOp.diffQuot_grad_L2_bound_principal` | Evans §6.3.1, Step 2; GT Theorem 8.8 | Uniform `L²` bound on `η |D_k^h (∇u)|` via Nirenberg's test function `-D_k^{-h}(η² D_k^h u)` |
-| [`InteriorH2Regularity.lean`](InteriorH2Regularity.lean) | `DivergenceEllipticOp.interior_H2_regularity_of_lipschitz` | Gilbarg–Trudinger §8.3, Theorem 8.8 | Interior `H²` regularity and quantitative `L²`-based `H²` estimate for uniformly Lipschitz principal coefficients |
+| [`InteriorH2Regularity.lean`](InteriorH2Regularity.lean) | `DivergenceEllipticOp.interior_H2_regularity_of_lipschitz` | special case of Gilbarg–Trudinger §8.3, Theorem 8.8 | Interior `H²` regularity and quantitative `L²`-based `H²` estimate for uniformly Lipschitz principal coefficients |
 | [`InteriorH2Regularity.lean`](InteriorH2Regularity.lean) | `DivergenceEllipticOp.interior_H2_regularity_evans`, `memH2LocOn_of_weakSolution` | Evans §6.3.1, Theorem 1 | Interior `H²` regularity (`u ∈ H²_loc(U)`) and `‖u‖²_{H²(V)} ≤ C (‖f‖²_{L²(U)} + ‖u‖²_{L²(U)})` for `C¹(U)` principal coefficients |
 
 ## License

@@ -972,9 +972,11 @@ theorem caccioppoli_concentric_balls_L2 {L : DivergenceEllipticOp n}
     nlinarith
   nlinarith
 
-/-- **Liouville-Type Consequence of Caccioppoli**:
-If `u` is a global weak solution of `-div(a ∇u) = 0` on `ℝ^n` (`U = Set.univ`) with sublinear
-quadratic growth `R⁻² ∫_{B(0, 2R)} u² → 0` as `R → ∞`, then `∇u = 0` almost everywhere on `ℝ^n`. -/
+/-- **Global-`H¹` Liouville Consequence of Caccioppoli**:
+If `u` is a global `H¹(ℝ^n)` weak solution of `-div(a ∇u) = 0` on `ℝ^n` (`U = Set.univ`)
+satisfying `R⁻² ∫_{B(0, 2R)} u² → 0` as `R → ∞`, then `∇u = 0` almost everywhere on `ℝ^n`.
+(Note that `IsWeakSolutionWithGradOn Set.univ` already assumes global `H¹(ℝ^n)` membership, so
+`caccioppoli_liouville_L2` below discharges the growth hypothesis automatically.) -/
 theorem caccioppoli_liouville_grad_zero {L : DivergenceEllipticOp n}
     {θ Λ : ℝ} (hell : L.IsUniformlyEllipticOn Set.univ θ)
     (hbd : L.IsBoundedCoeffsOn Set.univ Λ 0 0)
