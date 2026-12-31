@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import Mathlib.Dynamics.Flow
 public import Mathlib.Dynamics.Minimal
 public import Mathlib.Order.Zorn
 public import Mathlib.Topology.Compactness.Compact
@@ -17,7 +18,7 @@ set_option autoImplicit false
 This module establishes the foundational theory of minimal subsystems, syndetic return sets,
 and uniform recurrence in topological dynamics:
 
-* `IsInvariantSet`, `IsFamilyInvariant`, `IsMinimalSubsystem`, and `IsMinimalFamilySubsystem`
+* `IsMinimalSubsystem` and `IsMinimalFamilySubsystem` (reusing Mathlib's `IsInvariant` and `Set.MapsTo`)
   for a single continuous self-map `T : X → X` and for an arbitrary indexed family `F : ι → X → X`.
 * Bridges (`mulAction_isMinimal_iff_isMinimalFamilySubsystem` and
   `addAction_isMinimal_iff_isMinimalFamilySubsystem`) connecting `IsMinimalFamilySubsystem` on
@@ -53,41 +54,19 @@ section InvarianceAndMinimality
 
 variable {X ι : Type*}
 
-/-- A set `M` is forward-invariant under a self-map `T : X → X` if `T x ∈ M` whenever `x ∈ M`. -/
-def IsInvariantSet (T : X → X) (M : Set X) : Prop :=
-  Set.MapsTo T M M
-
-/-- A set `M` is jointly forward-invariant under an indexed family of self-maps `F : ι → X → X`. -/
-def IsFamilyInvariant (F : ι → X → X) (M : Set X) : Prop :=
-  ∀ i, IsInvariantSet (F i) M
-
 /-- A subset `M` of a topological space `X` is a minimal subsystem for a family `F : ι → X → X`
 if it is nonempty, closed, `F`-invariant, and contains no proper nonempty closed `F`-invariant
 subset. -/
 def IsMinimalFamilySubsystem [TopologicalSpace X] (F : ι → X → X) (M : Set X) : Prop :=
-  M.Nonempty ∧ IsClosed M ∧ IsFamilyInvariant F M ∧
-    ∀ K : Set X, K.Nonempty → IsClosed K → IsFamilyInvariant F K → K ⊆ M → K = M
+  M.Nonempty ∧ IsClosed M ∧ IsInvariant F M ∧
+    ∀ K : Set X, K.Nonempty → IsClosed K → IsInvariant F K → K ⊆ M → K = M
 
 /-- A subset `M` of a topological space `X` is a minimal subsystem for a self-map `T : X → X`
 if it is nonempty, closed, `T`-invariant, and contains no proper nonempty closed `T`-invariant
 subset. -/
 def IsMinimalSubsystem [TopologicalSpace X] (T : X → X) (M : Set X) : Prop :=
-  M.Nonempty ∧ IsClosed M ∧ IsInvariantSet T M ∧
-    ∀ K : Set X, K.Nonempty → IsClosed K → IsInvariantSet T K → K ⊆ M → K = M
-
-theorem isInvariantSet_iff_image_subset {T : X → X} {M : Set X} :
-    IsInvariantSet T M ↔ T '' M ⊆ M :=
-  Set.mapsTo_iff_image_subset
-
-theorem IsInvariantSet.iterate {T : X → X} {M : Set X} (hM : IsInvariantSet T M) (n : ℕ) :
-    IsInvariantSet (T^[n]) M :=
-  Set.MapsTo.iterate hM n
-
-theorem IsInvariantSet.univ (T : X → X) : IsInvariantSet T Set.univ :=
-  Set.mapsTo_univ T Set.univ
-
-theorem IsFamilyInvariant.univ (F : ι → X → X) : IsFamilyInvariant F Set.univ :=
-  fun i => IsInvariantSet.univ (F i)
+  M.Nonempty ∧ IsClosed M ∧ Set.MapsTo T M M ∧
+    ∀ K : Set X, K.Nonempty → IsClosed K → Set.MapsTo T K K → K ⊆ M → K = M
 
 theorem isMinimalSubsystem_iff_isMinimalFamilySubsystem [TopologicalSpace X]
     {T : X → X} {M : Set X} :
@@ -122,28 +101,28 @@ theorem isClosed_orbitClosure [TopologicalSpace X] (T : X → X) (x : X) :
     IsClosed (orbitClosure T x) :=
   isClosed_closure
 
-theorem isInvariantSet_orbit (T : X → X) (x : X) : IsInvariantSet T (orbit T x) := by
+theorem mapsTo_orbit (T : X → X) (x : X) : Set.MapsTo T (orbit T x) (orbit T x) := by
   rintro _ ⟨n, rfl⟩
   exact ⟨n + 1, Function.iterate_succ_apply' T n x⟩
 
-theorem isInvariantSet_orbitClosure [TopologicalSpace X] {T : X → X} (hT : Continuous T) (x : X) :
-    IsInvariantSet T (orbitClosure T x) := by
+theorem mapsTo_orbitClosure [TopologicalSpace X] {T : X → X} (hT : Continuous T) (x : X) :
+    Set.MapsTo T (orbitClosure T x) (orbitClosure T x) := by
   intro y hy
   have himg : T '' orbitClosure T x ⊆ orbitClosure T x := by
     calc
       T '' closure (orbit T x) ⊆ closure (T '' orbit T x) := image_closure_subset_closure_image hT
-      _ ⊆ closure (orbit T x) := closure_mono (isInvariantSet_iff_image_subset.mp (isInvariantSet_orbit T x))
+      _ ⊆ closure (orbit T x) := closure_mono (Set.mapsTo_iff_image_subset.mp (mapsTo_orbit T x))
   exact himg ⟨y, hy, rfl⟩
 
-theorem orbit_subset_of_isInvariantSet {T : X → X} {M : Set X} (hM : IsInvariantSet T M)
+theorem orbit_subset_of_mapsTo {T : X → X} {M : Set X} (hM : Set.MapsTo T M M)
     {x : X} (hx : x ∈ M) : orbit T x ⊆ M := by
   rintro _ ⟨n, rfl⟩
   exact hM.iterate n hx
 
 theorem orbitClosure_subset_of_isClosed [TopologicalSpace X] {T : X → X} {M : Set X}
-    (hMcl : IsClosed M) (hMinv : IsInvariantSet T M) {x : X} (hx : x ∈ M) :
+    (hMcl : IsClosed M) (hMinv : Set.MapsTo T M M) {x : X} (hx : x ∈ M) :
     orbitClosure T x ⊆ M :=
-  closure_minimal (orbit_subset_of_isInvariantSet hMinv hx) hMcl
+  closure_minimal (orbit_subset_of_mapsTo hMinv hx) hMcl
 
 /-- A nonempty closed subset `M` is minimal for a continuous map `T` if and only if every point
 in `M` has orbit closure equal to `M`. -/
@@ -154,9 +133,9 @@ theorem isMinimalSubsystem_iff_orbitClosure_eq [TopologicalSpace X] {T : X → X
   · rintro ⟨hne, hcl, hinv, hmin⟩
     refine ⟨hne, hcl, fun x hx => ?_⟩
     exact hmin (orbitClosure T x) (orbitClosure_nonempty T x) isClosed_closure
-      (isInvariantSet_orbitClosure hT x) (orbitClosure_subset_of_isClosed hcl hinv hx)
+      (mapsTo_orbitClosure hT x) (orbitClosure_subset_of_isClosed hcl hinv hx)
   · rintro ⟨hne, hcl, horb⟩
-    have hinv : IsInvariantSet T M := by
+    have hinv : Set.MapsTo T M M := by
       intro x hx
       rw [← horb x hx]
       exact subset_closure ⟨1, rfl⟩
@@ -176,14 +155,14 @@ theorem mulAction_isMinimal_iff_isMinimalFamilySubsystem
   rw [isMinimal_iff_isClosed_smul_invariant]
   constructor
   · intro h
-    refine ⟨Set.univ_nonempty, isClosed_univ, IsFamilyInvariant.univ _, fun K hKne hKcl hKinv _ => ?_⟩
+    refine ⟨Set.univ_nonempty, isClosed_univ, (fun _ => Set.mapsTo_univ _ _), fun K hKne hKcl hKinv _ => ?_⟩
     have hsmul : ∀ m : M, m • K ⊆ K := fun m _ ⟨x, hx, hEq⟩ => hEq ▸ hKinv m hx
     exact (h K hKcl hsmul).resolve_left hKne.ne_empty
   · rintro ⟨_, _, _, hmin⟩ K hKcl hsmul
     rcases K.eq_empty_or_nonempty with rfl | hKne
     · exact Or.inl rfl
     · right
-      have hKinv : IsFamilyInvariant (fun m : M => (m • · : X → X)) K :=
+      have hKinv : IsInvariant (fun m : M => (m • · : X → X)) K :=
         fun m x hx => hsmul m ⟨x, hx, rfl⟩
       exact hmin K hKne hKcl hKinv (Set.subset_univ K)
 
@@ -195,14 +174,14 @@ theorem addAction_isMinimal_iff_isMinimalFamilySubsystem
   rw [isMinimal_iff_isClosed_vadd_invariant]
   constructor
   · intro h
-    refine ⟨Set.univ_nonempty, isClosed_univ, IsFamilyInvariant.univ _, fun K hKne hKcl hKinv _ => ?_⟩
+    refine ⟨Set.univ_nonempty, isClosed_univ, (fun _ => Set.mapsTo_univ _ _), fun K hKne hKcl hKinv _ => ?_⟩
     have hvadd : ∀ m : M, m +ᵥ K ⊆ K := fun m _ ⟨x, hx, hEq⟩ => hEq ▸ hKinv m hx
     exact (h K hKcl hvadd).resolve_left hKne.ne_empty
   · rintro ⟨_, _, _, hmin⟩ K hKcl hvadd
     rcases K.eq_empty_or_nonempty with rfl | hKne
     · exact Or.inl rfl
     · right
-      have hKinv : IsFamilyInvariant (fun m : M => (m +ᵥ · : X → X)) K :=
+      have hKinv : IsInvariant (fun m : M => (m +ᵥ · : X → X)) K :=
         fun m x hx => hvadd m ⟨x, hx, rfl⟩
       exact hmin K hKne hKcl hKinv (Set.subset_univ K)
 
@@ -215,9 +194,9 @@ variable {X ι : Type*} [TopologicalSpace X] [CompactSpace X]
 /-- **Birkhoff's Minimal Subsystem Theorem (relative family form)**: every nonempty closed
 `F`-invariant subset `S` of a compact space `X` contains a minimal `F`-invariant subsystem. -/
 theorem exists_isMinimalFamilySubsystem_subset (F : ι → X → X) {S : Set X}
-    (hSne : S.Nonempty) (hScl : IsClosed S) (hSinv : IsFamilyInvariant F S) :
+    (hSne : S.Nonempty) (hScl : IsClosed S) (hSinv : IsInvariant F S) :
     ∃ M ⊆ S, IsMinimalFamilySubsystem F M := by
-  let 𝒞 : Set (Set X) := { K | K.Nonempty ∧ IsClosed K ∧ IsFamilyInvariant F K }
+  let 𝒞 : Set (Set X) := { K | K.Nonempty ∧ IsClosed K ∧ IsInvariant F K }
   have hSmem : S ∈ 𝒞 := ⟨hSne, hScl, hSinv⟩
   obtain ⟨M, hMS, hMmin⟩ := zorn_superset_nonempty 𝒞 (fun c hc𝒞 hchain hcne => by
     refine ⟨⋂₀ c, ?_, fun s hs => Set.sInter_subset_of_mem hs⟩
@@ -241,12 +220,12 @@ compact space admits a minimal subsystem. -/
 theorem exists_isMinimalFamilySubsystem [Nonempty X] (F : ι → X → X) :
     ∃ M : Set X, IsMinimalFamilySubsystem F M := by
   obtain ⟨M, _, hM⟩ := exists_isMinimalFamilySubsystem_subset F Set.univ_nonempty isClosed_univ
-    (IsFamilyInvariant.univ F)
+    (fun _ => Set.mapsTo_univ _ _)
   exact ⟨M, hM⟩
 
 /-- **Birkhoff's Minimal Subsystem Theorem (relative single-map form)**. -/
 theorem exists_isMinimalSubsystem_subset (T : X → X) {S : Set X}
-    (hSne : S.Nonempty) (hScl : IsClosed S) (hSinv : IsInvariantSet T S) :
+    (hSne : S.Nonempty) (hScl : IsClosed S) (hSinv : Set.MapsTo T S S) :
     ∃ M ⊆ S, IsMinimalSubsystem T M := by
   obtain ⟨M, hMS, hM⟩ := exists_isMinimalFamilySubsystem_subset (fun _ : Unit => T)
     hSne hScl (fun _ => hSinv)
@@ -257,7 +236,7 @@ compact space admits a minimal subsystem. -/
 theorem exists_isMinimalSubsystem [Nonempty X] (T : X → X) :
     ∃ M : Set X, IsMinimalSubsystem T M := by
   obtain ⟨M, _, hM⟩ := exists_isMinimalSubsystem_subset T Set.univ_nonempty isClosed_univ
-    (IsInvariantSet.univ T)
+    (Set.mapsTo_univ T Set.univ)
   exact ⟨M, hM⟩
 
 /-- **Automatic surjectivity on minimal subsystems**: if `F : ι → X → X` is a pairwise commuting
@@ -272,7 +251,7 @@ theorem image_eq_of_isMinimalFamilySubsystem [T2Space X] {F : ι → X → X}
   · intro j y hy
     rcases hy with ⟨x, hxM, rfl⟩
     exact ⟨F j x, hMinv j hxM, hcomm i j x⟩
-  · exact isInvariantSet_iff_image_subset.mp (hMinv i)
+  · exact Set.mapsTo_iff_image_subset.mp (hMinv i)
 
 /-- Every map in a commuting continuous family that acts minimally on a compact Hausdorff space
 is surjective. -/
@@ -333,7 +312,7 @@ theorem isUniformlyRecurrent_iff_isMinimalSubsystem_orbitClosure
     IsUniformlyRecurrent T x ↔ IsMinimalSubsystem T (orbitClosure T x) := by
   constructor
   · intro hur
-    refine ⟨orbitClosure_nonempty T x, isClosed_closure, isInvariantSet_orbitClosure hT x,
+    refine ⟨orbitClosure_nonempty T x, isClosed_closure, mapsTo_orbitClosure hT x,
       fun K hKne hKcl hKinv hKM => ?_⟩
     suffices hxK : x ∈ K by
       exact Set.Subset.antisymm hKM (orbitClosure_subset_of_isClosed hKcl hKinv hxK)
@@ -388,7 +367,7 @@ theorem exists_isUniformlyRecurrent_mem_orbitClosure
     [TopologicalSpace X] [CompactSpace X] [T2Space X] {T : X → X} (hT : Continuous T) (x₀ : X) :
     ∃ x ∈ orbitClosure T x₀, IsUniformlyRecurrent T x := by
   obtain ⟨M, hMsub, hMmin⟩ := exists_isMinimalSubsystem_subset T
-    (orbitClosure_nonempty T x₀) isClosed_closure (isInvariantSet_orbitClosure hT x₀)
+    (orbitClosure_nonempty T x₀) isClosed_closure (mapsTo_orbitClosure hT x₀)
   obtain ⟨x, hxM⟩ := hMmin.1
   exact ⟨x, hMsub hxM, isUniformlyRecurrent_of_mem_isMinimalSubsystem hT hMmin hxM⟩
 

@@ -2,7 +2,8 @@
 module
 
 public import Mathlib.Data.Fintype.Pigeonhole
-public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Baire.CompleteMetrizable
+import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.MetricSpace.Basic
 public import Mathlib.Topology.Order
 public import TruthMines.Core.Dynamics.TopologicalDynamics.MinimalAndRecurrence
@@ -131,7 +132,7 @@ theorem closure_range_multiIter_eq_univ [TopologicalSpace X] {l : ℕ} {T : Fin 
     closure (Set.range (fun m : Fin l → ℕ => multiIter T m x)) = Set.univ := by
   let K : Set X := closure (Set.range (fun m : Fin l → ℕ => multiIter T m x))
   have hKne : K.Nonempty := ⟨x, subset_closure ⟨0, by simp [multiIter_zero]⟩⟩
-  have hKinv : IsFamilyInvariant T K := by
+  have hKinv : IsInvariant T K := by
     intro i y hy
     have himg : T i '' K ⊆ K := by
       calc
@@ -305,16 +306,6 @@ end NaturalExtension
 
 section FurstenbergWeiss
 
-private theorem commute_comp_iterate {X : Type*} {f g : X → X} (h : Function.Commute f g) :
-    ∀ n : ℕ, (f ∘ g)^[n] = f^[n] ∘ g^[n]
-  | 0 => rfl
-  | n + 1 => by
-    funext x
-    rw [Function.iterate_succ_apply', commute_comp_iterate h n]
-    simp only [Function.comp_apply]
-    rw [(h.symm.iterate_right n) (g^[n] x), ← Function.iterate_succ_apply' f n,
-      ← Function.iterate_succ_apply' g n]
-
 private theorem commute_homeo_symm_left {X : Type*} [TopologicalSpace X]
     {e₁ e₂ : X ≃ₜ X} (h : Function.Commute e₁ e₂) :
     Function.Commute e₁.symm e₂ := by
@@ -352,11 +343,11 @@ private theorem isMinimalFamilySubsystem_restrict {X : Type*} [TopologicalSpace 
     (hY : IsMinimalFamilySubsystem F Y) :
     IsMinimalFamilySubsystem (fun i (y : ↥Y) => (⟨F i y.1, hY.2.2.1 i y.2⟩ : ↥Y)) Set.univ := by
   have : Nonempty ↥Y := hY.1.coe_sort
-  refine ⟨Set.univ_nonempty, isClosed_univ, IsFamilyInvariant.univ _,
+  refine ⟨Set.univ_nonempty, isClosed_univ, (fun _ => Set.mapsTo_univ _ _),
     fun K hKne hKcl hKinv _ => ?_⟩
   have hval_cl : IsClosed ((Subtype.val : ↥Y → X) '' K) :=
     hY.2.1.isClosedEmbedding_subtypeVal.isClosedMap K hKcl
-  have hval_inv : IsFamilyInvariant F ((Subtype.val : ↥Y → X) '' K) := by
+  have hval_inv : IsInvariant F ((Subtype.val : ↥Y → X) '' K) := by
     rintro i _ ⟨y, hyK, rfl⟩
     exact ⟨⟨F i y.1, hY.2.2.1 i y.2⟩, hKinv i hyK, rfl⟩
   have hval_eq : (Subtype.val : ↥Y → X) '' K = Y :=
@@ -369,7 +360,7 @@ private theorem isMinimalFamilySubsystem_restrict {X : Type*} [TopologicalSpace 
     obtain ⟨z, hzK, hz⟩ := hy
     exact (Subtype.ext hz) ▸ hzK
 
-private theorem iterate_restrict_val {X : Type*} {Y : Set X} {f : X → X} (hf : IsInvariantSet f Y)
+private theorem iterate_restrict_val {X : Type*} {Y : Set X} {f : X → X} (hf : Set.MapsTo f Y Y)
     (n : ℕ) (y : ↥Y) :
     (((fun z : ↥Y => (⟨f z.1, hf z.2⟩ : ↥Y))^[n]) y).1 = f^[n] y.1 := by
   induction n generalizing y with
@@ -447,7 +438,7 @@ theorem furstenberg_weiss_homeo :
           commute_homeo_symm_right (hcomm j.succ 0)
         have hcomp : ((T j.succ : X → X)^[n]) ((((T 0).symm : X → X)^[n]) (φ y.1)) =
             ((S j : X → X)^[n]) (φ y.1) := by
-          have := congrFun (commute_comp_iterate hc n).symm (φ y.1)
+          have := congrFun (hc.comp_iterate n).symm (φ y.1)
           exact this
         rw [hcomp, (hφcommS j).iterate_left n y.1]
         have hyj : ((SY j : ↥Y → ↥Y)^[n] y).1 = ((S j : X → X)^[n]) y.1 :=
@@ -577,7 +568,7 @@ theorem furstenberg_weiss_minimal_open {X : Type u} [TopologicalSpace X] [Compac
     exact hyn i
   rwa [natExtProj_iterate_natExtHomeo hT hcomm i n y.1] at hmem
 
-/-- **Furstenberg–Weiss Topological Multiple Recurrence Theorem (metric form)**:
+/-- **Furstenberg–Weiss Topological Multiple Recurrence Theorem (metric ε-form)**:
 for any finite family `T : Fin l → X → X` of pairwise commuting continuous self-maps on a nonempty
 compact metric space `X` and any `ε > 0`, there exist `x : X` and `n ≥ 1` such that
 `∀ i, dist ((T i)^[n] x) x < ε`. -/
@@ -612,219 +603,61 @@ theorem furstenberg_weiss_multiple_recurrence {X : Type u} [MetricSpace X] [Comp
     _ < ε / 2 + ε / 2 := add_lt_add hxi hx0
     _ = ε := add_halves ε
 
+/-- **Furstenberg–Weiss Topological Multiple Recurrence Theorem (point form)**:
+for any finite family `T : Fin l → X → X` of pairwise commuting continuous self-maps on a nonempty
+compact metric space `X`, there exists a single multiply recurrent point `x : X` such that for
+every `ε > 0` there is `n ≥ 1` with `dist ((T i)^[n] x) x < ε` for all `i : Fin l`. -/
+theorem exists_multiply_recurrent_point {X : Type u} [MetricSpace X] [CompactSpace X]
+    [Nonempty X] {l : ℕ} {T : Fin l → X → X}
+    (hT : ∀ i, Continuous (T i)) (hcomm : ∀ i j, Function.Commute (T i) (T j)) :
+    ∃ x : X, ∀ ε > 0, ∃ n ≥ 1, ∀ i : Fin l, dist ((T i)^[n] x) x < ε := by
+  obtain ⟨M, hMmin⟩ := exists_isMinimalFamilySubsystem T
+  have : CompactSpace ↥M := isCompact_iff_compactSpace.mp hMmin.2.1.isCompact
+  have : Nonempty ↥M := hMmin.1.coe_sort
+  let TM : Fin l → ↥M → ↥M := fun i x => ⟨T i x.1, hMmin.2.2.1 i x.2⟩
+  have hTMcont : ∀ i, Continuous (TM i) := fun i =>
+    ((hT i).comp continuous_subtype_val).subtype_mk _
+  have hTMcomm : ∀ i j, Function.Commute (TM i) (TM j) := fun i j x =>
+    Subtype.ext (hcomm i j x.1)
+  have hTMmin : IsMinimalFamilySubsystem TM Set.univ := isMinimalFamilySubsystem_restrict hMmin
+  let G : ℕ → Set ↥M := fun k =>
+    ⋃ (n : ℕ) (_ : 1 ≤ n), ⋂ i : Fin l, { x : ↥M | dist ((TM i)^[n] x) x < 1 / ((k : ℝ) + 1) }
+  have hGopen : ∀ k, IsOpen (G k) := fun k => by
+    refine isOpen_iUnion fun n => isOpen_iUnion fun _ => isOpen_iInter_of_finite fun i => ?_
+    exact isOpen_lt (((hTMcont i).iterate n).dist continuous_id) continuous_const
+  have hGdense : ∀ k, Dense (G k) := fun k => by
+    rw [Metric.dense_iff]
+    intro y r hr
+    let δ : ℝ := min r (1 / (2 * ((k : ℝ) + 1)))
+    have hδpos : 0 < δ := lt_min hr (by positivity)
+    let U : Set ↥M := Metric.ball y δ
+    obtain ⟨n, hn, x, hxU, hxn⟩ :=
+      furstenberg_weiss_minimal_open hTMcont hTMcomm hTMmin Metric.isOpen_ball ⟨y, Metric.mem_ball_self hδpos⟩
+    refine ⟨x, ?_, ?_⟩
+    · exact Metric.mem_ball.mpr (lt_of_lt_of_le (Metric.mem_ball.mp hxU) (min_le_left _ _))
+    · refine Set.mem_iUnion.mpr ⟨n, Set.mem_iUnion.mpr ⟨hn, Set.mem_iInter.mpr fun i => ?_⟩⟩
+      have h1 : dist ((TM i)^[n] x) y < δ := Metric.mem_ball.mp (Set.mem_iInter.mp hxn i)
+      have h2 : dist x y < δ := Metric.mem_ball.mp hxU
+      have hδ2 : δ ≤ 1 / (2 * ((k : ℝ) + 1)) := min_le_right _ _
+      calc
+        dist ((TM i)^[n] x) x ≤ dist ((TM i)^[n] x) y + dist y x := dist_triangle _ _ _
+        _ = dist ((TM i)^[n] x) y + dist x y := by rw [dist_comm y x]
+        _ < δ + δ := add_lt_add h1 h2
+        _ ≤ 1 / (2 * ((k : ℝ) + 1)) + 1 / (2 * ((k : ℝ) + 1)) := add_le_add hδ2 hδ2
+        _ = 1 / ((k : ℝ) + 1) := by field_simp; ring
+  have hInter : Dense (⋂ k : ℕ, G k) := dense_iInter_of_isOpen_nat hGopen hGdense
+  obtain ⟨x, hx⟩ := hInter.nonempty
+  refine ⟨x.1, fun ε hε => ?_⟩
+  obtain ⟨k, hk⟩ := exists_nat_one_div_lt hε
+  have hxk : x ∈ G k := Set.mem_iInter.mp hx k
+  rcases Set.mem_iUnion.mp hxk with ⟨n, hn'⟩
+  rcases Set.mem_iUnion.mp hn' with ⟨hn, hi⟩
+  have hdist := Set.mem_iInter.mp hi
+  refine ⟨n, hn, fun i => ?_⟩
+  have hval : ((TM i)^[n] x).1 = (T i)^[n] x.1 := iterate_restrict_val (hMmin.2.2.1 i) n x
+  rw [← hval]
+  exact lt_trans (hdist i) hk
+
 end FurstenbergWeiss
-
-section CombinatorialApplications
-
-/-- **Multidimensional Gallai–Witt Theorem**: for any finite coloring `c : (Fin d → ℤ) → Fin r`
-and any finite configuration `F : Finset (Fin d → ℤ)`, there exist `a : Fin d → ℤ` and `n ≥ 1`
-such that `c (a + n • v)` is constant for all `v ∈ F`. -/
-theorem gallai_witt {d r : ℕ} (c : (Fin d → ℤ) → Fin r) (F : Finset (Fin d → ℤ)) :
-    ∃ (a : Fin d → ℤ) (n : ℕ), 1 ≤ n ∧ ∃ col : Fin r, ∀ v ∈ F, c (a + n • v) = col := by
-  let Ω := (Fin d → ℤ) → Fin r
-  let shift : (Fin d → ℤ) → Ω → Ω := fun v ω u => ω (u + v)
-  have hshift_cont : ∀ v, Continuous (shift v) := fun v =>
-    continuous_pi fun u => continuous_apply (u + v)
-  have hshift_comm : ∀ v w, Function.Commute (shift v) (shift w) := fun v w ω => by
-    funext u
-    simp only [shift, add_assoc, add_comm v w]
-  have hshift_iter : ∀ (v : Fin d → ℤ) (n : ℕ) (ω : Ω) (u : Fin d → ℤ),
-      ((shift v)^[n] ω) u = ω (u + n • v) := by
-    intro v n
-    induction n with
-    | zero => intro ω u; simp
-    | succ n ih =>
-      intro ω u
-      rw [Function.iterate_succ_apply']
-      dsimp only [shift]
-      rw [ih, succ_nsmul, add_assoc, add_comm v (n • v)]
-  let X : Set Ω := closure (Set.range (fun a : Fin d → ℤ => shift a c))
-  have hXne : X.Nonempty := ⟨c, subset_closure ⟨0, by funext u; simp [shift]⟩⟩
-  have hXcl : IsClosed X := isClosed_closure
-  have hXinv : ∀ v : Fin d → ℤ, IsInvariantSet (shift v) X := by
-    intro v ω hω
-    have himg : shift v '' X ⊆ X := by
-      calc
-        shift v '' closure (Set.range (fun a : Fin d → ℤ => shift a c))
-            ⊆ closure (shift v '' Set.range (fun a : Fin d → ℤ => shift a c)) :=
-          image_closure_subset_closure_image (hshift_cont v)
-        _ ⊆ closure (Set.range (fun a : Fin d → ℤ => shift a c)) := by
-          refine closure_mono ?_
-          rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩
-          refine ⟨v + a, ?_⟩
-          funext u
-          simp only [shift, add_assoc]
-    exact himg ⟨ω, hω, rfl⟩
-  let l : ℕ := F.card
-  let enum : Fin l ≃ { v // v ∈ F } := F.equivFin.symm
-  let v : Fin l → (Fin d → ℤ) := fun i => (enum i).1
-  have : CompactSpace ↥X := isCompact_iff_compactSpace.mp hXcl.isCompact
-  have : Nonempty ↥X := hXne.coe_sort
-  let T : Fin l → ↥X → ↥X := fun i ω => ⟨shift (v i) ω.1, hXinv (v i) ω.2⟩
-  have hTcont : ∀ i, Continuous (T i) := fun i =>
-    ((hshift_cont (v i)).comp continuous_subtype_val).subtype_mk _
-  have hTcomm : ∀ i j, Function.Commute (T i) (T j) := fun i j ω =>
-    Subtype.ext (hshift_comm (v i) (v j) ω.1)
-  obtain ⟨M, hMmin⟩ := exists_isMinimalFamilySubsystem T
-  have : CompactSpace ↥M := isCompact_iff_compactSpace.mp hMmin.2.1.isCompact
-  have : Nonempty ↥M := hMmin.1.coe_sort
-  let TM : Fin l → ↥M → ↥M := fun i ω => ⟨T i ω.1, hMmin.2.2.1 i ω.2⟩
-  have hTMcont : ∀ i, Continuous (TM i) := fun i =>
-    ((hTcont i).comp continuous_subtype_val).subtype_mk _
-  have hTMcomm : ∀ i j, Function.Commute (TM i) (TM j) := fun i j ω =>
-    Subtype.ext (hTcomm i j ω.1)
-  have hTMmin : IsMinimalFamilySubsystem TM Set.univ := isMinimalFamilySubsystem_restrict hMmin
-  obtain ⟨ω₀⟩ := ‹Nonempty ↥M›
-  let col : Fin r := ω₀.1.1 0
-  let U : Set ↥M := (fun ω : ↥M => ω.1.1 0) ⁻¹' {col}
-  have hUo : IsOpen U := (isOpen_discrete ({col} : Set (Fin r))).preimage
-    ((continuous_apply 0).comp (continuous_subtype_val.comp continuous_subtype_val))
-  have hUne : U.Nonempty := ⟨ω₀, rfl⟩
-  obtain ⟨n, hn, ω, _, hωn⟩ := furstenberg_weiss_minimal_open hTMcont hTMcomm hTMmin hUo hUne
-  have hω_eq : ∀ i : Fin l, ω.1.1 (n • v i) = col := by
-    intro i
-    have hmem : ((TM i)^[n] ω).1.1 0 = col := Set.mem_iInter.mp hωn i
-    have h1 : ((TM i)^[n] ω).1 = (T i)^[n] ω.1 := iterate_restrict_val (hMmin.2.2.1 i) n ω
-    have h2 : ((T i)^[n] ω.1).1 = (shift (v i))^[n] ω.1.1 := iterate_restrict_val (hXinv (v i)) n ω.1
-    rw [h1, h2, hshift_iter, zero_add] at hmem
-    exact hmem
-  let W : Set Ω := ⋂ i : Fin l, (fun f : Ω => f (n • v i)) ⁻¹' {col}
-  have hWo : IsOpen W := isOpen_iInter_of_finite fun i =>
-    (isOpen_discrete ({col} : Set (Fin r))).preimage (continuous_apply (n • v i))
-  have hωW : ω.1.1 ∈ W := Set.mem_iInter.mpr hω_eq
-  obtain ⟨_, haW, ⟨a, rfl⟩⟩ := mem_closure_iff.mp ω.1.2 W hWo hωW
-  refine ⟨a, n, hn, col, fun w hwF => ?_⟩
-  let i : Fin l := enum.symm ⟨w, hwF⟩
-  have hvi : v i = w := by simp [v, i]
-  have hi : shift a c (n • v i) = col := Set.mem_iInter.mp haW i
-  simpa [shift, hvi, add_comm] using hi
-
-/-- **Van der Waerden's Theorem (infinite `ℕ`-coloring form)**: every finite coloring `c : ℕ → Fin r`
-contains a monochromatic arithmetic progression of length `k` with positive common difference. -/
-theorem van_der_waerden {r : ℕ} (c : ℕ → Fin r) (k : ℕ) :
-    ∃ a n : ℕ, 1 ≤ n ∧ ∃ col : Fin r, ∀ i < k, c (a + i * n) = col := by
-  let Ω := ℕ → Fin r
-  let S : Ω → Ω := fun ω m => ω (m + 1)
-  have hScont : Continuous S := continuous_pi fun m => continuous_apply (m + 1)
-  have hSiter : ∀ (j : ℕ) (ω : Ω) (m : ℕ), (S^[j] ω) m = ω (m + j) := by
-    intro j
-    induction j with
-    | zero => intro ω m; simp
-    | succ j ih =>
-      intro ω m
-      rw [Function.iterate_succ_apply']
-      dsimp only [S]
-      rw [ih, Nat.add_assoc, Nat.add_comm 1 j]
-  let X : Set Ω := closure (Set.range (fun a : ℕ => S^[a] c))
-  have hXne : X.Nonempty := ⟨c, subset_closure ⟨0, rfl⟩⟩
-  have hXcl : IsClosed X := isClosed_closure
-  have hXinvS : IsInvariantSet S X := by
-    intro ω hω
-    have himg : S '' X ⊆ X := by
-      calc
-        S '' closure (Set.range (fun a : ℕ => S^[a] c))
-            ⊆ closure (S '' Set.range (fun a : ℕ => S^[a] c)) :=
-          image_closure_subset_closure_image hScont
-        _ ⊆ closure (Set.range (fun a : ℕ => S^[a] c)) := by
-          refine closure_mono ?_
-          rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩
-          exact ⟨a + 1, Function.iterate_succ_apply' S a c⟩
-    exact himg ⟨ω, hω, rfl⟩
-  have : CompactSpace ↥X := isCompact_iff_compactSpace.mp hXcl.isCompact
-  have : Nonempty ↥X := hXne.coe_sort
-  let T : Fin k → ↥X → ↥X := fun i ω => ⟨S^[i.1] ω.1, hXinvS.iterate i.1 ω.2⟩
-  have hTcont : ∀ i : Fin k, Continuous (T i) := fun i =>
-    ((hScont.iterate i.1).comp continuous_subtype_val).subtype_mk _
-  have hTcomm : ∀ i j : Fin k, Function.Commute (T i) (T j) := fun i j ω => by
-    apply Subtype.ext
-    change S^[i.1] (S^[j.1] ω.1) = S^[j.1] (S^[i.1] ω.1)
-    rw [← Function.iterate_add_apply, ← Function.iterate_add_apply, Nat.add_comm]
-  obtain ⟨M, hMmin⟩ := exists_isMinimalFamilySubsystem T
-  have : CompactSpace ↥M := isCompact_iff_compactSpace.mp hMmin.2.1.isCompact
-  have : Nonempty ↥M := hMmin.1.coe_sort
-  let TM : Fin k → ↥M → ↥M := fun i ω => ⟨T i ω.1, hMmin.2.2.1 i ω.2⟩
-  have hTMcont : ∀ i, Continuous (TM i) := fun i =>
-    ((hTcont i).comp continuous_subtype_val).subtype_mk _
-  have hTMcomm : ∀ i j, Function.Commute (TM i) (TM j) := fun i j ω =>
-    Subtype.ext (hTcomm i j ω.1)
-  have hTMmin : IsMinimalFamilySubsystem TM Set.univ := isMinimalFamilySubsystem_restrict hMmin
-  obtain ⟨ω₀⟩ := ‹Nonempty ↥M›
-  let col : Fin r := ω₀.1.1 0
-  let U : Set ↥M := (fun ω : ↥M => ω.1.1 0) ⁻¹' {col}
-  have hUo : IsOpen U := (isOpen_discrete ({col} : Set (Fin r))).preimage
-    ((continuous_apply 0).comp (continuous_subtype_val.comp continuous_subtype_val))
-  have hUne : U.Nonempty := ⟨ω₀, rfl⟩
-  obtain ⟨n, hn, ω, _, hωn⟩ := furstenberg_weiss_minimal_open hTMcont hTMcomm hTMmin hUo hUne
-  have hω_eq : ∀ i : Fin k, ω.1.1 (i.1 * n) = col := by
-    intro i
-    have hmem : ((TM i)^[n] ω).1.1 0 = col := Set.mem_iInter.mp hωn i
-    have h1 : ((TM i)^[n] ω).1 = (T i)^[n] ω.1 := iterate_restrict_val (hMmin.2.2.1 i) n ω
-    have h2 : ((T i)^[n] ω.1).1 = (S^[i.1])^[n] ω.1.1 :=
-      iterate_restrict_val (hXinvS.iterate i.1) n ω.1
-    rw [h1, h2, ← Function.iterate_mul, hSiter, Nat.zero_add] at hmem
-    exact hmem
-  let W : Set Ω := ⋂ i : Fin k, (fun f : Ω => f (i.1 * n)) ⁻¹' {col}
-  have hWo : IsOpen W := isOpen_iInter_of_finite fun i =>
-    (isOpen_discrete ({col} : Set (Fin r))).preimage (continuous_apply (i.1 * n))
-  have hωW : ω.1.1 ∈ W := Set.mem_iInter.mpr hω_eq
-  obtain ⟨_, haW, ⟨a, rfl⟩⟩ := mem_closure_iff.mp ω.1.2 W hWo hωW
-  refine ⟨a, n, hn, col, fun i hi => ?_⟩
-  have hmem := Set.mem_iInter.mp haW ⟨i, hi⟩
-  simpa [hSiter, Nat.add_comm] using hmem
-
-/-- **Van der Waerden's Theorem (finite-interval form on `ℕ → Fin r`)**: for every `r ≥ 1` and
-`k : ℕ`, there exists `N : ℕ` such that every `r`-coloring of `ℕ` has a monochromatic `k`-term
-arithmetic progression contained in `{0, ..., N - 1}`. -/
-theorem van_der_waerden_nat (r k : ℕ) :
-    ∃ N : ℕ, ∀ c : ℕ → Fin r,
-      ∃ a n : ℕ, 1 ≤ n ∧ (∀ i < k, a + i * n < N) ∧ ∃ col : Fin r, ∀ i < k, c (a + i * n) = col := by
-  by_contra hno
-  push Not at hno
-  let Ω := ℕ → Fin r
-  let B : ℕ → Set Ω := fun N =>
-    { c : Ω | ∀ a n : ℕ, 1 ≤ n → (∀ i < k, a + i * n < N) →
-        ∀ col : Fin r, ∃ i < k, c (a + i * n) ≠ col }
-  have hBne : ∀ N, (B N).Nonempty := hno
-  have hBanti : Antitone B := fun N₁ N₂ hle c hc a n hn hlt col =>
-    hc a n hn (fun i hi => lt_of_lt_of_le (hlt i hi) hle) col
-  have hBcl : ∀ N, IsClosed (B N) := fun N => by
-    have heq : B N =
-        ⋂ (a : ℕ) (n : ℕ) (_ : 1 ≤ n) (_ : ∀ i < k, a + i * n < N) (col : Fin r),
-          (⋂ i ∈ Finset.range k, (fun c : Ω => c (a + i * n)) ⁻¹' {col})ᶜ := by
-      ext c
-      simp [B, Finset.mem_range]
-    rw [heq]
-    refine isClosed_iInter fun a => isClosed_iInter fun n => isClosed_iInter fun _ =>
-      isClosed_iInter fun _ => isClosed_iInter fun col => ?_
-    exact (isOpen_biInter_finset fun i _ =>
-      (isOpen_discrete ({col} : Set (Fin r))).preimage (continuous_apply (a + i * n))).isClosed_compl
-  obtain ⟨c, hc⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
-    B (fun N => hBanti (Nat.le_succ N)) hBne (hBcl 0).isCompact hBcl
-  obtain ⟨a, n, hn, col, hmono⟩ := van_der_waerden c k
-  let N : ℕ := a + k * n + 1
-  have hbound : ∀ i < k, a + i * n < N := fun i hi => by
-    have hmul : i * n ≤ k * n := Nat.mul_le_mul_right n (le_of_lt hi)
-    omega
-  obtain ⟨i, hi, hne⟩ := (Set.mem_iInter.mp hc N) a n hn hbound col
-  exact hne (hmono i hi)
-
-/-- **Van der Waerden's Theorem (finite domain `Fin N → Fin r`)**: for every `r ≥ 1` and `k : ℕ`,
-there exists `N : ℕ` such that every `r`-coloring of `Fin N` contains a monochromatic `k`-term
-arithmetic progression. -/
-theorem van_der_waerden_fin (r k : ℕ) :
-    ∃ N : ℕ, ∀ c : Fin N → Fin r,
-      ∃ a n : ℕ, 1 ≤ n ∧ ∃ h : ∀ i < k, a + i * n < N,
-        ∃ col : Fin r, ∀ i (hi : i < k), c ⟨a + i * n, h i hi⟩ = col := by
-  rcases Nat.eq_zero_or_pos r with rfl | hr
-  · exact ⟨1, fun c => Fin.elim0 (c ⟨0, Nat.zero_lt_one⟩)⟩
-  · obtain ⟨N, hN⟩ := van_der_waerden_nat r k
-    refine ⟨N, fun c => ?_⟩
-    let c' : ℕ → Fin r := fun m => if hm : m < N then c ⟨m, hm⟩ else ⟨0, hr⟩
-    obtain ⟨a, n, hn, hlt, col, hmono⟩ := hN c'
-    refine ⟨a, n, hn, hlt, col, fun i hi => ?_⟩
-    have h := hmono i hi
-    simpa only [c', hlt i hi, ↓reduceDIte] using h
-
-end CombinatorialApplications
 
 end TruthMines.Core.Dynamics.TopologicalDynamics

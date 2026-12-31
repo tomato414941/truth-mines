@@ -230,25 +230,12 @@ def IsMinimalLeftIdeal (I : Set (EllisSemigroup T)) : Prop :=
 theorem exists_isMinimalLeftIdeal_subset [CompactSpace X] {L : Set (EllisSemigroup T)}
     (hLne : L.Nonempty) (hLcl : IsClosed L) (hLideal : IsLeftIdeal L) :
     ∃ I ⊆ L, IsMinimalLeftIdeal I := by
-  let 𝒞 : Set (Set (EllisSemigroup T)) := { K | K.Nonempty ∧ IsClosed K ∧ IsLeftIdeal K }
-  have hLmem : L ∈ 𝒞 := ⟨hLne, hLcl, hLideal⟩
-  obtain ⟨I, hIL, hImin⟩ := zorn_superset_nonempty 𝒞 (fun c hc𝒞 hchain hcne => by
-    refine ⟨⋂₀ c, ?_, fun s hs => Set.sInter_subset_of_mem hs⟩
-    refine ⟨?_, isClosed_sInter fun t ht => (hc𝒞 ht).2.1, ?_⟩
-    · have hne : Nonempty c := hcne.coe_sort
-      convert IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
-        (fun t : c => (t : Set (EllisSemigroup T)))
-        (DirectedOn.directed_val (IsChain.directedOn hchain.symm))
-        (fun t => (hc𝒞 t.prop).1)
-        (fun t => (hc𝒞 t.prop).2.1.isCompact)
-        (fun t => (hc𝒞 t.prop).2.1)
-      exact Set.sInter_eq_iInter
-    · intro p q hq
-      rw [Set.mem_sInter] at hq ⊢
-      exact fun t ht => (hc𝒞 ht).2.2 p q (hq t ht)) L hLmem
-  refine ⟨I, hIL, hImin.prop.1, hImin.prop.2.1, hImin.prop.2.2,
-    fun J hJne hJcl hJideal hJI => ?_⟩
-  exact hImin.eq_of_subset ⟨hJne, hJcl, hJideal⟩ hJI
+  have hinv : IsInvariant (fun p : EllisSemigroup T => (p * ·)) L := fun p _ hq => hLideal p _ hq
+  obtain ⟨I, hIL, hImin⟩ :=
+    exists_isMinimalFamilySubsystem_subset (fun p : EllisSemigroup T => (p * ·)) hLne hLcl hinv
+  exact ⟨I, hIL, hImin.1, hImin.2.1, fun p _ hq => hImin.2.2.1 p hq,
+    fun J hJne hJcl hJideal hJI =>
+      hImin.2.2.2 J hJne hJcl (fun p _ hq => hJideal p _ hq) hJI⟩
 
 /-- `EllisSemigroup T` admits a minimal closed left ideal whenever `X` is compact. -/
 theorem exists_isMinimalLeftIdeal [CompactSpace X] (T : C(X, X)) :
@@ -278,7 +265,7 @@ theorem eval_mem_orbitClosure (p : EllisSemigroup T) (x : X) : p x ∈ orbitClos
 
 /-- Every closed `T`-invariant subset `K` is preserved by all elements of `EllisSemigroup T`. -/
 theorem eval_mem_of_isClosed_isInvariantSet {K : Set X} (hKcl : IsClosed K)
-    (hKinv : IsInvariantSet T K) (p : EllisSemigroup T) {x : X} (hx : x ∈ K) :
+    (hKinv : Set.MapsTo T K K) (p : EllisSemigroup T) {x : X} (hx : x ∈ K) :
     p x ∈ K := by
   have hsub : ellisSet T ⊆ (fun f : X → X => f x) ⁻¹' K := by
     refine closure_minimal ?_ (hKcl.preimage (continuous_apply x))
