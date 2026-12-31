@@ -110,6 +110,8 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### GameTheory
 
 * [AdditiveEFX/](GameTheory/AdditiveEFX/README.md) — additive fair division, strong $\mathrm{EFX}_0$ / `IsEFXPos`, base-3 non-degenerate perturbation, `remVal` calculus, and complete 3-agent $\mathrm{EFX}_0$ existence over $\mathbb{R}$ and $\mathbb{Z}$
+* [CooperativeGames/](GameTheory/CooperativeGames/README.md) — finite cooperative transferable-utility (TU) games: unanimity basis & Möbius inversion, Shapley (1953) and Young (1985) value axiomatizations, Bondareva–Shapley core nonemptiness theorem, Shapley–Ichiishi convex-game characterization, and Edmonds–Shapley core vertex theorem
+* [NashEquilibrium/](GameTheory/NashEquilibrium/README.md) — closed graph theorems and finite products for correspondences, Berge's Maximum Theorem, Kakutani–Fan–Glicksberg fixed-point theorem, Debreu–Glicksberg–Fan theorem, and Nash's equilibrium existence theorem
 * [ShapleyNetworkDesign](GameTheory/ShapleyNetworkDesign.lean) — Rosenthal potential and $H_n$ price of stability
 
 ### Geometry
@@ -126,6 +128,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### GroupTheory
 
+* [AmalgamatedProduct/](GroupTheory/AmalgamatedProduct/README.md) — indexed amalgamated free products over Mathlib's `Monoid.PushoutI`: cyclically reduced normal forms, Solitar's conjugacy theorem, Serre's torsion and finite-subgroup theorems, center characterization, and the Bass–Serre tree
 * [HallSubgroups/](GroupTheory/HallSubgroups/README.md) — Philip Hall's theorems for finite solvable groups: existence, conjugacy, and containment of Hall $\pi$-subgroups, Sylow bases, and Hall's converse solvability criterion via Burnside's $p^a q^b$ theorem
 * [SL3Kazhdan/](GroupTheory/SL3Kazhdan/README.md) — pure-kernel Kazhdan Property (T) sum-of-squares identity in $\mathbb{R}[\mathrm{SL}_3(\mathbb{Z})]$ and uniform two-sided spectral gap / lazy-walk expander mixing on $\mathrm{SL}_3(\mathbb{F}_p)$
 * **Finite abelian groups, characters & group rings**: [AbelianCharacterFourier](GroupTheory/AbelianCharacterFourier.lean) (circulant dets, Dedekind–Frobenius), [CyclicPrimaryParts](GroupTheory/CyclicPrimaryParts.lean), [FiniteAbelianTwoPrimary](GroupTheory/FiniteAbelianTwoPrimary.lean), [FiniteAbelianTwoTorsion](GroupTheory/FiniteAbelianTwoTorsion.lean), [GroupRingFrobenius](GroupTheory/GroupRingFrobenius.lean), [NaturalMultiples](GroupTheory/NaturalMultiples.lean) (images and quotients of natural multiplication)
@@ -140,6 +143,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### LinearAlgebra
 
 * [HermitianVariational/](LinearAlgebra/HermitianVariational/README.md) — Courant–Fischer min-max characterization, Cauchy interlacing, Weyl eigenvalue perturbation inequalities, Ky Fan extremal trace/sum principles and eigenvalue-sum super-/subadditivity, and Schur diagonal majorization bounds for symmetric operators and Hermitian matrices over `ℝ` and `ℂ`
+* [Majorization/](LinearAlgebra/Majorization/README.md) — Hardy–Littlewood–Pólya majorization and doubly stochastic matrices over Mathlib's Birkhoff–von Neumann theorem, Schur–Horn theorem, Lidskii–Wielandt eigenvalue majorization, and Hoffman–Wielandt perturbation inequality over `ℝ` and `ℂ`
 * [PerronFrobenius/](LinearAlgebra/PerronFrobenius/README.md) — Perron–Frobenius theory for irreducible and primitive nonnegative matrices: Collatz–Wielandt min-max characterization, positive right/left Perron eigenvectors, geometric and algebraic simplicity of the Perron root, strict monotonicity, rank-`1` ergodic convergence, and unique strictly positive stationary distribution of primitive finite Markov chains (Horn–Johnson Ch. 8; Seneta Ch. 1)
 * [OptimalDesign](LinearAlgebra/OptimalDesign.lean) — finite weighted test design with a cost budget.
 * [TensorPower](LinearAlgebra/Matrix/TensorPower.lean) — finite repeated-factor matrix tensor powers in product coordinates. This MIT module independently generalizes the repeated-product, scalar, and identity proofs originally in `Results/FractionalSpectrum/{Matrices,Regular}.lean` at `bf0ac8054`; the marked Transcendence tensor module retains its attribution and uses the shared construction via definitional equality.
@@ -149,6 +153,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Cyclic polynomial modules & rational conjugacy**: [CyclicModules](LinearAlgebra/Matrix/CyclicModules.lean) (ordered monic cyclic factors from the native PID structure theorem, with uniqueness via polynomial-action ranks), [CyclicMatrixForm](LinearAlgebra/Matrix/CyclicMatrixForm.lean) (actual power-basis matrices, field extension reflects conjugacy, fixed conjugacy classes descend, grouped primary-power decomposition), [CentralizerEnd](LinearAlgebra/Matrix/CentralizerEnd.lean) and [PrimaryModules](LinearAlgebra/Matrix/PrimaryModules.lean) (actual commutant and primary residue matrix algebras), [RegularCentralizer](LinearAlgebra/Matrix/RegularCentralizer.lean) (commutativity of the actual regular semisimple centralizer), [PolynomialIntertwining](LinearAlgebra/PolynomialIntertwining.lean), [QuadraticOrbitBasis](LinearAlgebra/QuadraticOrbitBasis.lean).
 * [MonodromyWeightFiltration/](LinearAlgebra/MonodromyWeightFiltration/README.md) — Deligne's monodromy weight filtration theorem (*Weil II*, Prop. 1.6.1 & §§1.6.2–1.6.9): existence/uniqueness, explicit formulas, Lefschetz primitive decomposition, duality and polarized Lefschetz bilinear forms, Jacobson–Morozov and `𝔰𝔩₂` characterization over arbitrary `CharZero` fields, tensor/internal `Hom` compatibility, and sharp characteristic-`2` counterexamples.
 * **Operators, permanents & arcs**: [PauliOperators](LinearAlgebra/PauliOperators.lean), [Unitary](LinearAlgebra/Unitary.lean) (Hilbert–Schmidt, holonomy), [UnitarySpectrum](LinearAlgebra/UnitarySpectrum.lean) (unitary spectral theorem), [Permanent](LinearAlgebra/Permanent.lean), [RegularMatrixDecomposition](LinearAlgebra/RegularMatrixDecomposition.lean), [ArcMatrix](LinearAlgebra/ArcMatrix.lean) (projective Vandermonde)
+
+### Logic
+
+* [GentzenCutElimination/](Logic/GentzenCutElimination/README.md) — Gentzen's cut-elimination theorem (`Hauptsatz`) for first-order classical logic with equality (`G3c=`), purely syntactic consistency, subformula property, Herbrand's theorem (prenex universal and existential forms, with equality), and Gödel–Gentzen cut-free completeness over Mathlib's `FirstOrder.Language`
 
 ### MeasureTheory
 
@@ -184,6 +192,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [OsterwalderSchrader/](OperatorTheory/OsterwalderSchrader/README.md) — OS Hilbert completion, reflection-positive semigroups, spectral reconstruction, gap/clustering
 * **Spectral, integral & shift operators**: [BoundedContinuousHilbertSchmidt](OperatorTheory/BoundedContinuousHilbertSchmidt.lean) (Hilbert–Schmidt compactness for bounded continuous kernels), [Resolvent](OperatorTheory/Resolvent.lean), [Kreiss](OperatorTheory/Kreiss.lean), [CoupledBlocks/](OperatorTheory/CoupledBlocks) *(Apache-2.0)*
 
+### Order
+
+* [PriestleyStoneDuality/](Order/PriestleyStoneDuality/README.md) — prime-pair / `Bool`-homomorphism bijections and separation, Priestley's representation theorem and categorical Priestley duality (`BddDistLatᵒᵖ ≌ PriestleyCat`), functorial Birkhoff duality (`FinBddDistLatᵒᵖ ≌ FinPartOrd`), and Stone's representation theorem & categorical Stone duality (`BoolAlgᵒᵖ ≌ Profinite`)
+
 ### Probability
 
 * [FreeProbability/](Probability/FreeProbability/README.md) — free cumulants, free independence, and the free central limit theorem (Nica–Speicher)
@@ -209,10 +221,15 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [LocalHomological/](RingTheory/LocalHomological/README.md) — native local minimal free resolutions over commutative Noetherian local rings
 * **Localization, normality & homological algebra**: [LocalPrincipalIdeal](RingTheory/LocalPrincipalIdeal.lean) (spreading principal ideals from prime localizations), [NormalHeightOne](RingTheory/NormalHeightOne.lean) (intersection of height-one localizations of a normal Noetherian domain), [PeriodicResolution](RingTheory/PeriodicResolution.lean) (2-periodic free resolutions and Tor), [AdditivePolynomial](RingTheory/AdditivePolynomial.lean) *(Apache-2.0)* (additive polynomials in positive characteristic)
 
+### SetTheory
+
+* [PartitionCalculus/](SetTheory/PartitionCalculus/README.md) — Shanin's finite and general cardinal $\Delta$-system lemmas via Fodor's pressing-down lemma, infinite Ramsey theorem and full iterated Erdős–Rado partition theorem $\exp_r(\kappa)^+ \to (\kappa^+)^{r+1}_\kappa$, and Ulam matrices, stationary splitting, $\kappa^+$-saturated ideals, and atomless measure nonexistence
+
 ### Topology
 
 * [BorsukUlam/](Topology/BorsukUlam/README.md) — Freund–Todd combinatorial Tucker's lemma, arbitrary-dimensional and coordinate-free Borsuk–Ulam theorem, Lusternik–Schnirelmann closed/open antipodal cover theorems, and Stone–Tukey Ham Sandwich theorem for Borel measures, Lebesgue volumes, and finite point sets
 * [BrouwerDegree/](Topology/BrouwerDegree/README.md) — Brouwer topological degree on bounded open sets in $\mathbb{R}^n$ via the analytic Heinz integral method, all nine degree axioms, and applications including the Hairy Ball Theorem, antipodal degree, Brouwer no-retraction, Poincaré–Bohl, and coercive surjectivity
+* [InvarianceOfDomain/](Topology/InvarianceOfDomain/README.md) — Leray's product formula for Brouwer degree, Brouwer's Invariance of Domain and Invariance of Dimension (Euclidean, finite-dimensional normed spaces, and `ChartedSpace` manifolds), non-separation invariance, Jordan–Brouwer Separation Theorem, and Jordan Curve Theorem
 * [SchauderFixedPoint/](Topology/SchauderFixedPoint/README.md) — nearest-point projection, finite-dimensional compact-convex Brouwer, Schauder ε-net projection, Mazur compactness, Schauder (1930) fixed-point theorems, and Schaefer / Leray–Schauder alternative
 * [PointwiseMetric](Topology/PointwiseMetric.lean) — common-radius finite-coordinate neighbourhoods in products of pseudo-metric spaces.
 * [BrouwerFixedPoint](Topology/BrouwerFixedPoint.lean) — arbitrary finite-dimensional cube and box fixed points via the cubical Kuhn triangulation and Sperner parity.
@@ -228,4 +245,4 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Newly opened Mathlib-aligned domains (empty containers)
 
-`Computability`, `Condensed`, `Logic`, `Order`, `SetTheory` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs. The Hodge subtree now lives under `AlgebraicGeometry/`; `EtaleMotives/` remains under `Geometry/` pending its own Consolidation PR.
+`Computability`, `Condensed` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs. The Hodge subtree now lives under `AlgebraicGeometry/`; `EtaleMotives/` remains under `Geometry/` pending its own Consolidation PR.
