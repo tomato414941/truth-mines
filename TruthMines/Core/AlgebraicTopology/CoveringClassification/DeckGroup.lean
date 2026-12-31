@@ -24,11 +24,9 @@ for a covering map `p : E → X`, extending `Mathlib.Topology.Covering.Deck` and
   `deck p ≃* (Subgroup.normalizer (H : Set _) ⧸ H.subgroupOf (Subgroup.normalizer (H : Set _)))ᵐᵒᵖ`.
 * `normal_range_iff_isPretransitive_deck` and `normal_range_iff_isQuotientCoveringMap`
   (Hatcher, Prop. 1.39(a)): `H` is normal in `π₁(X, x₀)` iff `deck p` acts transitively
-  on the fiber over `x₀` iff `IsQuotientCoveringMap p (deck p)`.
+  on the fiber over `x₀` iff (assuming `[PathConnectedSpace X]`) `IsQuotientCoveringMap p (deck p)`.
 * `deckEquivQuotientOfNormal` and `deckEquivFundamentalGroupOp`:
   specializations to normal coverings and simply connected covering spaces.
-* `homeomorphProdFiber`: trivialization `E ≃ₜ X × (p ⁻¹' {x₀})` over a simply
-  connected, locally path-connected base `X`.
 -/
 
 @[expose] public section
@@ -40,15 +38,6 @@ open Function Topology
 open scoped Pointwise
 
 noncomputable section
-
-private theorem pathQuotient_symm_trans {X : Type*} [TopologicalSpace X] {x y : X}
-    (γ : Path.Homotopic.Quotient x y) : γ.symm.trans γ = Path.Homotopic.Quotient.refl y := by
-  refine Quotient.inductionOn γ fun δ => ?_
-  change (Path.Homotopic.Quotient.mk δ).symm.trans (Path.Homotopic.Quotient.mk δ) =
-    Path.Homotopic.Quotient.refl y
-  rw [← Path.Homotopic.Quotient.mk_symm, ← Path.Homotopic.Quotient.mk_trans,
-    ← Path.Homotopic.Quotient.mk_refl, Path.Homotopic.Quotient.eq]
-  exact ⟨(Path.Homotopy.reflSymmTrans δ).symm⟩
 
 private theorem pathQuotient_map_comp_eq {E X : Type*} [TopologicalSpace E] [TopologicalSpace X]
     {g : C(E, E)} {p : C(E, X)} (hgp : ∀ z, p (g z) = p z) {e₁ e₂ : E}
@@ -497,7 +486,7 @@ theorem normal_range_iff_isQuotientCoveringMap
         simpa [hγe₀] using monodromy_deck_smul cov g γ ⟨e₀, he⟩
       have h2 : cov.monodromy γ e₁' = ⟨e₁, hpe⟩ := by
         dsimp [e₁']
-        rw [← cov.monodromy_trans_apply, pathQuotient_symm_trans γ, cov.monodromy_refl]
+        rw [← cov.monodromy_trans_apply, Path.Homotopic.Quotient.symm_trans γ, cov.monodromy_refl]
         rfl
       have hg' : (⟨g • e₀, (deck.proj_smul g e₀).trans he⟩ : p ⁻¹' {x₀}) = e₁' := hg
       exact congrArg Subtype.val (h1.symm.trans ((congrArg (cov.monodromy γ) hg').trans h2))
@@ -553,122 +542,6 @@ def deckEquivFundamentalGroupOp
   exact (deckEquivQuotientOfNormal cov he).trans eQ.op
 
 end DeckStructure
-
-section SimplyConnectedTrivialization
-
-variable {E X : Type*} [TopologicalSpace E] [TopologicalSpace X] {p : E → X}
-
-/-- **Trivialization over a simply connected base**: any covering space over a simply connected,
-locally path-connected base `X` is homeomorphic over `X` to the trivial product covering
-`X × (p ⁻¹' {x₀})`. -/
-def homeomorphProdFiber [SimplyConnectedSpace X] [LocallyPathConnectedSpace X]
-    (cov : IsCoveringMap p) (x₀ : X) : E ≃ₜ X × (p ⁻¹' {x₀}) := by
-  haveI : DiscreteTopology (p ⁻¹' {x₀}) := (cov x₀).discreteTopology_fiber
-  let sec (e : p ⁻¹' {x₀}) : C(X, E) :=
-    (cov.existsUnique_continuousMap_lifts (ContinuousMap.id X) x₀ e.1 e.2).choose
-  have hsec_x₀ (e : p ⁻¹' {x₀}) : sec e x₀ = e.1 :=
-    (cov.existsUnique_continuousMap_lifts (ContinuousMap.id X) x₀ e.1 e.2).choose_spec.1.1
-  have hsec_proj (e : p ⁻¹' {x₀}) : p ∘ sec e = id :=
-    (cov.existsUnique_continuousMap_lifts (ContinuousMap.id X) x₀ e.1 e.2).choose_spec.1.2
-  let toFun (y : E) : X × (p ⁻¹' {x₀}) :=
-    (p y, cov.monodromy (Path.Homotopic.Quotient.mk (PathConnectedSpace.somePath (p y) x₀)) ⟨y, rfl⟩)
-  let invFun (xe : X × (p ⁻¹' {x₀})) : E := sec xe.2 xe.1
-  have hright : ∀ xe : X × (p ⁻¹' {x₀}), toFun (invFun xe) = xe := by
-    rintro ⟨x, e⟩
-    have hpx : p (sec e x) = x := congr_fun (hsec_proj e) x
-    have he2 : p e.1 = x₀ := e.2
-    refine Prod.ext hpx ?_
-    dsimp [toFun, invFun]
-    let γ : Path (p (sec e x)) x₀ := PathConnectedSpace.somePath (p (sec e x)) x₀
-    let Γ : Path (sec e x) e.1 :=
-      { toFun := fun t => sec e (γ t)
-        continuous_toFun := (sec e).continuous.comp γ.continuous
-        source' := by simp [γ, hpx]
-        target' := by simp [γ, hsec_x₀] }
-    refine cov.monodromy_eq_of_map_eq (Path.Homotopic.Quotient.mk Γ) ?_
-    change (Path.Homotopic.Quotient.mk Γ).map ⟨p, cov.continuous⟩ =
-      (Path.Homotopic.Quotient.mk γ).cast rfl he2
-    rw [← Path.Homotopic.Quotient.mk_map]
-    have hΓ : Γ.map cov.continuous = γ.cast rfl he2 := by
-      ext t
-      exact congr_fun (hsec_proj e) (γ t)
-    rw [hΓ, Path.Homotopic.Quotient.mk_cast]
-  have hleft : ∀ y : E, invFun (toFun y) = y := by
-    intro y
-    dsimp [toFun, invFun]
-    set γ : Path (p y) x₀ := PathConnectedSpace.somePath (p y) x₀
-    set e : p ⁻¹' {x₀} := cov.monodromy (Path.Homotopic.Quotient.mk γ) ⟨y, rfl⟩
-    have he2 : p e.1 = x₀ := e.2
-    let Γ : Path (sec e (p y)) e.1 :=
-      { toFun := fun t => sec e (γ t)
-        continuous_toFun := (sec e).continuous.comp γ.continuous
-        source' := by simp [γ]
-        target' := by simp [γ, hsec_x₀] }
-    have hpy : p (sec e (p y)) = p y := congr_fun (hsec_proj e) (p y)
-    have hmono : cov.monodromy (Path.Homotopic.Quotient.mk γ) ⟨sec e (p y), hpy⟩ = e := by
-      refine cov.monodromy_eq_of_map_eq (Path.Homotopic.Quotient.mk Γ) ?_
-      change (Path.Homotopic.Quotient.mk Γ).map ⟨p, cov.continuous⟩ =
-        (Path.Homotopic.Quotient.mk γ).cast hpy he2
-      rw [← Path.Homotopic.Quotient.mk_map]
-      have hΓ : Γ.map cov.continuous = γ.cast hpy he2 := by
-        ext t
-        exact congr_fun (hsec_proj e) (γ t)
-      rw [hΓ, Path.Homotopic.Quotient.mk_cast]
-    exact congrArg Subtype.val ((cov.monodromy_bijective (Path.Homotopic.Quotient.mk γ)).1 hmono)
-  have hcont_inv : Continuous invFun := by
-    rw [continuous_iff_continuousAt]
-    rintro ⟨x, e⟩
-    have hnhds : Set.univ ×ˢ ({e} : Set (p ⁻¹' {x₀})) ∈ 𝓝 (x, e) :=
-      prod_mem_nhds Filter.univ_mem ((isOpen_discrete _).mem_nhds rfl)
-    refine ContinuousAt.congr (f := fun xe : X × (p ⁻¹' {x₀}) => sec e xe.1)
-      ((sec e).continuous.comp continuous_fst).continuousAt ?_
-    filter_upwards [hnhds] with xe hxe
-    rcases xe with ⟨x', e'⟩
-    have he' : e' = e := hxe.2
-    subst he'
-    rfl
-  have hcont_to : Continuous toFun := by
-    rw [continuous_iff_continuousAt]
-    intro y
-    set e := (toFun y).2
-    have hye : sec e (p y) = y := hleft y
-    obtain ⟨q, hyq, hqp⟩ := cov.isLocalHomeomorph y
-    have hpyq : p y ∈ q.target := by rw [hqp]; exact q.map_source hyq
-    obtain ⟨W, ⟨hWmem, hWpc⟩, hWsub⟩ :=
-      (LocallyPathConnectedSpace.path_connected_basis (p y)).mem_iff.mp
-        (q.open_target.mem_nhds hpyq)
-    have hU : q.source ∩ p ⁻¹' W ∈ 𝓝 y :=
-      Filter.inter_mem (q.open_source.mem_nhds hyq)
-        (cov.continuous.continuousAt.preimage_mem_nhds hWmem)
-    refine ContinuousAt.congr (f := fun z : E => (p z, e))
-      (cov.continuous.prodMk continuous_const).continuousAt ?_
-    filter_upwards [hU] with z hz
-    have heqOn : W.EqOn (sec e) q.symm := by
-      refine cov.eqOn_of_comp_eqOn hWpc.isConnected.isPreconnected (sec e).continuous.continuousOn
-        (q.continuousOn_invFun.mono hWsub) ?_ (mem_of_mem_nhds hWmem) ?_
-      · intro x hx
-        change (p ∘ sec e) x = p (q.symm x)
-        rw [hsec_proj e, hqp, q.right_inv (hWsub hx)]
-        rfl
-      · rw [hye, hqp, q.left_inv hyq]
-    have hsec_z : sec e (p z) = z := by
-      rw [heqOn hz.2, hqp, q.left_inv hz.1]
-    have := hright (p z, e)
-    simpa [invFun, hsec_z] using this.symm
-  exact
-    { toFun := toFun
-      invFun := invFun
-      left_inv := hleft
-      right_inv := hright
-      continuous_toFun := hcont_to
-      continuous_invFun := hcont_inv }
-
-@[simp]
-theorem homeomorphProdFiber_fst [SimplyConnectedSpace X] [LocallyPathConnectedSpace X]
-    (cov : IsCoveringMap p) (x₀ : X) (y : E) :
-    (homeomorphProdFiber cov x₀ y).1 = p y := rfl
-
-end SimplyConnectedTrivialization
 
 end
 

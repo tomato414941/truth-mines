@@ -3,16 +3,18 @@ module
 
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.InducedMaps
 public import Mathlib.Topology.Homotopy.LocallyContractible
+public import Mathlib.Topology.Subpath
 public import TruthMines.Core.AlgebraicTopology.CoveringClassification.DeckGroup
 
 /-!
 # Semilocally simply connected spaces, subgroup coverings, and the universal cover
 
 This file defines `SemilocallySimplyConnectedSpace` and constructs, for any
-path-connected, locally path-connected, semilocally simply connected space `X`
-and any subgroup `H ≤ FundamentalGroup X x₀`, the canonical covering space
+locally path-connected, semilocally simply connected space `X`, basepoint `x₀ : X`,
+and subgroup `H ≤ FundamentalGroup X x₀`, the canonical covering space
 `SubgroupCover X x₀ H → X` realizing `H` (Hatcher, Prop. 1.36 & Thm. 1.38;
-Munkres, Thm. 82.1).
+Munkres, Thm. 82.1). When `X` is not path-connected, `SubgroupCover X x₀ H` (and
+`UniversalCover X x₀`) covers the path component of `x₀` with empty fibers outside it.
 
 ## Main definitions and results
 
@@ -38,73 +40,25 @@ open Function Topology unitInterval
 
 noncomputable section
 
-private theorem quotient_trans_symm {X : Type*} [TopologicalSpace X] {a b : X}
-    (p : Path.Homotopic.Quotient a b) : p.trans p.symm = Path.Homotopic.Quotient.refl a := by
-  refine Quotient.inductionOn p fun γ => ?_
-  change (Path.Homotopic.Quotient.mk γ).trans (Path.Homotopic.Quotient.mk γ).symm =
-    Path.Homotopic.Quotient.refl a
-  rw [← Path.Homotopic.Quotient.mk_symm, ← Path.Homotopic.Quotient.mk_trans,
-    ← Path.Homotopic.Quotient.mk_refl, Path.Homotopic.Quotient.eq]
-  exact ⟨(Path.Homotopy.reflTransSymm γ).symm⟩
-
-private theorem quotient_symm_trans {X : Type*} [TopologicalSpace X] {a b : X}
-    (p : Path.Homotopic.Quotient a b) : p.symm.trans p = Path.Homotopic.Quotient.refl b := by
-  refine Quotient.inductionOn p fun γ => ?_
-  change (Path.Homotopic.Quotient.mk γ).symm.trans (Path.Homotopic.Quotient.mk γ) =
-    Path.Homotopic.Quotient.refl b
-  rw [← Path.Homotopic.Quotient.mk_symm, ← Path.Homotopic.Quotient.mk_trans,
-    ← Path.Homotopic.Quotient.mk_refl, Path.Homotopic.Quotient.eq]
-  exact ⟨(Path.Homotopy.reflSymmTrans γ).symm⟩
-
-private theorem quotient_trans_assoc {X : Type*} [TopologicalSpace X] {a b c d : X}
-    (p : Path.Homotopic.Quotient a b) (q : Path.Homotopic.Quotient b c)
-    (r : Path.Homotopic.Quotient c d) :
-    (p.trans q).trans r = p.trans (q.trans r) := by
-  refine Quotient.inductionOn₃ p q r fun γ₁ γ₂ γ₃ => ?_
-  change ((Path.Homotopic.Quotient.mk γ₁).trans (Path.Homotopic.Quotient.mk γ₂)).trans
-      (Path.Homotopic.Quotient.mk γ₃) =
-    (Path.Homotopic.Quotient.mk γ₁).trans
-      ((Path.Homotopic.Quotient.mk γ₂).trans (Path.Homotopic.Quotient.mk γ₃))
-  simp only [← Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.eq]
-  exact ⟨Path.Homotopy.transAssoc γ₁ γ₂ γ₃⟩
-
-private theorem quotient_refl_trans {X : Type*} [TopologicalSpace X] {a b : X}
-    (p : Path.Homotopic.Quotient a b) : (Path.Homotopic.Quotient.refl a).trans p = p := by
-  refine Quotient.inductionOn p fun γ => ?_
-  change (Path.Homotopic.Quotient.refl a).trans (Path.Homotopic.Quotient.mk γ) =
-    Path.Homotopic.Quotient.mk γ
-  rw [← Path.Homotopic.Quotient.mk_refl, ← Path.Homotopic.Quotient.mk_trans,
-    Path.Homotopic.Quotient.eq]
-  exact ⟨Path.Homotopy.reflTrans γ⟩
-
-private theorem quotient_trans_refl {X : Type*} [TopologicalSpace X] {a b : X}
-    (p : Path.Homotopic.Quotient a b) : p.trans (Path.Homotopic.Quotient.refl b) = p := by
-  refine Quotient.inductionOn p fun γ => ?_
-  change (Path.Homotopic.Quotient.mk γ).trans (Path.Homotopic.Quotient.refl b) =
-    Path.Homotopic.Quotient.mk γ
-  rw [← Path.Homotopic.Quotient.mk_refl, ← Path.Homotopic.Quotient.mk_trans,
-    Path.Homotopic.Quotient.eq]
-  exact ⟨Path.Homotopy.transRefl γ⟩
-
 private theorem quotient_symm_symm {X : Type*} [TopologicalSpace X] {a b : X}
     (p : Path.Homotopic.Quotient a b) : p.symm.symm = p := by
   refine Quotient.inductionOn p fun γ => ?_
   change (Path.Homotopic.Quotient.mk γ).symm.symm = Path.Homotopic.Quotient.mk γ
   rw [← Path.Homotopic.Quotient.mk_symm, ← Path.Homotopic.Quotient.mk_symm, Path.symm_symm]
 
-private theorem quotient_symm_trans_eq {X : Type*} [TopologicalSpace X] {a b c : X}
+private theorem Path.Homotopic.Quotient.symm_trans_eq {X : Type*} [TopologicalSpace X] {a b c : X}
     (p : Path.Homotopic.Quotient a b) (q : Path.Homotopic.Quotient b c) :
     (p.trans q).symm = q.symm.trans p.symm := by
   calc (p.trans q).symm
-      = (p.trans q).symm.trans (Path.Homotopic.Quotient.refl a) := (quotient_trans_refl _).symm
-    _ = (p.trans q).symm.trans (p.trans p.symm) := by rw [quotient_trans_symm]
+      = (p.trans q).symm.trans (Path.Homotopic.Quotient.refl a) := (Path.Homotopic.Quotient.trans_refl _).symm
+    _ = (p.trans q).symm.trans (p.trans p.symm) := by rw [Path.Homotopic.Quotient.trans_symm]
     _ = (p.trans q).symm.trans ((p.trans (Path.Homotopic.Quotient.refl b)).trans p.symm) := by
-          rw [quotient_trans_refl]
+          rw [Path.Homotopic.Quotient.trans_refl]
     _ = (p.trans q).symm.trans ((p.trans (q.trans q.symm)).trans p.symm) := by
-          rw [quotient_trans_symm]
+          rw [Path.Homotopic.Quotient.trans_symm]
     _ = ((p.trans q).symm.trans (p.trans q)).trans (q.symm.trans p.symm) := by
-          simp only [quotient_trans_assoc]
-    _ = q.symm.trans p.symm := by rw [quotient_symm_trans, quotient_refl_trans]
+          simp only [Path.Homotopic.Quotient.trans_assoc]
+    _ = q.symm.trans p.symm := by rw [Path.Homotopic.Quotient.symm_trans, Path.Homotopic.Quotient.refl_trans]
 
 section SemilocallySimplyConnected
 
@@ -147,9 +101,9 @@ theorem LocallyContractibleSpace.toSemilocallySimplyConnectedSpace
         Path.Homotopic.Quotient.mk (p.trans (Path.refl y₀.1)) :=
       Path.Homotopic.Quotient.eq.mpr hcomm'
     rw [Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.mk_trans,
-      Path.Homotopic.Quotient.mk_refl, quotient_trans_refl] at hq
+      Path.Homotopic.Quotient.mk_refl, Path.Homotopic.Quotient.trans_refl] at hq
     have hq3 := congrArg (fun q => q.trans (Path.Homotopic.Quotient.mk p).symm) hq
-    rw [quotient_trans_assoc, quotient_trans_symm, quotient_trans_refl,
+    rw [Path.Homotopic.Quotient.trans_assoc, Path.Homotopic.Quotient.trans_symm, Path.Homotopic.Quotient.trans_refl,
       ← Path.Homotopic.Quotient.mk_refl, Path.Homotopic.Quotient.eq] at hq3
     exact hq3
 
@@ -196,27 +150,27 @@ theorem exists_isElementaryOpen_subset {X : Type*} [TopologicalSpace X]
     Path.Homotopic.Quotient.mk_refl] at hnull
   have h1 := congrArg (fun p => (Path.Homotopic.Quotient.mk δ).symm.trans
     (p.trans (Path.Homotopic.Quotient.mk δ))) hnull
-  rw [quotient_refl_trans, quotient_symm_trans] at h1
+  rw [Path.Homotopic.Quotient.refl_trans, Path.Homotopic.Quotient.symm_trans] at h1
   have hq : (Path.Homotopic.Quotient.mk γ₁).trans (Path.Homotopic.Quotient.mk γ₂).symm =
       Path.Homotopic.Quotient.refl y := by
     calc (Path.Homotopic.Quotient.mk γ₁).trans (Path.Homotopic.Quotient.mk γ₂).symm
         = (Path.Homotopic.Quotient.refl y).trans
             (((Path.Homotopic.Quotient.mk γ₁).trans (Path.Homotopic.Quotient.mk γ₂).symm).trans
               (Path.Homotopic.Quotient.refl y)) := by
-            rw [quotient_refl_trans, quotient_trans_refl]
+            rw [Path.Homotopic.Quotient.refl_trans, Path.Homotopic.Quotient.trans_refl]
       _ = ((Path.Homotopic.Quotient.mk δ).symm.trans (Path.Homotopic.Quotient.mk δ)).trans
             (((Path.Homotopic.Quotient.mk γ₁).trans (Path.Homotopic.Quotient.mk γ₂).symm).trans
               ((Path.Homotopic.Quotient.mk δ).symm.trans (Path.Homotopic.Quotient.mk δ))) := by
-            rw [quotient_symm_trans]
+            rw [Path.Homotopic.Quotient.symm_trans]
       _ = (Path.Homotopic.Quotient.mk δ).symm.trans
             (((Path.Homotopic.Quotient.mk δ).trans
               (((Path.Homotopic.Quotient.mk γ₁).trans (Path.Homotopic.Quotient.mk γ₂).symm).trans
                 (Path.Homotopic.Quotient.mk δ).symm)).trans
               (Path.Homotopic.Quotient.mk δ)) := by
-            simp only [quotient_trans_assoc]
+            simp only [Path.Homotopic.Quotient.trans_assoc]
       _ = Path.Homotopic.Quotient.refl y := h1
   have hq2 := congrArg (fun p => p.trans (Path.Homotopic.Quotient.mk γ₂)) hq
-  rw [quotient_trans_assoc, quotient_symm_trans, quotient_trans_refl, quotient_refl_trans] at hq2
+  rw [Path.Homotopic.Quotient.trans_assoc, Path.Homotopic.Quotient.symm_trans, Path.Homotopic.Quotient.trans_refl, Path.Homotopic.Quotient.refl_trans] at hq2
   exact Path.Homotopic.Quotient.eq.mp hq2
 
 end SemilocallySimplyConnected
@@ -236,7 +190,7 @@ def subgroupCoverSetoid (X : Type u) [TopologicalSpace X] (x₀ : X)
     FundamentalGroup.fromPath (p.2.trans (q.2.cast rfl h).symm) ∈ H
   iseqv :=
     { refl := fun ⟨x, γ⟩ => ⟨rfl, by
-        rw [Path.Homotopic.Quotient.cast_rfl_rfl, quotient_trans_symm]
+        rw [Path.Homotopic.Quotient.cast_rfl_rfl, Path.Homotopic.Quotient.trans_symm]
         exact H.one_mem⟩
       symm := by
         rintro ⟨x, γ₁⟩ ⟨y, γ₂⟩ ⟨hxy, h⟩
@@ -246,7 +200,7 @@ def subgroupCoverSetoid (X : Type u) [TopologicalSpace X] (x₀ : X)
         rw [Path.Homotopic.Quotient.cast_rfl_rfl] at h ⊢
         have hinv := H.inv_mem h
         rw [FundamentalGroup.inv_def] at hinv
-        simpa [quotient_symm_trans_eq, quotient_symm_symm] using hinv
+        simpa [Path.Homotopic.Quotient.symm_trans_eq, quotient_symm_symm] using hinv
       trans := by
         intro p q r hpq hqr
         rcases p with ⟨x, γ₁⟩
@@ -262,8 +216,8 @@ def subgroupCoverSetoid (X : Type u) [TopologicalSpace X] (x₀ : X)
         have hmul := H.mul_mem h₂₃ h₁₂
         rw [FundamentalGroup.mul_def] at hmul
         have hsimp : (γ₁.trans γ₂.symm).trans (γ₂.trans γ₃.symm) = γ₁.trans γ₃.symm := by
-          rw [quotient_trans_assoc, ← quotient_trans_assoc γ₂.symm γ₂ γ₃.symm,
-            quotient_symm_trans, quotient_refl_trans]
+          rw [Path.Homotopic.Quotient.trans_assoc, ← Path.Homotopic.Quotient.trans_assoc γ₂.symm γ₂ γ₃.symm,
+            Path.Homotopic.Quotient.symm_trans, Path.Homotopic.Quotient.refl_trans]
         simpa [hsimp] using hmul }
 
 /-- The canonical covering space of `(X, x₀)` corresponding to a subgroup `H ≤ π₁(X, x₀)`,
@@ -320,8 +274,8 @@ theorem mk_trans_eq_of_mk_eq {x y : X} {γ₁ γ₂ : Path.Homotopic.Quotient x�
     (mk y (γ₁.trans δ) : SubgroupCover X x₀ H) = mk y (γ₂.trans δ) := by
   rw [mk_eq_mk_same_iff] at h ⊢
   have hsimp : (γ₁.trans δ).trans (γ₂.trans δ).symm = γ₁.trans γ₂.symm := by
-    rw [quotient_symm_trans_eq, quotient_trans_assoc, ← quotient_trans_assoc δ δ.symm γ₂.symm,
-      quotient_trans_symm, quotient_refl_trans]
+    rw [Path.Homotopic.Quotient.symm_trans_eq, Path.Homotopic.Quotient.trans_assoc, ← Path.Homotopic.Quotient.trans_assoc δ δ.symm γ₂.symm,
+      Path.Homotopic.Quotient.trans_symm, Path.Homotopic.Quotient.refl_trans]
   rw [hsimp]
   exact h
 
@@ -353,7 +307,7 @@ theorem mem_basicOpen_self {U : Set X} {q : SubgroupCover X x₀ H}
   rw [mem_basicOpen_mk_iff]
   refine ⟨x, Path.refl x, ?_, ?_⟩
   · rintro _ ⟨t, rfl⟩; exact hq
-  · rw [Path.Homotopic.Quotient.mk_refl, quotient_trans_refl]
+  · rw [Path.Homotopic.Quotient.mk_refl, Path.Homotopic.Quotient.trans_refl]
 
 theorem proj_mem_of_mem_basicOpen {U : Set X} {q q' : SubgroupCover X x₀ H}
     (hq' : q' ∈ basicOpen U q) : proj X x₀ H q' ∈ U := by
@@ -378,7 +332,7 @@ theorem basicOpen_eq_of_mem {U : Set X} {q q' : SubgroupCover X x₀ H}
       split_ifs
       · exact hδ ⟨_, rfl⟩
       · exact hη ⟨_, rfl⟩
-    · rw [Path.Homotopic.Quotient.mk_trans, quotient_trans_assoc]
+    · rw [Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.trans_assoc]
   · rintro ⟨z, η, hη, rfl⟩
     refine ⟨z, δ.symm.trans η, ?_, ?_⟩
     · rintro _ ⟨t, rfl⟩
@@ -387,8 +341,8 @@ theorem basicOpen_eq_of_mem {U : Set X} {q q' : SubgroupCover X x₀ H}
       · exact hδ ⟨_, rfl⟩
       · exact hη ⟨_, rfl⟩
     · rw [Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.mk_symm,
-        quotient_trans_assoc, ← quotient_trans_assoc (Path.Homotopic.Quotient.mk δ),
-        quotient_trans_symm, quotient_refl_trans]
+        Path.Homotopic.Quotient.trans_assoc, ← Path.Homotopic.Quotient.trans_assoc (Path.Homotopic.Quotient.mk δ),
+        Path.Homotopic.Quotient.trans_symm, Path.Homotopic.Quotient.refl_trans]
 
 /-- The generating basis of open sets on `SubgroupCover X x₀ H`. -/
 def basisSets (X : Type u) [TopologicalSpace X] (x₀ : X)
@@ -645,110 +599,13 @@ instance locallyPathConnectedSpace
   have : PathConnectedSpace U := isPathConnected_iff_pathConnectedSpace.mp hUel.2.1
   exact isPathConnected_univ.image hf_cont
 
-/-- The truncation of a path `γ : Path x₀ x` to `[0, t]`, parametrized by `s ↦ γ (s * t)`. -/
-def truncPath {x : X} (γ : Path x₀ x) (t : I) : Path x₀ (γ t) where
-  toFun s := γ ⟨s.1 * t.1, ⟨mul_nonneg s.2.1 t.2.1, by nlinarith [s.2.1, s.2.2, t.2.1, t.2.2]⟩⟩
-  continuous_toFun := γ.continuous.comp
-    ((continuous_subtype_val.mul continuous_const).subtype_mk _)
-  source' := by
-    have : (⟨(0 : I).1 * t.1, ⟨mul_nonneg (0 : I).2.1 t.2.1,
-        by nlinarith [(0 : I).2.1, (0 : I).2.2, t.2.1, t.2.2]⟩⟩ : I) = 0 := Subtype.ext (by simp)
-    rw [this, γ.source]
-  target' := by
-    have : (⟨(1 : I).1 * t.1, ⟨mul_nonneg (1 : I).2.1 t.2.1,
-        by nlinarith [(1 : I).2.1, (1 : I).2.2, t.2.1, t.2.2]⟩⟩ : I) = t := Subtype.ext (by simp)
-    rw [this]
-
-/-- The affine segment of `γ` from `γ t₀` to `γ t`. -/
-def segPath {x : X} (γ : Path x₀ x) (t₀ t : I) : Path (γ t₀) (γ t) where
-  toFun u := γ ⟨(1 - u.1) * t₀.1 + u.1 * t.1,
-    ⟨by nlinarith [u.2.1, u.2.2, t₀.2.1, t.2.1],
-     by nlinarith [u.2.1, u.2.2, t₀.2.2, t.2.2]⟩⟩
-  continuous_toFun := γ.continuous.comp
-    ((((continuous_const.sub continuous_subtype_val).mul continuous_const).add
-      (continuous_subtype_val.mul continuous_const)).subtype_mk _)
-  source' := by congr 1; ext; simp
-  target' := by congr 1; ext; simp
-
-private theorem truncPath_trans_segPath_homotopic {x : X} (γ : Path x₀ x) (t₀ t : I) :
-    Path.Homotopic ((truncPath γ t₀).trans (segPath γ t₀ t)) (truncPath γ t) := by
-  let φ₁_val : I → ℝ := fun s =>
-    if s.1 ≤ 1 / 2 then (2 * s.1) * t₀.1
-    else (1 - (2 * s.1 - 1)) * t₀.1 + (2 * s.1 - 1) * t.1
-  have hφ₁_mem (s : I) : φ₁_val s ∈ I := by
-    dsimp only [φ₁_val]
-    split_ifs with hs
-    · exact ⟨by nlinarith [s.2.1, t₀.2.1], by nlinarith [hs, t₀.2.1, t₀.2.2]⟩
-    · have h1 : 0 ≤ 2 * s.1 - 1 := by linarith
-      have h2 : 2 * s.1 - 1 ≤ 1 := by linarith [s.2.2]
-      exact ⟨by nlinarith [t₀.2.1, t.2.1], by nlinarith [t₀.2.2, t.2.2]⟩
-  have hφ₁_val_cont : Continuous φ₁_val := by
-    refine Continuous.if_le
-      ((continuous_const.mul continuous_subtype_val).mul continuous_const)
-      (((continuous_const.sub ((continuous_const.mul continuous_subtype_val).sub continuous_const)).mul
-        continuous_const).add
-        (((continuous_const.mul continuous_subtype_val).sub continuous_const).mul continuous_const))
-      continuous_subtype_val continuous_const ?_
-    intro s hs
-    simp only [hs]
-    ring
-  let φ₁ : I → I := fun s => ⟨φ₁_val s, hφ₁_mem s⟩
-  have hφ₁_cont : Continuous φ₁ := hφ₁_val_cont.subtype_mk hφ₁_mem
-  let φ₂ : I → I := fun s =>
-    ⟨s.1 * t.1, ⟨mul_nonneg s.2.1 t.2.1, by nlinarith [s.2.1, s.2.2, t.2.1, t.2.2]⟩⟩
-  have hφ₂_cont : Continuous φ₂ :=
-    (continuous_subtype_val.mul continuous_const).subtype_mk _
-  let F_param : I × I → I := fun rs =>
-    ⟨(1 - rs.1.1) * (φ₁ rs.2).1 + rs.1.1 * (φ₂ rs.2).1,
-      ⟨by nlinarith [rs.1.2.1, rs.1.2.2, (φ₁ rs.2).2.1, (φ₂ rs.2).2.1],
-       by nlinarith [rs.1.2.1, rs.1.2.2, (φ₁ rs.2).2.2, (φ₂ rs.2).2.2]⟩⟩
-  have hF_param_cont : Continuous F_param :=
-    (((continuous_const.sub (continuous_subtype_val.comp continuous_fst)).mul
-      (continuous_subtype_val.comp (hφ₁_cont.comp continuous_snd))).add
-      ((continuous_subtype_val.comp continuous_fst).mul
-        (continuous_subtype_val.comp (hφ₂_cont.comp continuous_snd)))).subtype_mk _
-  refine ⟨{
-    toFun := fun rs => γ (F_param rs)
-    continuous_toFun := γ.continuous.comp hF_param_cont
-    map_zero_left := fun s => by
-      have hFp : F_param (0, s) = φ₁ s := Subtype.ext (by simp [F_param])
-      change γ (F_param (0, s)) = ((truncPath γ t₀).trans (segPath γ t₀ t)) s
-      rw [hFp, Path.trans_apply]
-      dsimp only [truncPath, segPath, φ₁, φ₁_val]
-      split_ifs with hs <;> rfl
-    map_one_left := fun s => by
-      have hFp : F_param (1, s) = φ₂ s := Subtype.ext (by simp [F_param])
-      change γ (F_param (1, s)) = truncPath γ t s
-      rw [hFp]
-      rfl
-    prop' := fun r s hs => by
-      change γ (F_param (r, s)) = ((truncPath γ t₀).trans (segPath γ t₀ t)) s
-      rcases hs with rfl | rfl
-      · have hφ10 : (φ₁ 0).1 = 0 := by
-          dsimp only [φ₁, φ₁_val]
-          simp
-        have hφ20 : (φ₂ 0).1 = 0 := by simp [φ₂]
-        have hFp0 : F_param (r, 0) = 0 := Subtype.ext (by simp [F_param, hφ10, hφ20])
-        rw [hFp0, γ.source, Path.source]
-      · have hφ11 : (φ₁ 1).1 = t.1 := by
-          dsimp only [φ₁, φ₁_val]
-          have hnot : ¬ (((1 : I) : ℝ) ≤ 1 / 2) := by norm_num
-          rw [ite_eq_right (fun h => absurd h hnot)]
-          simp
-          ring
-        have hφ21 : (φ₂ 1).1 = t.1 := by simp [φ₂]
-        have hFp1 : F_param (r, 1) = t := Subtype.ext (by
-          simp only [F_param, hφ11, hφ21]
-          ring)
-        rw [hFp1, Path.target]
-  }⟩
-
 /-- Explicit continuous path lift in `SubgroupCover X x₀ H` starting at `basepoint` and
-ending at `mk x ⟦γ⟧`. -/
+ending at `mk x ⟦γ⟧`, built directly from Mathlib's `Path.subpath` and
+`Path.Homotopy.subpathTransSubpath`. -/
 def liftExplicit [LocallyPathConnectedSpace X] [SemilocallySimplyConnectedSpace X]
     {x : X} (γ : Path x₀ x) :
     Path (basepoint X x₀ H) (mk x (Path.Homotopic.Quotient.mk γ)) where
-  toFun t := mk (γ t) (Path.Homotopic.Quotient.mk (truncPath γ t))
+  toFun t := mk (γ t) (Path.Homotopic.Quotient.mk ((γ.subpath 0 t).cast γ.source.symm rfl))
   continuous_toFun := by
     rw [continuous_iff_continuousAt]
     intro t₀
@@ -759,45 +616,56 @@ def liftExplicit [LocallyPathConnectedSpace X] [SemilocallySimplyConnectedSpace 
     obtain ⟨ε, hεpos, hball⟩ := Metric.isOpen_iff.mp hopen t₀ hγt₀
     refine Filter.mem_of_superset (Metric.ball_mem_nhds t₀ hεpos) ?_
     intro t ht
-    change mk (γ t) (Path.Homotopic.Quotient.mk (truncPath γ t)) ∈ basicOpen U q₀
+    change mk (γ t) (Path.Homotopic.Quotient.mk ((γ.subpath 0 t).cast γ.source.symm rfl)) ∈
+      basicOpen U q₀
     rw [← basicOpen_eq_of_mem ht₀U, mem_basicOpen_mk_iff]
-    refine ⟨γ t, segPath γ t₀ t, ?_, ?_⟩
-    · rintro _ ⟨u, rfl⟩
+    refine ⟨γ t, γ.subpath t₀ t, ?_, ?_⟩
+    · rw [Path.range_subpath]
+      rintro _ ⟨s, hs, rfl⟩
       apply hball
-      rw [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq]
-      have hdist : |((1 - u.1) * t₀.1 + u.1 * t.1) - t₀.1| ≤ |t.1 - t₀.1| := by
-        have heq : (1 - u.1) * t₀.1 + u.1 * t.1 - t₀.1 = u.1 * (t.1 - t₀.1) := by ring
-        rw [heq, abs_mul, abs_of_nonneg u.2.1]
-        exact mul_le_of_le_one_left (abs_nonneg _) u.2.2
-      rw [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq] at ht
-      exact lt_of_le_of_lt hdist ht
-    · have hhom := truncPath_trans_segPath_homotopic γ t₀ t
-      rw [← Path.Homotopic.Quotient.eq, Path.Homotopic.Quotient.mk_trans] at hhom
-      rw [hhom]
+      rw [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq] at ht ⊢
+      have hs' : (s : ℝ) ∈ Set.uIcc (t₀ : ℝ) (t : ℝ) := hs
+      rw [Set.mem_uIcc] at hs'
+      rcases hs' with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · have hdist : |(s : ℝ) - t₀| ≤ |(t : ℝ) - t₀| := by
+          rw [abs_of_nonneg (sub_nonneg.mpr h1), abs_of_nonneg (sub_nonneg.mpr (le_trans h1 h2))]
+          linarith
+        exact lt_of_le_of_lt hdist ht
+      · have hdist : |(s : ℝ) - t₀| ≤ |(t : ℝ) - t₀| := by
+          rw [abs_of_nonpos (sub_nonpos.mpr h2), abs_of_nonpos (sub_nonpos.mpr (le_trans h1 h2))]
+          linarith
+        exact lt_of_le_of_lt hdist ht
+    · have hsub : Path.Homotopic ((γ.subpath 0 t₀).trans (γ.subpath t₀ t)) (γ.subpath 0 t) :=
+        ⟨Path.Homotopy.subpathTransSubpath γ 0 t₀ t⟩
+      have hcast_hom : ∀ {y z w : X} (hy : x₀ = y) {p₁ : Path y z} {p₂ : Path z w} {q : Path y w},
+          Path.Homotopic (p₁.trans p₂) q →
+          Path.Homotopic ((p₁.cast hy rfl).trans p₂) (q.cast hy rfl) := by
+        intro y z w hy p₁ p₂ q h
+        subst hy
+        exact h
+      have hcast := hcast_hom γ.source.symm hsub
+      rw [← Path.Homotopic.Quotient.eq, Path.Homotopic.Quotient.mk_trans] at hcast
+      rw [hcast]
   source' := by
-    have h0 : truncPath γ 0 = (Path.refl x₀).cast rfl γ.source := by
+    have h0 : (γ.subpath 0 0).cast γ.source.symm rfl = (Path.refl x₀).cast rfl γ.source := by
       ext s
-      change γ ⟨s.1 * (0 : I).1, _⟩ = x₀
-      have hs0 : (⟨s.1 * (0 : I).1, ⟨mul_nonneg s.2.1 (0 : I).2.1,
-          by nlinarith [s.2.1, s.2.2, (0 : I).2.1, (0 : I).2.2]⟩⟩ : I) = 0 := Subtype.ext (by simp)
-      rw [hs0, γ.source]
-    change mk (γ 0) (Path.Homotopic.Quotient.mk (truncPath γ 0)) =
+      simp [Path.subpath, γ.source]
+    change mk (γ 0) (Path.Homotopic.Quotient.mk ((γ.subpath 0 0).cast γ.source.symm rfl)) =
       mk x₀ (Path.Homotopic.Quotient.refl x₀)
     rw [h0, mk_eq_mk_iff]
     refine ⟨γ.source, ?_⟩
-    rw [Path.Homotopic.Quotient.mk_cast, Path.Homotopic.Quotient.mk_refl, quotient_trans_symm]
+    rw [Path.Homotopic.Quotient.mk_cast, Path.Homotopic.Quotient.mk_refl,
+      Path.Homotopic.Quotient.trans_symm]
     exact H.one_mem
   target' := by
-    have h1 : truncPath γ 1 = γ.cast rfl γ.target := by
+    have h1 : (γ.subpath 0 1).cast γ.source.symm rfl = γ.cast rfl γ.target := by
       ext s
-      change γ ⟨s.1 * (1 : I).1, _⟩ = γ s
-      congr 1
-      exact Subtype.ext (by simp)
-    change mk (γ 1) (Path.Homotopic.Quotient.mk (truncPath γ 1)) =
+      simp [Path.subpath]
+    change mk (γ 1) (Path.Homotopic.Quotient.mk ((γ.subpath 0 1).cast γ.source.symm rfl)) =
       mk x (Path.Homotopic.Quotient.mk γ)
     rw [h1, mk_eq_mk_iff]
     refine ⟨γ.target, ?_⟩
-    rw [Path.Homotopic.Quotient.mk_cast, quotient_trans_symm]
+    rw [Path.Homotopic.Quotient.mk_cast, Path.Homotopic.Quotient.trans_symm]
     exact H.one_mem
 
 /-- `SubgroupCover X x₀ H` is path-connected whenever `X` is locally path-connected and
@@ -855,7 +723,7 @@ theorem range_mapOfEq_proj [LocallyPathConnectedSpace X] [SemilocallySimplyConne
   rw [mk_eq_mk_same_iff]
   have hrefl : (Path.Homotopic.Quotient.refl x₀).symm = Path.Homotopic.Quotient.refl x₀ := by
     rw [← Path.Homotopic.Quotient.mk_refl, ← Path.Homotopic.Quotient.mk_symm, Path.refl_symm]
-  rw [hrefl, quotient_trans_refl]
+  rw [hrefl, Path.Homotopic.Quotient.trans_refl]
 
 end SubgroupCover
 
@@ -907,21 +775,21 @@ instance UniversalCover.simplyConnectedSpace (X : Type u) [TopologicalSpace X] (
     Path.Homotopic.Quotient.mk_symm] at hq
   have h1 := congrArg (fun p => (Path.Homotopic.Quotient.mk Γ).symm.trans
     (p.trans (Path.Homotopic.Quotient.mk Γ))) hq
-  rw [quotient_refl_trans, quotient_symm_trans] at h1
+  rw [Path.Homotopic.Quotient.refl_trans, Path.Homotopic.Quotient.symm_trans] at h1
   have hfin : Path.Homotopic.Quotient.mk γ = Path.Homotopic.Quotient.refl e := by
     calc Path.Homotopic.Quotient.mk γ
         = (Path.Homotopic.Quotient.refl e).trans
             ((Path.Homotopic.Quotient.mk γ).trans (Path.Homotopic.Quotient.refl e)) := by
-            rw [quotient_refl_trans, quotient_trans_refl]
+            rw [Path.Homotopic.Quotient.refl_trans, Path.Homotopic.Quotient.trans_refl]
       _ = ((Path.Homotopic.Quotient.mk Γ).symm.trans (Path.Homotopic.Quotient.mk Γ)).trans
             ((Path.Homotopic.Quotient.mk γ).trans
               ((Path.Homotopic.Quotient.mk Γ).symm.trans (Path.Homotopic.Quotient.mk Γ))) := by
-            rw [quotient_symm_trans]
+            rw [Path.Homotopic.Quotient.symm_trans]
       _ = (Path.Homotopic.Quotient.mk Γ).symm.trans
             (((Path.Homotopic.Quotient.mk Γ).trans
               ((Path.Homotopic.Quotient.mk γ).trans (Path.Homotopic.Quotient.mk Γ).symm)).trans
               (Path.Homotopic.Quotient.mk Γ)) := by
-            simp only [quotient_trans_assoc]
+            simp only [Path.Homotopic.Quotient.trans_assoc]
       _ = Path.Homotopic.Quotient.refl e := h1
   rw [← Path.Homotopic.Quotient.mk_refl, Path.Homotopic.Quotient.eq] at hfin
   exact hfin
