@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BlackHoleUniqueness.OpenMetricRealization
+public import TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 public import TruthMines.Core.Geometry.Lorentzian.SmoothMetricConnection
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.SphericalCollarChart
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.SphericalSpin2WitnessBase
@@ -28,7 +28,7 @@ open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
 
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Results.AsymptoticallyKasnerInextendibility
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
 local notation "I₂" => 𝓘(ℝ, Vec2)

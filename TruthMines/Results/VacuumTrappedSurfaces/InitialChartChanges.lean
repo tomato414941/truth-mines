@@ -14,7 +14,7 @@ open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution
 open TruthMines.VacuumTrappedSurfaces.GaussianData
 open TruthMines.VacuumTrappedSurfaces.EmbeddedDevelopment
 open TruthMines.VacuumTrappedSurfaces.WaveCoordinates
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 open TruthMines.BlackHoleUniqueness.ManifoldVacuum
 namespace TruthMines.VacuumTrappedSurfaces.CoordinateGaussian
 local notation "I₃" => 𝓘(ℝ,Vec3)

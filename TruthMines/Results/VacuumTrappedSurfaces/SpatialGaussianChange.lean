@@ -16,7 +16,7 @@ open scoped ContDiff Manifold Topology BigOperators
 open TruthMines.BlackHoleUniqueness TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 open TruthMines.BlackHoleUniqueness.ManifoldVacuum
 open TruthMines.VacuumTrappedSurfaces.GaussianData
 open TruthMines.VacuumTrappedSurfaces.WaveCoordinates
