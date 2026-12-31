@@ -1382,8 +1382,8 @@ lemma testToH1_mem_H1ZeroSubmodule (U : Set (EuclideanSpace ℝ (Fin n)))
     (testToH1 U hφ).1 ∈ H1ZeroSubmodule U :=
   Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨φ, hφ, rfl⟩)
 
-/-- Any element of `H¹(U)` vanishing a.e. outside a compact subset `K ⊆ U` belongs to `H¹₀(U)`
-(via Friedrichs mollification). -/
+/-- Any element `(u, g)` of `H¹(U)` such that both `u` and its weak gradient `g` vanish a.e.
+outside a compact subset `K ⊆ U` belongs to `H¹₀(U)` (via Friedrichs mollification). -/
 theorem mem_H1ZeroSubmodule_of_ae_eq_zero_outside {U : Set (EuclideanSpace ℝ (Fin n))}
     (hU : IsOpen U) {K : Set (EuclideanSpace ℝ (Fin n))} (hK : IsCompact K) (hKU : K ⊆ U)
     {u : EuclideanSpace ℝ (Fin n) → ℝ} {g : Fin n → EuclideanSpace ℝ (Fin n) → ℝ}

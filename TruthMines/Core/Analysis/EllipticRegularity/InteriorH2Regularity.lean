@@ -23,7 +23,7 @@ weak solutions of uniformly elliptic second-order divergence-form PDEs
 * `DivergenceEllipticOp.diffQuot_grad_L2_bound_principal`: Nirenberg's difference-quotient test
   `v = -D_k^{-h}(η² D_k^h u)` yields uniform `L²` bounds on `η |D_k^h (∇u)|` for all
   `0 < |h| < δ / 2`, independent of `h`.
-* **Gilbarg–Trudinger Theorem 8.8** (`DivergenceEllipticOp.interior_H2_regularity_of_lipschitz`):
+* **Special case of Gilbarg–Trudinger Theorem 8.8** (`DivergenceEllipticOp.interior_H2_regularity_of_lipschitz`):
   if `L` is uniformly elliptic and bounded with uniformly Lipschitz principal coefficients
   `a_{ij}` on `U`, then every weak solution `u ∈ H¹(U)` of `L u = f ∈ L²(U)` lies in
   `H²(V)` on every compactly contained open `V ⊂⊂ U`, with the quantitative interior `H²`
@@ -46,28 +46,6 @@ namespace TruthMines.Core.Analysis.EllipticRegularity
 variable {n : ℕ}
 
 /-! ### 1. Elementary Algebraic and Local-Lipschitz Helpers -/
-
-/-- Cauchy–Schwarz on `Fin n`: `(∑ i, |a i|)² ≤ n * ∑ i, (a i)²`. -/
-private lemma sq_sum_abs_fin_le (a : Fin n → ℝ) :
-    (∑ i : Fin n, |a i|) ^ 2 ≤ (n : ℝ) * ∑ i : Fin n, (a i) ^ 2 := by
-  have h1 : 0 ≤ ∑ i : Fin n, ∑ j : Fin n, (|a i| - |a j|) ^ 2 :=
-    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
-  have hexp : ∑ i : Fin n, ∑ j : Fin n, (|a i| - |a j|) ^ 2 =
-      2 * ((n : ℝ) * ∑ i : Fin n, (a i) ^ 2 - (∑ i : Fin n, |a i|) ^ 2) := by
-    have hinner : ∀ i : Fin n,
-        ∑ j : Fin n, (|a i| - |a j|) ^ 2 =
-          (n : ℝ) * (a i) ^ 2 - 2 * |a i| * (∑ j : Fin n, |a j|) + ∑ j : Fin n, (a j) ^ 2 := by
-      intro i
-      have hterm : ∀ j : Fin n, (|a i| - |a j|) ^ 2 =
-          (a i) ^ 2 - 2 * |a i| * |a j| + (a j) ^ 2 := fun j => by
-        rw [sub_sq, sq_abs, sq_abs]
-      simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
-        Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_assoc, ← Finset.mul_sum]
-    simp_rw [hinner, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum, ← Finset.sum_mul,
-      ← Finset.mul_sum]
-    ring
-  linarith
 
 /-- Bilinear Young inequality: if `c, X, Y ≥ 0`, `α > 0`, and `A, B ≥ 0` with `A² ≤ n X`,
 `B² ≤ n Y`, then `c * A * B ≤ α * X + (n² * c² / (4 * α)) * Y`. -/
@@ -219,13 +197,13 @@ private lemma diffQuot_integrand_pointwise_lower
   let Aη : ℝ := ∑ j : Fin n, |dη j * Du|
   let Ag : ℝ := ∑ i : Fin n, |ηVal * g i|
   have hAD_sq : AD ^ 2 ≤ (n : ℝ) * X := by
-    calc AD ^ 2 ≤ (n : ℝ) * ∑ i : Fin n, (ηVal * D i) ^ 2 := sq_sum_abs_fin_le _
+    calc AD ^ 2 ≤ (n : ℝ) * ∑ i : Fin n, (ηVal * D i) ^ 2 := (by simpa [AD, Finset.card_univ, Fintype.card_fin] using DivergenceEllipticOp.sum_abs_le_sqrt_mul Finset.univ (fun i => ηVal * D i))
       _ = (n : ℝ) * X := by simp only [X, mul_pow, ← Finset.mul_sum]
   have hAη_sq : Aη ^ 2 ≤ (n : ℝ) * Y := by
-    calc Aη ^ 2 ≤ (n : ℝ) * ∑ j : Fin n, (dη j * Du) ^ 2 := sq_sum_abs_fin_le _
+    calc Aη ^ 2 ≤ (n : ℝ) * ∑ j : Fin n, (dη j * Du) ^ 2 := (by simpa [Aη, Finset.card_univ, Fintype.card_fin] using DivergenceEllipticOp.sum_abs_le_sqrt_mul Finset.univ (fun j => dη j * Du))
       _ = (n : ℝ) * Y := by simp only [Y, mul_pow, ← Finset.sum_mul]
   have hAg_sq : Ag ^ 2 ≤ (n : ℝ) * Z := by
-    calc Ag ^ 2 ≤ (n : ℝ) * ∑ i : Fin n, (ηVal * g i) ^ 2 := sq_sum_abs_fin_le _
+    calc Ag ^ 2 ≤ (n : ℝ) * ∑ i : Fin n, (ηVal * g i) ^ 2 := (by simpa [Ag, Finset.card_univ, Fintype.card_fin] using DivergenceEllipticOp.sum_abs_le_sqrt_mul Finset.univ (fun i => ηVal * g i))
       _ = (n : ℝ) * Z := by simp only [Z, mul_pow, ← Finset.mul_sum]
   have hAD_nn : 0 ≤ AD := Finset.sum_nonneg fun _ _ => abs_nonneg _
   have hAη_nn : 0 ≤ Aη := Finset.sum_nonneg fun _ _ => abs_nonneg _
@@ -799,7 +777,7 @@ private lemma memLp_and_integral_sq_effective_rhs
       calc (∑ i : Fin n, L.b x i * gu i x) ^ 2
           ≤ B₀ ^ 2 * (∑ i : Fin n, |gu i x|) ^ 2 := by rw [mul_pow] at h2; exact h2
         _ ≤ B₀ ^ 2 * ((n : ℝ) * ∑ i : Fin n, (gu i x) ^ 2) :=
-            mul_le_mul_of_nonneg_left (sq_sum_abs_fin_le (fun i => gu i x)) (sq_nonneg B₀)
+            mul_le_mul_of_nonneg_left (by simpa [Finset.card_univ, Fintype.card_fin] using DivergenceEllipticOp.sum_abs_le_sqrt_mul Finset.univ (fun i => gu i x)) (sq_nonneg B₀)
         _ = (n : ℝ) * B₀ ^ 2 * ∑ i : Fin n, (gu i x) ^ 2 := by ring
     have hc2 : (L.c x * u x) ^ 2 ≤ C₀ ^ 2 * (u x) ^ 2 := by
       rw [mul_pow]
@@ -1045,7 +1023,7 @@ private lemma isWeakSolutionWithGradOn_mono_open
   exact hsol.2 φ hφU
 
 /-- **Interior `H²` Elliptic Regularity for Lipschitz Principal Coefficients**
-(special case of Gilbarg–Trudinger, *Elliptic Partial Differential Equations of Second Order*, §8.3, Theorem 8.8, with `b = 0` divergence-free drift omitted):
+(special case of Gilbarg–Trudinger, *Elliptic Partial Differential Equations of Second Order*, §8.3, Theorem 8.8, for uniformly elliptic operators with uniformly Lipschitz principal coefficients and bounded lower-order coefficients `(b, c)`):
 let `U ⊆ ℝ^n` be open, let `L` be a uniformly elliptic (`θ > 0`) bounded (`Λ, B₀, C₀`) divergence
 operator on `U` whose principal coefficients `a_{ij}` are uniformly `M`-Lipschitz on `U`.
 Then for every open `V ⊂⊂ U` (`IsCompact (closure V)` and `closure V ⊆ U`), there exists a constant

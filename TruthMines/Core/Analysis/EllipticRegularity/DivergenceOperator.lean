@@ -238,63 +238,11 @@ lemma integral_abs_mul_le_sqrt {U : Set (EuclideanSpace ℝ (Fin n))}
     {f g : EuclideanSpace ℝ (Fin n) → ℝ}
     (hf : MemLp f 2 (volume.restrict U)) (hg : MemLp g 2 (volume.restrict U)) :
     ∫ x in U, |f x * g x| ≤ Real.sqrt (∫ x in U, (f x) ^ 2) * Real.sqrt (∫ x in U, (g x) ^ 2) := by
-  have hfg : Integrable (fun x => |f x * g x|) (volume.restrict U) := (hf.integrable_mul hg).abs
-  have hf2 : Integrable (fun x => (f x) ^ 2) (volume.restrict U) := hf.integrable_sq
-  have hg2 : Integrable (fun x => (g x) ^ 2) (volume.restrict U) := hg.integrable_sq
-  set A := Real.sqrt (∫ x in U, (f x) ^ 2)
-  set B := Real.sqrt (∫ x in U, (g x) ^ 2)
-  have hA : 0 ≤ A := Real.sqrt_nonneg _
-  have hB : 0 ≤ B := Real.sqrt_nonneg _
-  have hA2 : A ^ 2 = ∫ x in U, (f x) ^ 2 := Real.sq_sqrt (integral_nonneg fun _ => sq_nonneg _)
-  have hB2 : B ^ 2 = ∫ x in U, (g x) ^ 2 := Real.sq_sqrt (integral_nonneg fun _ => sq_nonneg _)
-  by_cases hA0 : A = 0
-  · have hI0 : ∫ x in U, (f x) ^ 2 = 0 := by rw [← hA2, hA0, zero_pow two_ne_zero]
-    have hae : (fun x => (f x) ^ 2) =ᵐ[volume.restrict U] 0 :=
-      (integral_eq_zero_iff_of_nonneg (fun _ => sq_nonneg _) hf2).mp hI0
-    have hfg0 : (fun x => |f x * g x|) =ᵐ[volume.restrict U] fun _ => (0 : ℝ) := by
-      filter_upwards [hae] with x hx
-      have hfx : f x = 0 := sq_eq_zero_iff.mp hx
-      simp [hfx]
-    rw [integral_congr_ae hfg0, integral_zero, hA0, zero_mul]
-  · by_cases hB0 : B = 0
-    · have hI0 : ∫ x in U, (g x) ^ 2 = 0 := by rw [← hB2, hB0, zero_pow two_ne_zero]
-      have hae : (fun x => (g x) ^ 2) =ᵐ[volume.restrict U] 0 :=
-        (integral_eq_zero_iff_of_nonneg (fun _ => sq_nonneg _) hg2).mp hI0
-      have hfg0 : (fun x => |f x * g x|) =ᵐ[volume.restrict U] fun _ => (0 : ℝ) := by
-        filter_upwards [hae] with x hx
-        have hgx : g x = 0 := sq_eq_zero_iff.mp hx
-        simp [hgx]
-      rw [integral_congr_ae hfg0, integral_zero, hB0, mul_zero]
-    · have hAp : 0 < A := lt_of_le_of_ne hA (Ne.symm hA0)
-      have hBp : 0 < B := lt_of_le_of_ne hB (Ne.symm hB0)
-      have hpt : ∀ x, |f x * g x| ≤ (B / (2 * A)) * (f x) ^ 2 + (A / (2 * B)) * (g x) ^ 2 := by
-        intro x
-        have hsq : 0 ≤ (Real.sqrt (B / (2 * A)) * |f x| - Real.sqrt (A / (2 * B)) * |g x|) ^ 2 :=
-          sq_nonneg _
-        have hprod : Real.sqrt (B / (2 * A)) * Real.sqrt (A / (2 * B)) = 1 / 2 := by
-          rw [← Real.sqrt_mul (by positivity)]
-          have h1 : B / (2 * A) * (A / (2 * B)) = (1 / 2) ^ 2 := by field_simp
-          rw [h1, Real.sqrt_sq (by norm_num)]
-        have h1 : (Real.sqrt (B / (2 * A))) ^ 2 = B / (2 * A) := Real.sq_sqrt (by positivity)
-        have h2 : (Real.sqrt (A / (2 * B))) ^ 2 = A / (2 * B) := Real.sq_sqrt (by positivity)
-        have hexp : (Real.sqrt (B / (2 * A)) * |f x| - Real.sqrt (A / (2 * B)) * |g x|) ^ 2 =
-            (B / (2 * A)) * (f x) ^ 2 - |f x| * |g x| + (A / (2 * B)) * (g x) ^ 2 := by
-          have h0 : (Real.sqrt (B / (2 * A)) * |f x| - Real.sqrt (A / (2 * B)) * |g x|) ^ 2 =
-              (Real.sqrt (B / (2 * A))) ^ 2 * |f x| ^ 2 -
-              2 * (Real.sqrt (B / (2 * A)) * Real.sqrt (A / (2 * B))) * (|f x| * |g x|) +
-              (Real.sqrt (A / (2 * B))) ^ 2 * |g x| ^ 2 := by ring
-          rw [h0, h1, h2, hprod, sq_abs, sq_abs]
-          ring
-        rw [abs_mul]
-        linarith
-      calc ∫ x in U, |f x * g x|
-          ≤ ∫ x in U, ((B / (2 * A)) * (f x) ^ 2 + (A / (2 * B)) * (g x) ^ 2) :=
-            integral_mono hfg ((hf2.const_mul _).add (hg2.const_mul _)) hpt
-        _ = (B / (2 * A)) * (∫ x in U, (f x) ^ 2) + (A / (2 * B)) * (∫ x in U, (g x) ^ 2) := by
-            rw [integral_add (hf2.const_mul _) (hg2.const_mul _),
-              integral_const_mul, integral_const_mul]
-        _ = (B / (2 * A)) * A ^ 2 + (A / (2 * B)) * B ^ 2 := by rw [hA2, hB2]
-        _ = A * B := by field_simp; ring
+  have hf' : MemLp f (ENNReal.ofReal (2 : ℝ)) (volume.restrict U) := by simpa using hf
+  have hg' : MemLp g (ENNReal.ofReal (2 : ℝ)) (volume.restrict U) := by simpa using hg
+  have hh := integral_mul_norm_le_Lp_mul_Lq Real.HolderConjugate.two_two hf' hg'
+  simp only [Real.norm_eq_abs, Real.rpow_two, sq_abs, ← Real.sqrt_eq_rpow] at hh
+  simpa only [abs_mul] using hh
 
 /-- Boundedness of the bilinear form `B` on `H¹(U)` (Evans §6.2.2, Theorem 2(i)). -/
 theorem abs_bilinearFormOn_le {L : DivergenceEllipticOp n}
@@ -740,18 +688,7 @@ lemma toH1ZeroBilinForm_apply (L : DivergenceEllipticOp n) {U : Set (EuclideanSp
 /-- Continuous linear map `AmbientH1 U →L[ℝ] Lp ℝ 2 (volume.restrict U)` extracting the value component. -/
 def ambientValCLM (U : Set (EuclideanSpace ℝ (Fin n))) :
     AmbientH1 U →L[ℝ] Lp ℝ 2 (volume.restrict U) :=
-  LinearMap.mkContinuous
-    { toFun := fun u => ambientVal u
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-    1
-    (fun u => by
-      change ‖ambientVal u‖ ≤ 1 * ‖u‖
-      rw [one_mul]
-      have hsq : ‖ambientVal u‖ ^ 2 ≤ ‖u‖ ^ 2 := by
-        rw [ambientH1_norm_sq]
-        linarith [Finset.sum_nonneg fun k (_ : k ∈ Finset.univ) => sq_nonneg ‖ambientGrad u k‖]
-      nlinarith [norm_nonneg (ambientVal u), norm_nonneg u])
+  WithLp.fstL 2 ℝ _ _
 
 /-- Continuous linear map `H1Space U →L[ℝ] Lp ℝ 2 (volume.restrict U)` extracting the value component. -/
 def h1ValCLM (U : Set (EuclideanSpace ℝ (Fin n))) :

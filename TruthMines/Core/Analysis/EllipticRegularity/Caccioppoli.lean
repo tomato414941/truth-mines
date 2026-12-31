@@ -27,8 +27,8 @@ D. Gilbarg & N. S. Trudinger, *Elliptic Partial Differential Equations of Second
 * `DivergenceEllipticOp.caccioppoli_concentric_balls` and `caccioppoli_concentric_balls_L2`:
   scale-invariant concentric-ball Caccioppoli estimates on `B(x₀, r) ⊂ B(x₀, R) ⊂ U`.
 * `DivergenceEllipticOp.caccioppoli_liouville_grad_zero` and `caccioppoli_liouville_L2`:
-  global weak solutions of `-div(a ∇u) = 0` on `ℝ^n` with sublinear `L²` growth
-  `R⁻² ∫_{B(0, 2R)} u² → 0` (in particular all `u ∈ L²(ℝ^n)`) have zero weak gradient a.e.
+  global `H¹(ℝ^n)` weak solutions of `-div(a ∇u) = 0` (vanishing lower-order coefficients and
+  homogeneous forcing) have zero weak gradient a.e.
 -/
 
 @[expose] public section
@@ -101,22 +101,6 @@ lemma hasH1GradOn_mul_sq_smoothTest {U : Set (EuclideanSpace ℝ (Fin n))} (hU :
   rw [← heq]
   exact hsq.2 j
 
-/-- Cauchy–Schwarz on `Fin n`: `(∑ i, |a i|)² ≤ n * ∑ i, (a i)²`. -/
-private lemma sq_sum_abs_fin_le (a : Fin n → ℝ) :
-    (∑ i : Fin n, |a i|) ^ 2 ≤ (n : ℝ) * ∑ i : Fin n, (a i) ^ 2 := by
-  have h1 : ∑ i : Fin n, ∑ j : Fin n, (|a i| - |a j|) ^ 2 ≥ 0 :=
-    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
-  have hexp : ∑ i : Fin n, ∑ j : Fin n, (|a i| - |a j|) ^ 2 =
-      2 * ((n : ℝ) * ∑ i : Fin n, (a i) ^ 2 - (∑ i : Fin n, |a i|) ^ 2) := by
-    have hpt : ∀ i j : Fin n, (|a i| - |a j|) ^ 2 = (a i) ^ 2 - 2 * (|a i| * |a j|) + (a j) ^ 2 := by
-      intro i j
-      have : (|a i| - |a j|) ^ 2 = |a i| ^ 2 - 2 * (|a i| * |a j|) + |a j| ^ 2 := by ring
-      rw [this, sq_abs, sq_abs]
-    simp_rw [hpt, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum, ← Finset.sum_mul]
-    ring
-  linarith
-
 /-- Pointwise bilinear cross-term bound: for any `Λ ≥ 0`, `ε > 0`, and vectors `p, q : Fin n → ℝ`,
 `2 Λ (∑ i, |p i|) (∑ j, |q j|) ≤ ε (∑ i, (p i)²) + (n² Λ² / ε) (∑ j, (q j)²)`. -/
 private lemma two_mul_sum_abs_mul_sum_abs_le {Λ ε : ℝ} (hΛ : 0 ≤ Λ) (hε : 0 < ε)
@@ -129,8 +113,12 @@ private lemma two_mul_sum_abs_mul_sum_abs_le {Λ ε : ℝ} (hΛ : 0 ≤ Λ) (hε
   set Q₂ : ℝ := ∑ j : Fin n, (q j) ^ 2
   have hQ1 : 0 ≤ Q₁ := Finset.sum_nonneg fun _ _ => sq_nonneg _
   have hQ2 : 0 ≤ Q₂ := Finset.sum_nonneg fun _ _ => sq_nonneg _
-  have hS1 : S₁ ^ 2 ≤ (n : ℝ) * Q₁ := sq_sum_abs_fin_le p
-  have hS2 : S₂ ^ 2 ≤ (n : ℝ) * Q₂ := sq_sum_abs_fin_le q
+  have hS1 : S₁ ^ 2 ≤ (n : ℝ) * Q₁ := by
+    simpa [S₁, Q₁, Finset.card_univ, Fintype.card_fin] using
+      DivergenceEllipticOp.sum_abs_le_sqrt_mul Finset.univ p
+  have hS2 : S₂ ^ 2 ≤ (n : ℝ) * Q₂ := by
+    simpa [S₂, Q₂, Finset.card_univ, Fintype.card_fin] using
+      DivergenceEllipticOp.sum_abs_le_sqrt_mul Finset.univ q
   have hsq : 0 ≤ (ε * S₁ - (n : ℝ) * Λ * S₂) ^ 2 := sq_nonneg _
   have hmul : 2 * ε * ((n : ℝ) * Λ * S₁ * S₂) ≤ ε ^ 2 * S₁ ^ 2 + ((n : ℝ) * Λ) ^ 2 * S₂ ^ 2 := by
     nlinarith
