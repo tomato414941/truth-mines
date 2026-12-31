@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Feedback
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Feedback Finset Filter Real
 open scoped Classical
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 

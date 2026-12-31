@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Sharp
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Filter Real
 open scoped Classical
 
 private theorem group_size {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :

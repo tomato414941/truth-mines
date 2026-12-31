@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BlackwellPerfect.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 
 /-!
 # Statement: Feedback strictly helps zero-error exchange on Blackwell's channel
@@ -14,31 +14,9 @@ Specification for `feedback_achievable`, `feedback_lower`, `noFeedback_protocol`
 
 noncomputable section
 
-namespace TruthMines.BMC.Feedback
-
-open Real
-open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
-
-variable {A B : Type} {n : ℕ}
-
-def output (a b : Word Bool n) : Word Bool n := fun i ↦ a i && b i
-
-def NoFeedback (u : A → Word Bool n) (v : B → Word Bool n) : Prop :=
-  (∀ a, Function.Injective (fun b ↦ output (u a) (v b))) ∧
-  (∀ b, Function.Injective (fun a ↦ output (u a) (v b)))
-
-def NoFeedbackAchievable (r : ℝ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n a b : ℕ, N ≤ n ∧ 0 < a ∧ 0 < b ∧
-    (r - ε) * n * log 2 ≤ log a ∧ (r - ε) * n * log 2 ≤ log b ∧
-    ∃ (u : Fin a → Word Bool n) (v : Fin b → Word Bool n), NoFeedback u v
-
-def noFeedbackCapacity : ℝ := sSup {r | NoFeedbackAchievable r}
-
-end TruthMines.BMC.Feedback
-
 namespace TruthMines.Results.BlackwellFeedback
 
-open Real TruthMines.BMC TruthMines.BMC.Feedback
+open Real TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Feedback
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 def Claim.feedback_achievable : Prop := ZeroErrorAchievable 0.5972

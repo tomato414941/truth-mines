@@ -14,10 +14,10 @@ $$
 \Pr[\text{either decoder errs}]\le\varepsilon.
 $$
 
-[Protocol.lean](Protocol.lean) defines `Talk` by induction on $k$. At
+[Core BinaryMultiplyingChannel](../../Core/InformationTheory/BinaryMultiplyingChannel.lean) defines `Talk` by induction on $k$. At
 each node the inputs depend only on the respective messages. The AND
-selects the next node. At a leaf each terminal decodes locally. `Code`
-averages the joint error indicator over both messages.
+selects the next node. At a leaf each terminal decodes locally. [Core RateDefinitions](../../Core/InformationTheory/BinaryMultiplyingChannel/RateDefinitions.lean) defines `Code`
+using the joint error indicator over both messages.
 
 ## Comparison
 

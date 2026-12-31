@@ -1,7 +1,8 @@
 module
 
-public import TruthMines.Results.BlackwellCorner.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.RateDefinitions
 public import Mathlib.Analysis.Convex.Hull
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # Statement: Shannon's inner region is not zero-error achievable
@@ -13,6 +14,8 @@ Specification for `zeroErrorPair_weighted`, `shannon_point_separation`, and
 @[expose] public section
 
 noncomputable section
+
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner
 
 namespace TruthMines.BMC
 
@@ -37,7 +40,7 @@ end TruthMines.BMC
 
 namespace TruthMines.Results.BlackwellShannon
 
-open Real TruthMines.BMC
+open Real TruthMines.BMC TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-- A supporting half-plane for every adaptive zero-error code. -/
 def Claim.zeroErrorPair_weighted : Prop :=

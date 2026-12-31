@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Feedback
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Feedback Finset Filter Real
 open scoped Classical
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
@@ -73,8 +73,7 @@ theorem finish {C : Type} [Fintype C] [Nonempty C] [NeZero (3*m)]
       have hh := card_union_add_card_inter a.val b.val
       rw [h,size,size] at hh
       omega
-    exact ⟨_,_,Talk.extend (Talk.done (id : Source m → _) id) (Nat.zero_le _),
-      fun a b hh ↦ (he a b hh).elim⟩
+    exact On.empty he
 
 theorem construct {C : Type} [Fintype C] [Nonempty C] [NeZero (3*m)]
     (hc : Exact C k) (hr : (3*m)^(L*L) ≤ 2^t) (hv : L*L ≤ t)

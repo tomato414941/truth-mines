@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Corner.Interleave
 
-open Finset Filter Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Corner Finset Filter Real
 open scoped Classical
 open TruthMines.Core.InformationTheory.UniformAverage
 

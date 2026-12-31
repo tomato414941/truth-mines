@@ -14,7 +14,7 @@ noncomputable section
 
 namespace TruthMines.Results.BlackwellTrim
 
-open Finset Real TruthMines.BMC TruthMines.BMC.Feedback TruthMines.BMC.Payload TruthMines.BMC.Payload.Trim
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Real TruthMines.BMC TruthMines.BMC.Feedback TruthMines.BMC.Payload TruthMines.BMC.Payload.Trim
 open scoped Classical BigOperators
 
 open TruthMines.Core.InformationTheory.Grid

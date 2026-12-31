@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BinaryMultiplyingChannel.Statement
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Rates
 public import TruthMines.Results.BinaryMultiplyingChannel.Partition
 
 /-!
@@ -18,18 +19,12 @@ noncomputable section
 
 namespace TruthMines.BMC
 
-open Finset Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel Finset Real
 open scoped Classical
 open TruthMines.Core.InformationTheory.UniformAverage
 
 variable {Ω J X Y : Type} [Fintype Ω]
 
-
-theorem mass_pos (Ω : Type) [Fintype Ω] [Nonempty Ω] : 0 < mass Ω :=
-  Nat.cast_pos.mpr Fintype.card_pos
-
-theorem mass_avg (f : Ω → ℝ) : mass Ω * avg f = ∑ w, f w := by
-  exact Fintype.card_mul_expect f
 
 theorem mass_portion (P : Ω → Prop) : mass Ω * portion P = mass {w // P w} := by
   rw [portion, mass_avg, mass, Fintype.card_subtype, ← sum_boole]
