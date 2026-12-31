@@ -467,7 +467,7 @@ def b1Mat (i : Fin 13) : Matrix (Fin 3) (Fin 3) ℤ :=
   if h : i.val = 0 then 1
   else
     let s := transvectionList ⟨i.val - 1, by omega⟩
-    elemMat ℤ s.1.1.1 s.1.1.2 (if s.2 then 1 else -1)
+    Matrix.transvection s.1.1.1 s.1.1.2 (if s.2 then 1 else -1)
 
 theorem coe_b1Gen (i : Fin 13) :
     (b1Gen i : Matrix (Fin 3) (Fin 3) ℤ) = b1Mat i := by

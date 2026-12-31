@@ -1,8 +1,15 @@
 # Kazhdan Property (T) SOS Identity and Uniform Cayley Expanders for `SL₃`
 
-Pure-MIT, kernel-verified formalization of the Ozawa / Kaluba–Nowak–Ozawa sum-of-squares (SOS)
-Kazhdan Property (T) group-ring identity for `SL₃(ℤ)` and the resulting uniform two-sided Cayley
-expander family `Cay(SL₃(𝔽_p), S)` over all primes `p`.
+Pure-MIT, kernel-verified formalization of an Ozawa / Netzer–Thom / Kaluba–Nowak–Ozawa
+sum-of-squares (SOS) group-ring identity in `ℝ[SL₃(ℤ)]` and the resulting uniform spectral gap and
+left/right lazy-walk expander mixing for the Cayley family `Cay(SL₃(𝔽_p), S)` over all primes `p`.
+
+> **Scope note:** This package formalizes the algebraic group-ring SOS identity for `SL₃(ℤ)` and
+> its finite-quotient spectral-gap and mixing consequences; it does not itself formalize Kazhdan's
+> property (T) for arbitrary unitary representations. Moreover, `SpectralGap.lean` proves uniform
+> left and right **lazy-walk** `ℓ₂`-contraction and expander mixing (the Laplacian upper bound `24`
+> alone does not exclude eigenvalue `-1` for the non-lazy normalized adjacency operator). The 12
+> signed transvection generators are counted with multiplicity (at `p = 2`, `+1 = -1` coincide).
 
 ## Literature
 
@@ -10,17 +17,22 @@ expander family `Cay(SL₃(𝔽_p), S)` over all primes `p`.
   subgroups*, Funct. Anal. Appl. 1: 63–65.
 - G. A. Margulis (1973), *Explicit constructions of concentrators*, Probl. Peredachi Inf.
   9(4): 71–80.
+- T. Netzer and A. Thom (2015), *Kazhdan's property (T) via semidefinite programming*,
+  Expo. Math. 33(4): 472–487 (arXiv:1411.2488) — radius-2 SOS construction for `SL₃(ℤ)` with
+  spectral gap `1/6`.
 - N. Ozawa (2016), *Noncommutative real algebraic geometry of Kazhdan's property (T)*,
-  J. Math. Soc. Japan 68(2): 765–781 (arXiv:1312.3712).
+  J. Inst. Math. Jussieu 15(1): 85–90 (arXiv:1312.5431, DOI: `10.1017/S1474748014000309`) —
+  characterization of Kazhdan's property (T) via a sum-of-squares decomposition of `Δ² - κ Δ` in
+  `ℝ[Γ]` and the resulting spectral gap on finite quotients.
 - M. Kaluba, P. W. Nowak, and N. Ozawa (2019), *Aut(𝔽₅) has property (T)*,
-  Math. Ann. 375: 1169–1191.
+  Math. Ann. 375: 1169–1191 — symmetrized/orbit-compressed rational SDP certification method.
 
 ## Modules
 
 - [`Transvections.lean`](Transvections.lean): The 12 signed elementary transvections
-  `I ± E_{i,j} ∈ SL₃(R)` over any commutative ring `R`, elementary generation
-  `sl3_top_eq_closure_transvections` over `ZMod p` for every prime `p`, and unbounded growth
-  `pow_three_le_card_sl3`, `card_sl3_le_pow_nine`, `strictMono_card_sl3_primeSeq`.
+  `I ± E_{i,j} ∈ SL₃(R)` built directly on Mathlib's `Matrix.SpecialLinearGroup.transvection`,
+  elementary generation `sl3_top_eq_closure_transvections` over `ZMod p` for every prime `p`, and
+  polynomial cardinality bounds `pow_three_le_card_sl3`, `card_sl3_le_pow_nine`.
 - [`CertData.lean`](CertData.lean): Zero-Mathlib (`PureKernelStreamEngine`-only) pure-kernel
   (`decide +kernel`) automorphism-compressed integer SOS certificate over the radius-2 ball
   `B₂ ⊂ SL₃(ℤ)` (`|B₂| = 121`, 209 orbits under the 4-generator automorphism group and inversion).
@@ -33,7 +45,8 @@ expander family `Cay(SL₃(𝔽_p), S)` over all primes `p`.
   `eq_const_of_lapMat_mulVec_eq_zero`, uniform spectral gap
   `lapMat_eigenvalue_zero_or_ge_one_eighth` (`1/8 ≤ λ ≤ 24` for every nonzero Laplacian
   eigenvalue), `ℓ₂`-contraction `norm_sq_lazyWalkMat_pow_mulVec_le` (`(191 / 192)^t`), and
-  two-sided expander mixing (`right_lazyWalk_expander_mixing`, `left_lazyWalk_expander_mixing`).
+  left/right lazy-walk expander mixing (`right_lazyWalk_expander_mixing`,
+  `left_lazyWalk_expander_mixing`).
 
 ## Verification
 
