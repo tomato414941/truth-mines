@@ -5,11 +5,12 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Geometry.Manifold.IntegralCurve.ExistUnique
 public import Mathlib.Geometry.Manifold.IntegralCurve.Transform
 public import TruthMines.Core.Geometry.CommutingFlows.FlowLieDerivative
+public import TruthMines.Core.Geometry.Lorentzian.ManifoldFlow.GlobalFlow
 
 /-!
 # Flow-Invariant Vector Fields and Commuting Flows
 
-This module formalizes Proposition 9.43 (flow invariance of vector fields iff `[V, W] = 0`)
+This module formalizes Theorem 9.42 (flow invariance of vector fields iff `[V, W] = 0`)
 and Theorem 9.44 (commuting local and global flows iff vanishing Lie bracket) of
 J. M. Lee, *Introduction to Smooth Manifolds* (2nd ed., GTM 218, Springer, 2013, Chapter 9),
 on both real Banach spaces and boundaryless smooth manifolds.
@@ -19,30 +20,27 @@ on both real Banach spaces and boundaryless smooth manifolds.
 ### Banach space
 * `pullback_flow_eq_of_lieBracket_eq_zero`, `fderiv_flow_apply_eq_of_lieBracket_eq_zero`,
   `lieBracket_eq_zero_of_pullback_flow_eq`, `lieBracket_eq_zero_of_fderiv_flow_apply_eq`,
-  `flow_invariant_iff_lieBracket_eq_zero`: Lee, Proposition 9.43 on real Banach spaces.
+  `flow_invariant_iff_lieBracket_eq_zero`: Lee, Theorem 9.42 on real Banach spaces.
 * `commuting_localFlows_of_lieBracket_eq_zero`, `exists_commuting_box_of_lieBracket_eq_zero`,
   `lieBracket_eq_zero_of_commuting_localFlows`, `commuting_localFlows_iff_lieBracket_eq_zero`:
-  Lee, Theorem 9.44 (local Banach-space commuting flows iff `[V, W] = 0`).
+  Lee, Theorem 9.44 (local Banach-space commuting flows on some open neighborhood iff `[V, W] = 0`).
 
 ### Boundaryless smooth manifolds
-* `globalFlow_add`: group law `Φ (t + s) x = Φ t (Φ s x)` for any global flow of a smooth
-  vector field.
-* `contMDiff_globalFlow`: automatic `C^∞` smoothness of any global flow of a `C^∞` vector
-  field (reusing `TruthMines.Core.Analysis.ODE.exists_autonomous_smooth_flow` in charts and
-  connectedness of `ℝ`).
-* `globalFlow_isInvertible_mfderiv`, `hasDerivAt_mpullback_globalFlow`: invertibility and
-  flow-pullback ODE along global flows.
+Reuses `TruthMines.Core.Geometry.Lorentzian.ManifoldFlow.GlobalFlow` (`globalFlow_add`,
+`contMDiff_globalFlow`, `globalFlow_isInvertible_mfderiv`):
+* `hasDerivAt_mpullback_globalFlow`: flow-pullback ODE along global flows (Lee, Proposition 9.41).
 * `globalFlow_invariant_iff_mlieBracket_eq_zero`,
   `globalFlow_mfderiv_invariant_iff_mlieBracket_eq_zero`,
-  `localFlow_invariant_iff_mlieBracket_eq_zero`: Lee, Proposition 9.43 on manifolds.
+  `localFlow_invariant_iff_mlieBracket_eq_zero`: Lee, Theorem 9.42 on manifolds.
 * `commuting_globalFlows_iff_mlieBracket_eq_zero`,
   `commuting_localFlows_manifold_iff_mlieBracket_eq_zero`: Lee, Theorem 9.44 on manifolds
-  (global complete flows and local smooth flows).
+  (global complete flows, and local smooth flows commuting on some neighborhood of `(0, 0, x₀)`).
 -/
 
 @[expose] public section
 
 open Filter Set Metric
+open TruthMines.Core.Geometry.Lorentzian.ManifoldFlow
 open scoped ContDiff Topology Manifold
 
 noncomputable section
@@ -56,7 +54,7 @@ section Banach
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
 /-- **Flow invariance from vanishing Lie bracket (Banach space, pullback form)**
-(Lee, Proposition 9.43, `(←)`): if `[V, W]` vanishes along the trajectory `φ_t(x)` for
+(Lee, Theorem 9.42, `(←)`): if `[V, W]` vanishes along the trajectory `φ_t(x)` for
 `t ∈ Ioo a b`, then `(φ_t)^* W(x) = W(x)` for all `t ∈ Ioo a b`. -/
 theorem pullback_flow_eq_of_lieBracket_eq_zero
     {φ : ℝ → E → E} {V W : E → E} {a b : ℝ} {B : Set E} {x : E}
@@ -90,7 +88,7 @@ theorem pullback_flow_eq_of_lieBracket_eq_zero
   exact hconst.trans hg0
 
 /-- **Flow invariance from vanishing Lie bracket (Banach space, pushforward form)**
-(Lee, Proposition 9.43, `(←)`): if `[V, W]` vanishes along `φ_t(x)`, then
+(Lee, Theorem 9.42, `(←)`): if `[V, W]` vanishes along `φ_t(x)`, then
 `D_x φ_t(x) (W x) = W (φ_t(x))` for all `t ∈ Ioo a b`. -/
 theorem fderiv_flow_apply_eq_of_lieBracket_eq_zero
     {φ : ℝ → E → E} {V W : E → E} {a b : ℝ} {B : Set E} {x : E}
@@ -110,7 +108,7 @@ theorem fderiv_flow_apply_eq_of_lieBracket_eq_zero
   exact this.symm
 
 /-- **Vanishing Lie bracket from flow invariance (Banach space, pullback form)**
-(Lee, Proposition 9.43, `(→)`). -/
+(Lee, Theorem 9.42, `(→)`). -/
 theorem lieBracket_eq_zero_of_pullback_flow_eq
     {φ : ℝ → E → E} {V W : E → E} {a b : ℝ} {B : Set E} {x : E}
     (hB : IsOpen B) (h0 : (0 : ℝ) ∈ Ioo a b) (hx : x ∈ B)
@@ -128,7 +126,7 @@ theorem lieBracket_eq_zero_of_pullback_flow_eq
   exact hd1.unique hd2
 
 /-- **Vanishing Lie bracket from flow invariance (Banach space, pushforward form)**
-(Lee, Proposition 9.43, `(→)`). -/
+(Lee, Theorem 9.42, `(→)`). -/
 theorem lieBracket_eq_zero_of_fderiv_flow_apply_eq
     {φ : ℝ → E → E} {V W : E → E} {a b : ℝ} {B : Set E} {x : E}
     (hB : IsOpen B) (h0 : (0 : ℝ) ∈ Ioo a b) (hx : x ∈ B)
@@ -175,7 +173,7 @@ theorem lieBracket_eq_zero_of_fderiv_flow_apply_eq
   rw [VectorField.pullback, ← hinv_W t ht_mem.1]
   exact ht_mem.2.inverse_apply_self (W x)
 
-/-- **Flow invariance equivalence (Banach space)** (Lee, Proposition 9.43):
+/-- **Flow invariance equivalence (Banach space)** (Lee, Theorem 9.42):
 for a `C²` local flow `φ` of `V` on `Ioo a b ×ˢ B` with invertible spatial differentials,
 `W` is invariant under `φ_t` for all `t ∈ Ioo a b` and `x ∈ B` if and only if `[V, W] = 0`
 along all trajectories `φ_t(x)`. -/
@@ -431,7 +429,7 @@ theorem lieBracket_eq_zero_of_commuting_localFlows
   exact hd_lhs.unique (hd_rhs.congr_of_eventuallyEq (hcomm t ht))
 
 /-- **Commuting Local Flows Theorem (Banach space)** (Lee, *Introduction to Smooth Manifolds*,
-Theorem 9.44): local `C²` flows `φ` of `V` and `ψ` of `W` commute on some neighborhood of
+Theorem 9.44, local-neighborhood form): local `C²` flows `φ` of `V` and `ψ` of `W` commute on some neighborhood of
 `(0, 0, x₀)` if and only if `[V, W] = 0` on some neighborhood of `x₀`. -/
 theorem commuting_localFlows_iff_lieBracket_eq_zero
     {U : Set E} {V W : E → E} {φ ψ : ℝ → E → E} {x₀ : E} {δ₁ r₁ δ₂ r₂ : ℝ}
@@ -544,250 +542,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I ∞ M]
 
-omit [CompleteSpace E] in
-/-- Group law `Φ (t + s) x = Φ t (Φ s x)` for any global flow of a `C¹` vector field on a
-Hausdorff boundaryless smooth manifold. -/
-theorem globalFlow_add
-    {V : (x : M) → TangentSpace I x} {Φ : ℝ → M → M}
-    (hV : ContMDiff I I.tangent 1 (T% V))
-    (hΦ0 : ∀ x, Φ 0 x = x) (hΦ : ∀ x, IsMIntegralCurve (fun t => Φ t x) V)
-    (t s : ℝ) (x : M) :
-    Φ (t + s) x = Φ t (Φ s x) := by
-  have h1 : IsMIntegralCurve (fun τ => Φ (τ + s) x) V := (hΦ x).comp_add s
-  have h2 : IsMIntegralCurve (fun τ => Φ τ (Φ s x)) V := hΦ (Φ s x)
-  have h0 : Φ (0 + s) x = Φ 0 (Φ s x) := by rw [zero_add, hΦ0]
-  have heq := isMIntegralCurve_Ioo_eq_of_contMDiff_boundaryless hV h1 h2 h0
-  exact congrFun heq t
-
-/-- Local `C^∞` smoothness of a global flow near `(0, p)` obtained by matching it with a local
-Banach-space smooth flow from `TruthMines.Core.Analysis.ODE.exists_autonomous_smooth_flow` in
-`extChartAt I p`. -/
-private lemma local_contMDiffOn_globalFlow
-    {V : (x : M) → TangentSpace I x} {Φ : ℝ → M → M}
-    (hV : ContMDiff I I.tangent ∞ (T% V))
-    (hΦ0 : ∀ x, Φ 0 x = x) (hΦ : ∀ x, IsMIntegralCurve (fun t => Φ t x) V)
-    (p : M) :
-    ∃ (δ : ℝ) (U : Set M), 0 < δ ∧ IsOpen U ∧ p ∈ U ∧
-      ContMDiffOn (𝓘(ℝ, ℝ).prod I) I ∞ (Function.uncurry Φ) (Ioo (-δ) δ ×ˢ U) := by
-  let c := extChartAt I p
-  have hrange : range I = Set.univ := I.range_eq_univ
-  have hc_src : p ∈ c.source := mem_extChartAt_source p
-  have hc_src_open : IsOpen c.source := isOpen_extChartAt_source p
-  have hc_tgt_open : IsOpen c.target := by
-    rw [extChartAt_target, hrange, inter_univ]
-    exact (chartAt H p).open_target.preimage I.continuous_symm
-  let V_loc : E → E := VectorField.mpullback 𝓘(ℝ, E) I c.symm V
-  -- Show `V_loc` is `C^∞` on the open set `c.target`.
-  have hV_loc_cd : ContDiffOn ℝ ∞ V_loc c.target := by
-    have hV_cm : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
-        (T% (VectorField.mpullback 𝓘(ℝ, E) I c.symm V)) c.target := by
-      intro u hu
-      have hsymm_cd : ContMDiffWithinAt 𝓘(ℝ, E) I ∞ c.symm (range I) u :=
-        contMDiffWithinAt_extChartAt_symm_range (I := I) (n := ∞) p hu
-      have hsymm_inv : (mfderivWithin 𝓘(ℝ, E) I c.symm (range I) u).IsInvertible :=
-        isInvertible_mfderivWithin_extChartAt_symm hu
-      have h1 : ContMDiffWithinAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
-          (T% (VectorField.mpullbackWithin 𝓘(ℝ, E) I c.symm V (range I)))
-          (c.target ∩ c.symm ⁻¹' (univ : Set M)) u :=
-        ContMDiffWithinAt.mpullbackWithin_vectorField_of_eq' (t := (univ : Set M))
-          (hV (c.symm u)).contMDiffWithinAt
-          hsymm_cd hsymm_inv (by simp [hu])
-          (by simpa [preimage_univ, inter_univ] using hc_tgt_open.uniqueMDiffOn)
-          (by simp)
-          (by simp)
-          (by rw [preimage_univ, inter_univ, hrange]; exact subset_univ _)
-          rfl
-      simpa only [preimage_univ, inter_univ, hrange, VectorField.mpullbackWithin_univ] using h1
-    have hsnd : ContMDiff 𝓘(ℝ, E).tangent 𝓘(ℝ, E) ∞ (fun q : TangentBundle 𝓘(ℝ, E) E => q.2) :=
-      contMDiff_snd_tangentBundle_modelSpace E 𝓘(ℝ, E)
-    have hcomp : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ V_loc c.target :=
-      hsnd.comp_contMDiffOn hV_cm
-    exact contMDiffOn_iff_contDiffOn.mp hcomp
-  -- Build the local `C^∞` Banach-space flow of `V_loc` around `c p`.
-  obtain ⟨φ_loc, δ, r, hδpos, hrpos, hball_sub, hφ_tgt, hφ0, hφ_ode, _, _, hφ_cd⟩ :=
-    TruthMines.Core.Analysis.ODE.exists_autonomous_smooth_flow (n := ∞) (by simp) le_rfl
-      hc_tgt_open hV_loc_cd (mem_extChartAt_target p)
-  -- Pull back to the open neighborhood `U := c.source ∩ c ⁻¹' ball (c p) r` of `p`.
-  let U : Set M := c.source ∩ c ⁻¹' ball (c p) r
-  have hU_open : IsOpen U :=
-    (continuousOn_extChartAt p).isOpen_inter_preimage hc_src_open isOpen_ball
-  have hpU : p ∈ U := ⟨hc_src, mem_ball_self hrpos⟩
-  -- For every `y ∈ U`, `t ↦ c.symm (φ_loc t (c y))` is an integral curve of `V` on `Ioo (-δ) δ`.
-  have h_eq : ∀ t ∈ Ioo (-δ) δ, ∀ y ∈ U, Φ t y = c.symm (φ_loc t (c y)) := by
-    intro t ht y hy
-    have hγ₁ : IsMIntegralCurveOn (fun s => Φ s y) V (Ioo (-δ) δ) :=
-      (hΦ y).isMIntegralCurveOn (Ioo (-δ) δ)
-    have hγ₂ : IsMIntegralCurveOn (fun s => c.symm (φ_loc s (c y))) V (Ioo (-δ) δ) := by
-      intro s hs
-      have hu_tgt : φ_loc s (c y) ∈ c.target := hφ_tgt hs hy.2
-      have hsymm_diff : MDifferentiableAt 𝓘(ℝ, E) I c.symm (φ_loc s (c y)) :=
-        ((contMDiffWithinAt_extChartAt_symm_range (I := I) (n := ∞) p hu_tgt).contMDiffAt
-          (by rw [hrange]; exact Filter.univ_mem)).mdifferentiableAt (by simp)
-      have hφ_mf : HasMFDerivAt (𝓘(ℝ, ℝ)) 𝓘(ℝ, E) (fun τ => φ_loc τ (c y)) s
-          (ContinuousLinearMap.toSpanSingleton ℝ (V_loc (φ_loc s (c y)))) :=
-        hasMFDerivAt_iff_hasFDerivAt.mpr (hφ_ode hs hy.2).hasFDerivAt
-      have hcomp := hsymm_diff.hasMFDerivAt.comp s hφ_mf
-      have hsymm_inv : (mfderiv 𝓘(ℝ, E) I c.symm (φ_loc s (c y))).IsInvertible := by
-        have h := isInvertible_mfderivWithin_extChartAt_symm (I := I) (x := p) hu_tgt
-        rwa [hrange, mfderivWithin_univ] at h
-      have hder_eq :
-          (mfderiv 𝓘(ℝ, E) I c.symm (φ_loc s (c y))).comp
-            (ContinuousLinearMap.toSpanSingleton ℝ (V_loc (φ_loc s (c y)))) =
-          (1 : ℝ →L[ℝ] ℝ).smulRight (V (c.symm (φ_loc s (c y)))) := by
-        ext
-        change (mfderiv 𝓘(ℝ, E) I c.symm (φ_loc s (c y))) ((1 : ℝ) • V_loc (φ_loc s (c y))) =
-          (1 : ℝ) • V (c.symm (φ_loc s (c y)))
-        rw [one_smul, one_smul]
-        exact hsymm_inv.self_apply_inverse (V (c.symm (φ_loc s (c y))))
-      have hcomp' : HasMFDerivAt (𝓘(ℝ, ℝ)) I (fun τ => c.symm (φ_loc τ (c y))) s
-          ((1 : ℝ →L[ℝ] ℝ).smulRight (V (c.symm (φ_loc s (c y))))) := by
-        rw [← hder_eq]
-        exact hcomp
-      exact hcomp'.hasMFDerivWithinAt
-    have hinit : Φ 0 y = c.symm (φ_loc 0 (c y)) := by
-      rw [hΦ0 y, hφ0 hy.2, c.left_inv hy.1]
-    have h0_Ioo : (0 : ℝ) ∈ Ioo (-δ) δ := ⟨by linarith, hδpos⟩
-    exact isMIntegralCurveOn_Ioo_eqOn_of_contMDiff_boundaryless h0_Ioo
-      (hV.of_le (by simp)) hγ₁ hγ₂ hinit ht
-  refine ⟨δ, U, hδpos, hU_open, hpU, ?_⟩
-  have h_cm_rhs : ContMDiffOn (𝓘(ℝ, ℝ).prod I) I ∞
-      (fun q : ℝ × M => c.symm (φ_loc q.1 (c q.2))) (Ioo (-δ) δ ×ˢ U) := by
-    have h1 : ContMDiffOn (𝓘(ℝ, ℝ).prod I) (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) ∞
-        (fun q : ℝ × M => (q.1, c q.2)) (Ioo (-δ) δ ×ˢ U) :=
-      contMDiffOn_fst.prodMk
-        ((contMDiffOn_extChartAt (I := I) (x := p)).comp contMDiffOn_snd
-          (fun q hq => by
-            change q.2 ∈ (chartAt H p).source
-            rw [← extChartAt_source I p]
-            exact hq.2.1))
-    have hφ_cm : ContMDiffOn (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) ∞
-        (Function.uncurry φ_loc) (Ioo (-δ) δ ×ˢ ball (c p) r) := by
-      rw [contMDiffOn_iff]
-      refine ⟨hφ_cd.continuousOn, fun a b => ?_⟩
-      simpa [extChartAt_prod, extChartAt_model_space_eq_id] using
-        (show ContDiffOn ℝ ∞ (Function.uncurry φ_loc) (Ioo (-δ) δ ×ˢ ball (c p) r) from hφ_cd)
-    have h2 : ContMDiffOn (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, E) ∞
-        (fun q : ℝ × M => φ_loc q.1 (c q.2)) (Ioo (-δ) δ ×ˢ U) :=
-      hφ_cm.comp h1 (fun q hq => ⟨hq.1, hq.2.2⟩)
-    exact (contMDiffOn_extChartAt_symm (I := I) (x := p)).comp h2
-      (fun q hq => hφ_tgt hq.1 hq.2.2)
-  exact h_cm_rhs.congr (fun q hq => h_eq q.1 hq.1 q.2 hq.2)
-
-/-- **Automatic Smoothness of Global Flows** (Lee, Theorem 9.12, global version):
-any global flow `Φ : ℝ → M → M` of a `C^∞` vector field `V` on a Hausdorff boundaryless smooth
-Banach manifold is jointly `C^∞` on `ℝ × M`. -/
-theorem contMDiff_globalFlow
-    {V : (x : M) → TangentSpace I x} {Φ : ℝ → M → M}
-    (hV : ContMDiff I I.tangent ∞ (T% V))
-    (hΦ0 : ∀ x, Φ 0 x = x) (hΦ : ∀ x, IsMIntegralCurve (fun t => Φ t x) V) :
-    ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (Function.uncurry Φ) := by
-  intro ⟨t₀, x₀⟩
-  let S : Set ℝ := {t : ℝ | ∃ W : Set (ℝ × M), IsOpen W ∧ (t, x₀) ∈ W ∧
-    ContMDiffOn (𝓘(ℝ, ℝ).prod I) I ∞ (Function.uncurry Φ) W}
-  have h0S : (0 : ℝ) ∈ S := by
-    obtain ⟨δ, U, hδpos, hU_open, hx₀U, hcm⟩ := local_contMDiffOn_globalFlow hV hΦ0 hΦ x₀
-    exact ⟨Ioo (-δ) δ ×ˢ U, isOpen_Ioo.prod hU_open, ⟨⟨by linarith, hδpos⟩, hx₀U⟩, hcm⟩
-  have hS_open : IsOpen S := by
-    rw [isOpen_iff_mem_nhds]
-    rintro t ⟨W, hW_open, htW, hW_cm⟩
-    have hpre : (fun s : ℝ => (s, x₀)) ⁻¹' W ∈ 𝓝 t :=
-      (continuousAt_id.prodMk continuousAt_const).preimage_mem_nhds (hW_open.mem_nhds htW)
-    exact Filter.mem_of_superset hpre (fun s hs => ⟨W, hW_open, hs, hW_cm⟩)
-  have hS_closed : IsClosed S := by
-    rw [← closure_subset_iff_isClosed]
-    intro t ht
-    obtain ⟨ε, U, hεpos, hU_open, hΦtx₀_U, hU_cm⟩ :=
-      local_contMDiffOn_globalFlow hV hΦ0 hΦ (Φ t x₀)
-    have hcont_curve : ContinuousAt (fun s => Φ s x₀) t :=
-      (hΦ x₀ t).mdifferentiableAt.continuousAt
-    have hnhds_t : {s : ℝ | s ∈ ball t (ε / 2) ∧ Φ s x₀ ∈ U} ∈ 𝓝 t :=
-      Filter.inter_mem (Metric.ball_mem_nhds t (half_pos hεpos))
-        (hcont_curve.preimage_mem_nhds (hU_open.mem_nhds hΦtx₀_U))
-    obtain ⟨t₁, ⟨ht₁_ball, hΦt₁_U⟩, ht₁_S⟩ := mem_closure_iff_nhds.mp ht _ hnhds_t
-    obtain ⟨W₁, hW₁_open, ht₁W₁, hW₁_cm⟩ := ht₁_S
-    -- `y ↦ Φ t₁ y` is `C^∞` on an open neighborhood `U₁` of `x₀`.
-    let U₁ : Set M := (fun y : M => (t₁, y)) ⁻¹' W₁
-    have hU₁_open : IsOpen U₁ := hW₁_open.preimage (continuous_const.prodMk continuous_id)
-    have hx₀U₁ : x₀ ∈ U₁ := ht₁W₁
-    have hΦt₁_cm : ContMDiffOn I I ∞ (Φ t₁) U₁ :=
-      hW₁_cm.comp (contMDiffOn_const.prodMk contMDiffOn_id) (fun _ hy => hy)
-    let U₂ : Set M := U₁ ∩ (Φ t₁) ⁻¹' U
-    have hU₂_open : IsOpen U₂ := hΦt₁_cm.continuousOn.isOpen_inter_preimage hU₁_open hU_open
-    have hx₀U₂ : x₀ ∈ U₂ := ⟨hx₀U₁, hΦt₁_U⟩
-    let W₂ : Set (ℝ × M) := ball t (ε / 2) ×ˢ U₂
-    have hW₂_open : IsOpen W₂ := isOpen_ball.prod hU₂_open
-    have htW₂ : (t, x₀) ∈ W₂ := ⟨mem_ball_self (half_pos hεpos), hx₀U₂⟩
-    have hW₂_cm : ContMDiffOn (𝓘(ℝ, ℝ).prod I) I ∞ (Function.uncurry Φ) W₂ := by
-      have h_rhs : ContMDiffOn (𝓘(ℝ, ℝ).prod I) I ∞
-          (fun q : ℝ × M => Φ (q.1 - t₁) (Φ t₁ q.2)) W₂ := by
-        have hsub : ContMDiffOn (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, ℝ) ∞ (fun q : ℝ × M => q.1 - t₁) W₂ :=
-          (contDiff_id.sub contDiff_const).contMDiff.comp_contMDiffOn contMDiffOn_fst
-        have hsp : ContMDiffOn (𝓘(ℝ, ℝ).prod I) I ∞ (fun q : ℝ × M => Φ t₁ q.2) W₂ :=
-          hΦt₁_cm.comp contMDiffOn_snd (fun q hq => hq.2.1)
-        refine hU_cm.comp (hsub.prodMk hsp) (fun q hq => ⟨?_, hq.2.2⟩)
-        have hdist : dist q.1 t₁ < ε := by
-          have d1 : dist q.1 t < ε / 2 := hq.1
-          have d2 : dist t t₁ < ε / 2 := by rw [dist_comm]; exact ht₁_ball
-          calc dist q.1 t₁ ≤ dist q.1 t + dist t t₁ := dist_triangle _ _ _
-            _ < ε / 2 + ε / 2 := add_lt_add d1 d2
-            _ = ε := add_halves ε
-        rw [Real.dist_eq, abs_lt] at hdist
-        exact hdist
-      refine h_rhs.congr (fun q _ => ?_)
-      have hadd := globalFlow_add (hV.of_le (by simp)) hΦ0 hΦ (q.1 - t₁) t₁ q.2
-      change Φ q.1 q.2 = Φ (q.1 - t₁) (Φ t₁ q.2)
-      simpa [sub_add_cancel] using hadd
-    exact ⟨W₂, hW₂_open, htW₂, hW₂_cm⟩
-  have hS_univ : S = Set.univ := isClopen_iff.mp ⟨hS_closed, hS_open⟩ |>.resolve_left (by
-    exact Set.nonempty_iff_ne_empty.mp ⟨0, h0S⟩)
-  obtain ⟨W, hW_open, ht₀W, hW_cm⟩ := show t₀ ∈ S from hS_univ ▸ mem_univ t₀
-  exact hW_cm.contMDiffAt (hW_open.mem_nhds ht₀W)
-
-/-- For any global flow `Φ` of a `C^∞` vector field `V`, `mfderiv I I (Φ t) x` is invertible
-with explicit inverse `mfderiv I I (Φ (-t)) (Φ t x)`. -/
-theorem globalFlow_isInvertible_mfderiv
-    {V : (x : M) → TangentSpace I x} {Φ : ℝ → M → M}
-    (hV : ContMDiff I I.tangent ∞ (T% V))
-    (hΦ0 : ∀ x, Φ 0 x = x) (hΦ : ∀ x, IsMIntegralCurve (fun t => Φ t x) V)
-    (t : ℝ) (x : M) :
-    (mfderiv I I (Φ t) x).IsInvertible ∧
-    (mfderiv I I (Φ t) x).inverse = mfderiv I I (Φ (-t)) (Φ t x) := by
-  have hcm := contMDiff_globalFlow hV hΦ0 hΦ
-  have hΦt_diff : MDifferentiableAt I I (Φ t) x :=
-    (hcm.comp (contMDiff_const.prodMk contMDiff_id)).mdifferentiable (by simp) x
-  have hΦnt_diff : MDifferentiableAt I I (Φ (-t)) (Φ t x) :=
-    (hcm.comp (contMDiff_const.prodMk contMDiff_id)).mdifferentiable (by simp) (Φ t x)
-  have hL : (mfderiv I I (Φ (-t)) (Φ t x)).comp (mfderiv I I (Φ t) x) =
-      ContinuousLinearMap.id ℝ (TangentSpace I x) := by
-    have h1 := hΦnt_diff.hasMFDerivAt.comp x hΦt_diff.hasMFDerivAt
-    have hfun : Φ (-t) ∘ Φ t = id := funext fun y => by
-      simp only [Function.comp_apply, id_eq]
-      rw [← globalFlow_add (hV.of_le (by simp)) hΦ0 hΦ (-t) t y, neg_add_cancel, hΦ0]
-    rw [hfun] at h1
-    exact h1.mfderiv.symm.trans (hasMFDerivAt_id (I := I) (x := x)).mfderiv
-  have hR : (mfderiv I I (Φ t) x).comp (mfderiv I I (Φ (-t)) (Φ t x)) =
-      ContinuousLinearMap.id ℝ (TangentSpace I (Φ t x)) := by
-    have hΦt_diff' : HasMFDerivAt I I (Φ t) (Φ (-t) (Φ t x)) (mfderiv I I (Φ t) x) := by
-      have hback : Φ (-t) (Φ t x) = x := by
-        rw [← globalFlow_add (hV.of_le (by simp)) hΦ0 hΦ (-t) t x, neg_add_cancel, hΦ0]
-      rw [hback]; exact hΦt_diff.hasMFDerivAt
-    have h1 := hΦt_diff'.comp (Φ t x) hΦnt_diff.hasMFDerivAt
-    have hfun : Φ t ∘ Φ (-t) = id := funext fun y => by
-      simp only [Function.comp_apply, id_eq]
-      rw [← globalFlow_add (hV.of_le (by simp)) hΦ0 hΦ t (-t) y, add_neg_cancel, hΦ0]
-    rw [hfun] at h1
-    exact h1.mfderiv.symm.trans (hasMFDerivAt_id (I := I) (x := Φ t x)).mfderiv
-  let e : TangentSpace I x ≃L[ℝ] TangentSpace I (Φ t x) :=
-    ContinuousLinearEquiv.equivOfInverse (mfderiv I I (Φ t) x) (mfderiv I I (Φ (-t)) (Φ t x))
-      (fun v => congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x => L v) hL)
-      (fun v => congrArg (fun L : TangentSpace I (Φ t x) →L[ℝ] TangentSpace I (Φ t x) => L v) hR)
-  refine ⟨⟨e, rfl⟩, ?_⟩
-  change (e : TangentSpace I x →L[ℝ] TangentSpace I (Φ t x)).inverse = mfderiv I I (Φ (-t)) (Φ t x)
-  rw [ContinuousLinearMap.inverse_equiv]
-  rfl
-
 /-- Flow-pullback ODE along a global smooth flow `Φ` on a Hausdorff boundaryless smooth
-manifold (Lee, Theorem 9.42, global version). -/
+manifold (Lee, Proposition 9.41, global version). -/
 theorem hasDerivAt_mpullback_globalFlow
     {V W : (x : M) → TangentSpace I x} {Φ : ℝ → M → M}
     (hV : ContMDiff I I.tangent ∞ (T% V))
@@ -805,7 +561,7 @@ theorem hasDerivAt_mpullback_globalFlow
       rw [add_comm t p.1]
       exact globalFlow_add (hV.of_le (by simp)) hΦ0 hΦ p.1 t p.2)
 
-/-- **Global Flow Invariance Equivalence on Manifolds (pullback form)** (Lee, Proposition 9.43):
+/-- **Global Flow Invariance Equivalence on Manifolds (pullback form)** (Lee, Theorem 9.42):
 a global flow `Φ` of a smooth vector field `V` leaves `W` invariant (`(Φ_t)^* W = W`) if and
 only if `[V, W] = 0` everywhere on `M`. -/
 theorem globalFlow_invariant_iff_mlieBracket_eq_zero
@@ -851,7 +607,7 @@ theorem globalFlow_invariant_iff_mlieBracket_eq_zero
       exact hval
     exact hconst.trans hg0
 
-/-- **Global Flow Invariance Equivalence on Manifolds (pushforward form)** (Lee, Proposition 9.43):
+/-- **Global Flow Invariance Equivalence on Manifolds (pushforward form)** (Lee, Theorem 9.42):
 `d(Φ_t)_x (W x) = W (Φ_t x)` for all `t, x` if and only if `[V, W] = 0` everywhere on `M`. -/
 theorem globalFlow_mfderiv_invariant_iff_mlieBracket_eq_zero
     {V W : (x : M) → TangentSpace I x} {Φ : ℝ → M → M}
@@ -873,7 +629,7 @@ theorem globalFlow_mfderiv_invariant_iff_mlieBracket_eq_zero
     exact this.symm
 
 omit [T2Space M] in
-/-- **Local Flow Invariance Equivalence on Manifolds** (Lee, Proposition 9.43, local version):
+/-- **Local Flow Invariance Equivalence on Manifolds** (Lee, Theorem 9.42, local version):
 along a smooth local flow `Φ` of `V` on `Ioo a b ×ˢ U` satisfying the local group law,
 `W` is invariant along `t ↦ Φ t x` on `Ioo a b` if and only if `[V, W]` vanishes along `t ↦ Φ t x`. -/
 theorem localFlow_invariant_iff_mlieBracket_eq_zero
@@ -988,7 +744,7 @@ theorem commuting_globalFlows_iff_mlieBracket_eq_zero
 
 omit [T2Space M] in
 /-- **Commuting Local Flows Theorem on Manifolds** (Lee, *Introduction to Smooth Manifolds*,
-Theorem 9.44, local manifold version):
+Theorem 9.44, local-neighborhood manifold version):
 local smooth flows `Φ, Ψ` of `C^∞` vector fields `V, W` near `x₀` commute on some neighborhood
 of `(0, 0, x₀)` if and only if `[V, W] = 0` on some open neighborhood of `x₀`. -/
 theorem commuting_localFlows_manifold_iff_mlieBracket_eq_zero
@@ -1109,36 +865,9 @@ theorem commuting_localFlows_manifold_iff_mlieBracket_eq_zero
       (mfderiv I 𝓘(ℝ, E) c y : E →L[ℝ] E) =
       ((mfderiv 𝓘(ℝ, E) I c.symm (c y)).inverse : E →L[ℝ] E) := by
     intro y hy
-    have hu : c y ∈ c.target := c.map_source hy
-    have hc_diff : MDifferentiableAt I 𝓘(ℝ, E) c y :=
-      mdifferentiableAt_extChartAt (by rwa [← extChartAt_source I x₀])
-    have hsymm_diff : MDifferentiableAt 𝓘(ℝ, E) I c.symm (c y) :=
-      ((contMDiffWithinAt_extChartAt_symm_range (I := I) (n := ∞) x₀ hu).contMDiffAt
-        (by rw [hrange]; exact Filter.univ_mem)).mdifferentiableAt (by simp)
-    have hL : (mfderiv I 𝓘(ℝ, E) c y).comp (mfderiv 𝓘(ℝ, E) I c.symm (c y)) =
-        ContinuousLinearMap.id ℝ E := by
-      have hc_diff' : HasMFDerivAt I 𝓘(ℝ, E) c (c.symm (c y)) (mfderiv I 𝓘(ℝ, E) c y) := by
-        rw [c.left_inv hy]; exact hc_diff.hasMFDerivAt
-      have h1 := hc_diff'.comp (c y) hsymm_diff.hasMFDerivAt
-      have h2 : HasMFDerivAt 𝓘(ℝ, E) 𝓘(ℝ, E) (c ∘ c.symm) (c y) (ContinuousLinearMap.id ℝ E) :=
-        (hasMFDerivAt_id (I := 𝓘(ℝ, E)) (x := c y)).congr_of_eventuallyEq (by
-          filter_upwards [hc_tgt_open.mem_nhds hu] with v hv; exact c.right_inv hv)
-      exact h1.mfderiv.symm.trans h2.mfderiv
-    have hR : (mfderiv 𝓘(ℝ, E) I c.symm (c y)).comp (mfderiv I 𝓘(ℝ, E) c y) =
-        ContinuousLinearMap.id ℝ (TangentSpace I y) := by
-      have h1 := hsymm_diff.hasMFDerivAt.comp y hc_diff.hasMFDerivAt
-      have h2 : HasMFDerivAt I I (c.symm ∘ c) y (ContinuousLinearMap.id ℝ (TangentSpace I y)) :=
-        (hasMFDerivAt_id (I := I) (x := y)).congr_of_eventuallyEq (by
-          filter_upwards [hc_src_open.mem_nhds hy] with z hz; exact c.left_inv hz)
-      exact h1.mfderiv.symm.trans h2.mfderiv
-    let e : E ≃L[ℝ] E :=
-      ContinuousLinearEquiv.equivOfInverse
-        (mfderiv 𝓘(ℝ, E) I c.symm (c y) : E →L[ℝ] E)
-        (mfderiv I 𝓘(ℝ, E) c y : E →L[ℝ] E)
-        (fun v => congrArg (fun L : E →L[ℝ] E => L v) hL)
-        (fun v => congrArg (fun L : TangentSpace I y →L[ℝ] TangentSpace I y => L v) hR)
-    change (e.symm : E →L[ℝ] E) = (e : E →L[ℝ] E).inverse
-    rw [ContinuousLinearMap.inverse_equiv]
+    have h := (extChartAt_mfderiv_inv (I := I) x₀ (c.map_source hy)).2.2
+    change mfderiv I 𝓘(ℝ, E) c (c.symm (c y)) = (mfderiv 𝓘(ℝ, E) I c.symm (c y)).inverse at h
+    rwa [c.left_inv hy] at h
   have hφ_loc_ode : ∀ {t : ℝ} {u : E}, t ∈ Ioo (-δ₁) δ₁ → u ∈ ball (c x₀) r₁ →
       HasDerivAt (fun τ => φ_loc τ u) (V_loc (φ_loc t u)) t := by
     intro t u ht hu

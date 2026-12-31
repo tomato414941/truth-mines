@@ -14,7 +14,7 @@ public import TruthMines.Core.Analysis.ODE.SmoothFlow
 
 This module establishes the dynamic characterization of the Lie bracket as the time derivative
 of vector-field pullback along a smooth flow (J. M. Lee, *Introduction to Smooth Manifolds*,
-2nd ed., GTM 218, Springer, 2013, Chapter 9, Theorem 9.42), on both real Banach spaces and
+2nd ed., GTM 218, Springer, 2013, Chapter 9, Theorem 9.38 and Proposition 9.41), on both real Banach spaces and
 boundaryless smooth manifolds.
 
 ## Main results
@@ -29,10 +29,10 @@ boundaryless smooth manifolds.
 * `hasDerivAt_pullback_flow_inv`: equivalent explicit inverse-flow differential form
   `d/dt (D_x φ_{-t}(φ_t(x)) (W (φ_t(x)))) = D_x φ_{-t}(φ_t(x)) ([V, W] (φ_t(x)))`.
 * `hasDerivAt_pullback_flow_zero` and `deriv_pullback_flow_zero`: Banach-space dynamic Lie
-  derivative formula `d/dt|_{t=0} ((φ_t)^* W)(x) = [V, W](x)` (Lee, Theorem 9.42).
+  derivative formula `d/dt|_{t=0} ((φ_t)^* W)(x) = [V, W](x)` (Lee, Theorem 9.38).
 * `hasDerivAt_mpullback_flow_zero`, `deriv_mpullback_flow_zero`, and `hasDerivAt_mpullback_flow`:
   manifold versions on boundaryless smooth Banach manifolds using `VectorField.mpullback` and
-  `VectorField.mlieBracket` (Lee, Theorem 9.42).
+  `VectorField.mlieBracket` (Lee, Theorem 9.38 and Proposition 9.41).
 -/
 
 @[expose] public section
@@ -91,7 +91,11 @@ theorem hasDerivAt_clm_inverse {A : ℝ → E →L[ℝ] E} {A' : E →L[ℝ] E} 
 omit [CompleteSpace E] in
 /-- Spatial variational equation for a `C²` local flow `φ : ℝ → E → E` of `V`:
 `d/dt (D_x φ_t(x)) = DV(φ_t(x)) ∘ D_x φ_t(x)`, proved via symmetry of mixed partial
-derivatives (`ContDiffAt.isSymmSndFDerivAt`). -/
+derivatives (`ContDiffAt.isSymmSndFDerivAt`).
+
+Complements `TruthMines.Core.Analysis.ODE.hasDerivAt_fderiv_x_flow`, which derives the
+variational equation for the constructed flow of a `C¹` vector field; here `φ` is any given
+`C²` local flow and `V` need only be differentiable at `φ t x`. -/
 theorem hasDerivAt_fderiv_flow_space
     {φ : ℝ → E → E} {V : E → E} {a b t : ℝ} {B : Set E} {x : E}
     (hB : IsOpen B) (ht : t ∈ Ioo a b) (hx : x ∈ B)
@@ -196,7 +200,7 @@ theorem hasDerivAt_fderiv_flow_space_inverse
     simp
   rwa [hsimp] at h1
 
-/-- **Flow-pullback ODE (Banach space)** (Lee, *Introduction to Smooth Manifolds*, Theorem 9.42):
+/-- **Flow-pullback ODE (Banach space)** (Lee, *Introduction to Smooth Manifolds*, Proposition 9.41):
 along a `C²` local flow `φ` of `V` whose spatial differential at `(t, x)` is invertible, the
 pullback `s ↦ VectorField.pullback ℝ (φ s) W x` satisfies
 `d/dt ((φ_t)^* W)(x) = ((φ_t)^* [V, W])(x)`. -/
@@ -294,7 +298,7 @@ theorem hasDerivAt_pullback_flow_inv
   filter_upwards [hinv_near] with s hs
   simp [VectorField.pullback, hs.2]
 
-/-- **Dynamic Lie Derivative Formula at `t = 0` (Banach space)** (Lee, Theorem 9.42):
+/-- **Dynamic Lie Derivative Formula at `t = 0` (Banach space)** (Lee, Theorem 9.38):
 along a `C²` local flow `φ` of `V` with `φ 0 = id` near `x`,
 `HasDerivAt (fun s => VectorField.pullback ℝ (φ s) W x) (VectorField.lieBracket ℝ V W x) 0`. -/
 theorem hasDerivAt_pullback_flow_zero
@@ -323,7 +327,7 @@ theorem hasDerivAt_pullback_flow_zero
     simp [VectorField.pullback, hfd0, hφ0 x hx]
   rwa [hpb0] at hmain
 
-/-- `deriv` form of the Banach-space Dynamic Lie Derivative Formula (Lee, Theorem 9.42). -/
+/-- `deriv` form of the Banach-space Dynamic Lie Derivative Formula (Lee, Theorem 9.38). -/
 theorem deriv_pullback_flow_zero
     {φ : ℝ → E → E} {V W : E → E} {a b : ℝ} {B : Set E} {x : E}
     (hB : IsOpen B) (h0 : (0 : ℝ) ∈ Ioo a b) (hx : x ∈ B)
@@ -344,6 +348,56 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 
+omit [CompleteSpace E] in
+/-- Mutual-inverse relationship between the manifold derivatives of `extChartAt I x` and
+`(extChartAt I x).symm` at any point `u ∈ (extChartAt I x).target` on a boundaryless smooth
+manifold. -/
+lemma extChartAt_mfderiv_inv
+    (x : M) {u : E} (hu : u ∈ (extChartAt I x).target) :
+    (mfderiv 𝓘(ℝ, E) I (extChartAt I x).symm u).IsInvertible ∧
+    (mfderiv I 𝓘(ℝ, E) (extChartAt I x) ((extChartAt I x).symm u)).IsInvertible ∧
+    mfderiv I 𝓘(ℝ, E) (extChartAt I x) ((extChartAt I x).symm u) =
+      (mfderiv 𝓘(ℝ, E) I (extChartAt I x).symm u).inverse := by
+  let c := extChartAt I x
+  have hrange : range I = Set.univ := I.range_eq_univ
+  have hc_src_open : IsOpen c.source := isOpen_extChartAt_source x
+  have hc_tgt_open : IsOpen c.target := by
+    rw [extChartAt_target, hrange, inter_univ]
+    exact (chartAt H x).open_target.preimage I.continuous_symm
+  have hysrc : c.symm u ∈ c.source := c.map_target hu
+  have hc_diff : MDifferentiableAt I 𝓘(ℝ, E) c (c.symm u) :=
+    mdifferentiableAt_extChartAt (by rwa [← extChartAt_source I x])
+  have hsymm_diff : MDifferentiableAt 𝓘(ℝ, E) I c.symm u :=
+    ((contMDiffWithinAt_extChartAt_symm_range (I := I) (n := ∞) x hu).contMDiffAt
+      (by rw [hrange]; exact Filter.univ_mem)).mdifferentiableAt (by simp)
+  have hL : (mfderiv I 𝓘(ℝ, E) c (c.symm u)).comp (mfderiv 𝓘(ℝ, E) I c.symm u) =
+      ContinuousLinearMap.id ℝ E := by
+    have h1 := hc_diff.hasMFDerivAt.comp u hsymm_diff.hasMFDerivAt
+    have h2 : HasMFDerivAt 𝓘(ℝ, E) 𝓘(ℝ, E) (c ∘ c.symm) u (ContinuousLinearMap.id ℝ E) :=
+      (hasMFDerivAt_id (I := 𝓘(ℝ, E)) (x := u)).congr_of_eventuallyEq (by
+        filter_upwards [hc_tgt_open.mem_nhds hu] with v hv
+        exact c.right_inv hv)
+    exact h1.mfderiv.symm.trans h2.mfderiv
+  have hR : (mfderiv 𝓘(ℝ, E) I c.symm u).comp (mfderiv I 𝓘(ℝ, E) c (c.symm u)) =
+      ContinuousLinearMap.id ℝ (TangentSpace I (c.symm u)) := by
+    have hsymm_diff' : HasMFDerivAt 𝓘(ℝ, E) I c.symm (c (c.symm u))
+        (mfderiv 𝓘(ℝ, E) I c.symm u) := by
+      rw [c.right_inv hu]; exact hsymm_diff.hasMFDerivAt
+    have h1 := hsymm_diff'.comp (c.symm u) hc_diff.hasMFDerivAt
+    have h2 : HasMFDerivAt I I (c.symm ∘ c) (c.symm u)
+        (ContinuousLinearMap.id ℝ (TangentSpace I (c.symm u))) :=
+      (hasMFDerivAt_id (I := I) (x := c.symm u)).congr_of_eventuallyEq (by
+        filter_upwards [hc_src_open.mem_nhds hysrc] with y hy
+        exact c.left_inv hy)
+    exact h1.mfderiv.symm.trans h2.mfderiv
+  let e : E ≃L[ℝ] TangentSpace I (c.symm u) :=
+    ContinuousLinearEquiv.equivOfInverse (mfderiv 𝓘(ℝ, E) I c.symm u) (mfderiv I 𝓘(ℝ, E) c (c.symm u))
+      (fun v => congrArg (fun L : E →L[ℝ] E => L v) hL)
+      (fun v => congrArg (fun L : TangentSpace I (c.symm u) →L[ℝ] TangentSpace I (c.symm u) => L v) hR)
+  refine ⟨⟨e, rfl⟩, ⟨e.symm, rfl⟩, ?_⟩
+  change (e.symm : TangentSpace I (c.symm u) →L[ℝ] E) = (e : E →L[ℝ] TangentSpace I (c.symm u)).inverse
+  rw [ContinuousLinearMap.inverse_equiv]
+
 omit [CompleteSpace E] [I.Boundaryless] [IsManifold I ∞ M] in
 /-- Congruence of `VectorField.mpullback` under local equality of maps near `x`. -/
 private lemma mpullback_congr_of_eventuallyEq
@@ -363,7 +417,7 @@ private lemma mpullback_congr_of_eventuallyEq
   rw [hpt]
 
 /-- **Dynamic Lie Derivative Formula at `t = 0` on a boundaryless smooth manifold**
-(Lee, *Introduction to Smooth Manifolds*, Theorem 9.42):
+(Lee, *Introduction to Smooth Manifolds*, Theorem 9.38):
 for a smooth local flow `Φ : ℝ → M → M` of `V` on `Ioo a b ×ˢ U` with `Φ 0 = id` on `U`,
 `HasDerivAt (fun s => (VectorField.mpullback I I (Φ s) W x : E)) (VectorField.mlieBracket I V W x : E) 0`. -/
 theorem hasDerivAt_mpullback_flow_zero
@@ -435,41 +489,8 @@ theorem hasDerivAt_mpullback_flow_zero
   have h_chart_inv : ∀ u ∈ c.target,
       (mfderiv 𝓘(ℝ, E) I c.symm u).IsInvertible ∧
       (mfderiv I 𝓘(ℝ, E) c (c.symm u)).IsInvertible ∧
-      mfderiv I 𝓘(ℝ, E) c (c.symm u) = (mfderiv 𝓘(ℝ, E) I c.symm u).inverse := by
-    intro u hu
-    have hysrc : c.symm u ∈ c.source := c.map_target hu
-    have hc_diff : MDifferentiableAt I 𝓘(ℝ, E) c (c.symm u) :=
-      mdifferentiableAt_extChartAt (by rwa [← extChartAt_source I x])
-    have hsymm_diff : MDifferentiableAt 𝓘(ℝ, E) I c.symm u :=
-      ((contMDiffWithinAt_extChartAt_symm_range (I := I) (n := ∞) x hu).contMDiffAt
-        (by rw [hrange]; exact Filter.univ_mem)).mdifferentiableAt (by simp)
-    have hL : (mfderiv I 𝓘(ℝ, E) c (c.symm u)).comp (mfderiv 𝓘(ℝ, E) I c.symm u) =
-        ContinuousLinearMap.id ℝ E := by
-      have h1 := hc_diff.hasMFDerivAt.comp u hsymm_diff.hasMFDerivAt
-      have h2 : HasMFDerivAt 𝓘(ℝ, E) 𝓘(ℝ, E) (c ∘ c.symm) u (ContinuousLinearMap.id ℝ E) :=
-        (hasMFDerivAt_id (I := 𝓘(ℝ, E)) (x := u)).congr_of_eventuallyEq (by
-          filter_upwards [hc_tgt_open.mem_nhds hu] with v hv
-          exact c.right_inv hv)
-      exact h1.mfderiv.symm.trans h2.mfderiv
-    have hR : (mfderiv 𝓘(ℝ, E) I c.symm u).comp (mfderiv I 𝓘(ℝ, E) c (c.symm u)) =
-        ContinuousLinearMap.id ℝ (TangentSpace I (c.symm u)) := by
-      have hsymm_diff' : HasMFDerivAt 𝓘(ℝ, E) I c.symm (c (c.symm u))
-          (mfderiv 𝓘(ℝ, E) I c.symm u) := by
-        rw [c.right_inv hu]; exact hsymm_diff.hasMFDerivAt
-      have h1 := hsymm_diff'.comp (c.symm u) hc_diff.hasMFDerivAt
-      have h2 : HasMFDerivAt I I (c.symm ∘ c) (c.symm u)
-          (ContinuousLinearMap.id ℝ (TangentSpace I (c.symm u))) :=
-        (hasMFDerivAt_id (I := I) (x := c.symm u)).congr_of_eventuallyEq (by
-          filter_upwards [hc_src_open.mem_nhds hysrc] with y hy
-          exact c.left_inv hy)
-      exact h1.mfderiv.symm.trans h2.mfderiv
-    let e : E ≃L[ℝ] TangentSpace I (c.symm u) :=
-      ContinuousLinearEquiv.equivOfInverse (mfderiv 𝓘(ℝ, E) I c.symm u) (mfderiv I 𝓘(ℝ, E) c (c.symm u))
-        (fun v => congrArg (fun L : E →L[ℝ] E => L v) hL)
-        (fun v => congrArg (fun L : TangentSpace I (c.symm u) →L[ℝ] TangentSpace I (c.symm u) => L v) hR)
-    refine ⟨⟨e, rfl⟩, ⟨e.symm, rfl⟩, ?_⟩
-    change (e.symm : TangentSpace I (c.symm u) →L[ℝ] E) = (e : E →L[ℝ] TangentSpace I (c.symm u)).inverse
-    rw [ContinuousLinearMap.inverse_equiv]
+      mfderiv I 𝓘(ℝ, E) c (c.symm u) = (mfderiv 𝓘(ℝ, E) I c.symm u).inverse :=
+    fun _ hu => extChartAt_mfderiv_inv x hu
   have hφ_loc_ode : ∀ u ∈ B, HasDerivAt (fun s => φ_loc s u) (V_loc (φ_loc 0 u)) 0 := by
     intro u hu
     rw [hφ_loc_0 u hu]
@@ -600,7 +621,7 @@ theorem hasDerivAt_mpullback_flow_zero
   rw [hrhs] at hL_deriv
   exact hL_deriv.congr_of_eventuallyEq hlhs
 
-/-- `deriv` form of the manifold Dynamic Lie Derivative Formula at `t = 0` (Lee, Theorem 9.42). -/
+/-- `deriv` form of the manifold Dynamic Lie Derivative Formula at `t = 0` (Lee, Theorem 9.38). -/
 theorem deriv_mpullback_flow_zero
     {Φ : ℝ → M → M} {V W : (x : M) → TangentSpace I x}
     {a b : ℝ} {U : Set M} {x : M}
@@ -618,7 +639,7 @@ theorem deriv_mpullback_flow_zero
   exact h.deriv
 
 /-- **Manifold Flow-Pullback ODE along `t`** (Lee, *Introduction to Smooth Manifolds*,
-Theorem 9.42): along a smooth local flow `Φ` of `V` satisfying the local group law
+Proposition 9.41): along a smooth local flow `Φ` of `V` satisfying the local group law
 `Φ (t + h) y = Φ h (Φ t y)` near `(0, x)`,
 `d/dt ((Φ_t)^* W)(x) = ((Φ_t)^* [V, W])(x)`. -/
 theorem hasDerivAt_mpullback_flow

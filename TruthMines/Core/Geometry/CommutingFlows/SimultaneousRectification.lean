@@ -12,11 +12,12 @@ import Mathlib.Tactic.NormNum
 /-!
 # Simultaneous Local Rectification (Canonical Coordinates) for Commuting Vector Fields
 
-This module proves **Lee, Theorem 9.46** (*Introduction to Smooth Manifolds*, 2nd ed., GTM 218,
-Chapter 9): given `k` smooth (`C^∞`) vector fields `V₀, …, V_{k-1}` near `x₀` that are pairwise
-commuting (`[V_i, V_j] = 0`) and linearly independent at `x₀`, there exists a local `C^∞`
-diffeomorphism (canonical coordinate chart) centered at `x₀` that simultaneously straightens every
-`V_i` to the constant `i`-th coordinate vector field `(Pi.single i 1, 0)`.
+This module proves the principal conclusion of **Lee, Theorem 9.46** (*Introduction to Smooth
+Manifolds*, 2nd ed., GTM 218, Chapter 9; without the prescribed-transversal clause): given `k`
+smooth (`C^∞`) vector fields `V₀, …, V_{k-1}` near `x₀` that are pairwise commuting
+(`[V_i, V_j] = 0`) and linearly independent at `x₀`, there exists a local `C^∞` diffeomorphism
+(canonical coordinate chart) centered at `x₀` that simultaneously straightens every `V_i` to the
+constant `i`-th coordinate vector field `(Pi.single i 1, 0)`.
 
 This directly generalizes the `k = 1` local flowbox theorem
 `TruthMines.Core.Analysis.ODE.exists_flowbox` to arbitrary `k : ℕ` pairwise commuting vector fields.
@@ -771,8 +772,10 @@ Theorem 9.46, manifold version):
 Given `k` smooth (`C^∞`) vector fields `V : Fin k → (x : M) → TangentSpace I x` on an open
 neighborhood `U` of `x₀` in a boundaryless smooth Banach manifold `M` that commute pairwise
 (`∀ i j, ∀ x ∈ U, VectorField.mlieBracket I (V i) (V j) x = 0`) and are linearly independent at
-`x₀`, there exists a closed complement `K` of `span (range (V · x₀))` in `E` and a local `C^∞`
-coordinate diffeomorphism `ψ : OpenPartialHomeomorph M ((Fin k → ℝ) × K)` centered at `x₀` with
+`x₀`, there exist continuous linear functionals `ℓ : Fin k → StrongDual ℝ E` (yielding the
+closed kernel subspace `K = LinearMap.ker (ContinuousLinearMap.pi ℓ).toLinearMap ⊆ E`) and a local
+`C^∞` coordinate diffeomorphism `ψ : OpenPartialHomeomorph M ((Fin k → ℝ) × K)` centered at `x₀`
+with
 cube target `(Set.pi Set.univ fun _ => Ioo (-η) η) ×ˢ W` such that:
 * `mfderiv I 𝓘(ℝ, (Fin k → ℝ) × K) ψ x (V i x) = (Pi.single i 1, 0)` for all `i` and `x ∈ ψ.source`;
 * `mfderiv 𝓘(ℝ, (Fin k → ℝ) × K) I ψ.symm q (Pi.single i 1, 0) = V i (ψ.symm q)` for all `i` and
