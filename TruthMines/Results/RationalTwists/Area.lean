@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Limits after division by area

@@ -98,7 +98,7 @@ lemma bin_eval {K : Type*} [Field K] {F : ℤ[X]} {n : ℕ} (hn : F.natDegree �
 lemma bin_one {R : Type*} [CommRing R] (F : ℤ[X]) {n : ℕ}
     (hn : F.natDegree ≤ n) (x : R) :
     bin F n x 1 = (F.map (Int.castRingHom R)).eval x := by
-  simpa [bin, MvPolynomial.eval] using
+  simpa only [bin, MvPolynomial.eval₂_id, Polynomial.eval₂_id, Matrix.cons_val_zero] using
     (Polynomial.eval₂_homogenize_of_eq_one (p := F.map (Int.castRingHom R))
       (Polynomial.natDegree_map_le.trans hn) (RingHom.id R) ![x,1] (by simp))
 
