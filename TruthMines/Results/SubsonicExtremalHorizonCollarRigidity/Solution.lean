@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
+public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.Statement
 
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.SubsonicCoveredCutoffLimit
 public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.SubsonicCollarPackaging
