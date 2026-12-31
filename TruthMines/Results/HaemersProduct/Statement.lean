@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.Core.Combinatorics.FractionalHaemers.Basic
-public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import TruthMines.Core.Combinatorics.FractionalHaemers.Definitions
+public import TruthMines.Core.Combinatorics.GraphConstructions
 
 /-!
 # Statements for categorical products and the fractional Haemers bound
 
-Declares `withClique`, `categorical`, `TransitiveOnVertices`, and the headline
+Uses the shared categorical product; declares `withClique`, `TransitiveOnVertices`, and the headline
 theorems `Claim.complete_factor`, `Claim.clique_threshold`, and
 `Claim.transitive_product`.
 -/
@@ -17,12 +17,9 @@ open scoped Classical
 
 namespace TruthMines.Results.HaemersProduct
 
-open TruthMines.Core.Combinatorics.FractionalHaemers
+open TruthMines.Core.Combinatorics TruthMines.Core.Combinatorics.FractionalHaemers
 
 variable {V W : Type}
-
-def categorical (G : SimpleGraph V) (H : SimpleGraph W) : SimpleGraph (V × W) :=
-  G.comap Prod.fst ⊓ H.comap Prod.snd
 
 /-- The categorical product with the complete graph on m labels. -/
 def withClique (G : SimpleGraph V) (m : ℕ) : SimpleGraph (V × Fin m) :=

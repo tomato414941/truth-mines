@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.Switching.Statement
-public import TruthMines.Core.Combinatorics.Mycielski
+public import TruthMines.Core.Combinatorics.GraphConstructions
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!

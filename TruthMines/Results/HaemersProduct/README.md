@@ -74,8 +74,7 @@ dimensions constant, say $x,s,b$. Work over the algebraic closure.
 
 * [Project.lean](Project.lean) intersects the entire arrangement with a
   common complement to the local intersections. Each pair becomes
-  disjoint with dimensions $x-b,s-b$.
-* [Project.lean](Project.lean) takes the quotient by a common
+  disjoint with dimensions $x-b,s-b$. It then takes the quotient by a common
   complement to the new local sums. Thus all those sums inject,
   and the ambient dimension becomes $x+s-2b$. At each vertex choose
   a basis of the first space and row functionals dual to this basis

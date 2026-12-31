@@ -95,31 +95,29 @@ section Select
 
 variable {A B C : Type} {K : Type*} [Field K]
 
-def rowSelector (K : Type*) [Field K] [DecidableEq B] (f : A → B) : Matrix A B K :=
-  (1 : Matrix B B K).submatrix f id
-
-theorem rowSelector_mul [Fintype B] [DecidableEq B] (f : A → B) (M : Matrix B C K) (i j) :
-    (rowSelector K f * M) i j = M (f i) j := by
+private theorem oneSelectorEntry [Fintype B] [DecidableEq B] (f : A → B)
+    (M : Matrix B C K) (i j) :
+    (((1 : Matrix B B K).submatrix f id) * M) i j = M (f i) j := by
   have h := Matrix.one_submatrix_mul f (Equiv.refl B) M
   exact congrFun (congrFun h i) j
 
-theorem rowSelector_comp [Fintype B] [DecidableEq B] [DecidableEq C] (f : A → B) (g : B → C) :
-    rowSelector K f * rowSelector K g = rowSelector K (g ∘ f) := by
+theorem identitySubmatrix_comp [Fintype B] [DecidableEq B] [DecidableEq C] (f : A → B) (g : B → C) :
+    (1 : Matrix B B K).submatrix f id * (1 : Matrix C C K).submatrix g id =
+      (1 : Matrix C C K).submatrix (g ∘ f) id := by
   ext i j
-  rw [rowSelector_mul]
-  rfl
+  rw [oneSelectorEntry] <;> rfl
 
-theorem rowSelector_self [DecidableEq A] [Fintype B] [DecidableEq B] {f : A → B}
-    (hf : Function.Injective f) : rowSelector K f * (rowSelector K f)ᵀ = 1 := by
+theorem identitySubmatrix_self [DecidableEq A] [Fintype B] [DecidableEq B] {f : A → B}
+    (hf : Function.Injective f) : ((1 : Matrix B B K).submatrix f id) * ((1 : Matrix B B K).submatrix f id)ᵀ = 1 := by
   ext i j
-  rw [rowSelector_mul, transpose_apply, one_apply]
-  simp [rowSelector, Matrix.one_apply, hf.eq_iff, eq_comm]
+  rw [oneSelectorEntry, transpose_apply, one_apply]
+  simp [Matrix.one_apply, hf.eq_iff, eq_comm]
 
-theorem rowSelector_disjoint [Fintype B] [DecidableEq B] {f : A → B} {g : C → B}
-    (h : ∀ a c, f a ≠ g c) : rowSelector K f * (rowSelector K g)ᵀ = 0 := by
+theorem identitySubmatrix_disjoint [Fintype B] [DecidableEq B] {f : A → B} {g : C → B}
+    (h : ∀ a c, f a ≠ g c) : ((1 : Matrix B B K).submatrix f id) * ((1 : Matrix B B K).submatrix g id)ᵀ = 0 := by
   ext i j
-  rw [rowSelector_mul, transpose_apply]
-  simp [rowSelector, (h i j).symm]
+  rw [oneSelectorEntry, transpose_apply]
+  simp [(h i j).symm]
 
 /-- The diagonal test shared by both Haemers compression arguments:
 disjoint selected rows kill all off-diagonal blocks of the tensor
@@ -128,17 +126,17 @@ theorem selectedTensorEntry {ι E : Type} {D : ι → Type}
     [DecidableEq E] [Fintype B] [DecidableEq B]
     (f : (Σ i, D i) → B) (hf : Function.Injective f) (q : ι → ι → Matrix E E K)
     (hq : ∀ i, q i i = 1) (s : ι → K) (i j : ι) (x : D i) (y : D j) (u t : E) :
-    ((s i • rowSelector K (fun x => f ⟨i,x⟩)) *
-        (rowSelector K (fun y => f ⟨j,y⟩))ᵀ) x y * q i j u t =
+    ((s i • ((1 : Matrix B B K).submatrix (fun x => f ⟨i,x⟩) id)) *
+        ((1 : Matrix B B K).submatrix (fun y => f ⟨j,y⟩) id)ᵀ) x y * q i j u t =
       if (⟨i,x⟩ : Sigma D) = ⟨j,y⟩ ∧ u = t then s i else 0 := by
   classical
-  rw [Matrix.smul_mul, Matrix.smul_apply, rowSelector_mul, transpose_apply]
+  rw [Matrix.smul_mul, Matrix.smul_apply, oneSelectorEntry, transpose_apply]
   by_cases h : (⟨i,x⟩ : Sigma D) = ⟨j,y⟩
   · cases h
     rw [hq]
-    by_cases hut:u=t <;> simp [rowSelector,Matrix.one_apply,hut]
+    by_cases hut:u=t <;> simp [Matrix.one_apply,hut]
   · have hne : f ⟨i,x⟩ ≠ f ⟨j,y⟩ := fun e=>h (hf e)
-    simp [rowSelector,hne.symm,h]
+    simp [hne.symm,h]
 
 end Select
 

@@ -1,13 +1,12 @@
 module
 
 public import TruthMines.Core.LinearAlgebra.Matrix.SplitPair
-public import Mathlib.Combinatorics.SimpleGraph.Basic
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import TruthMines.Core.Combinatorics.FractionalHaemers.Definitions
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.Positivity
 
-/-! The complementary fractional Haemers parameter: exact split matrix representations of a graph, their dimension ratios, operations, and the infimum over all finite dimensions. -/
+/-! Dimension estimates and operations for complementary fractional Haemers representations. -/
 
 @[expose] public noncomputable section
 
@@ -15,28 +14,6 @@ open Finset
 open scoped Classical
 namespace TruthMines.Core.Combinatorics.FractionalHaemers
 open TruthMines.Core.LinearAlgebra.SplitPair
-
-section
-
-variable {V : Type} (G : SimpleGraph V)
-
-variable (K : Type*) [Field K]
-
-/-- A representation with demand indexed by A and ambient coordinates B. -/
-structure Rep (A B : Type) [DecidableEq A] [Fintype B] where
-  X : V → Matrix B A K
-  Y : V → Matrix A B K
-  self : ∀ v, Y v * X v = 1
-  edge : ∀ {v w}, G.Adj v w → Y v * X w = 0
-
-def costs : Set ℝ :=
-  {z | ∃ (A B : Type) (_ : Fintype A) (_ : Fintype B) (_ : DecidableEq A),
-    0 < Fintype.card A ∧ Nonempty (Rep G K A B) ∧ z = (Fintype.card B : ℝ) / Fintype.card A}
-
-/-- The complementary fractional Haemers bound, over the given field. -/
-def bound : ℝ := sInf (costs G K)
-
-end
 
 section Bounds
 

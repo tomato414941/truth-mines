@@ -29,7 +29,9 @@ theorem one_vertex (v : V) :
       show (⟨j,y⟩ : Slot c) = slot c j y from rfl, entry, (h i).2.2, (h j).2.1]
     have he := selectedTensorEntry (fun s : Slot c => s) Function.injective_id
       (fun i j => P.Y (some (i,v)) * P.X (some (j,v))) (fun i => P.self _) a i j x y u t
-    simpa [Matrix.diagonal_apply, slot, Prod.mk.injEq] using he
+    have hs (k : Fin (r+1)) : slot c k = (fun a : Fin (c k) => (⟨k,a⟩ : Slot c)) := rfl
+    rw [hs i, hs j]
+    simpa [Matrix.diagonal_apply, Prod.mk.injEq] using he
   refine ⟨z, ?_⟩
   rw [eq, det_diagonal]
   exact prod_ne_zero_iff.mpr fun s _ => (h s.1.1).1

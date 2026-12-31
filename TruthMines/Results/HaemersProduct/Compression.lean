@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.HaemersProduct.Statement
-public import TruthMines.Core.LinearAlgebra.Matrix.SplitPair
+public import TruthMines.Core.Combinatorics.FractionalHaemers.Basic
 public import TruthMines.Core.LinearAlgebra.Matrix.PolynomialFamilies
 
 /-!
@@ -85,7 +85,7 @@ theorem disjoint_test (e : Fin m × A ↪ B) (v : V) :
   have hf (i) : Function.Injective (f i) :=
     fun _ _ h => (Prod.mk.inj (e.injective h)).2
   choose M hM hx hy using fun i =>
-    align (R.X v) (R.Y v) (R.self v) (rowSelector K (f i))ᵀ (rowSelector K (f i)) (rowSelector_self (hf i))
+    align (R.X v) (R.Y v) (R.self v) ((1 : Matrix B B K).submatrix (f i) id)ᵀ ((1 : Matrix B B K).submatrix (f i) id) (identitySubmatrix_self (hf i))
   let z : Vars m B → K := fun p => M p.1 p.2.1 p.2.2
   have hm (i) : basis z i = M i := rfl
   have eq : rows R P z v * cols R P z v =

@@ -1,15 +1,22 @@
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Data.Fintype.Option
 
-/-! Generalized Mycielski graph with the apex and ordered layers on `Option (Fin (r+1) × V)`. The last layer is the original graph. -/
+/-! Categorical products and generalized Mycielski graphs.
+The generalized Mycielski graph has the apex and ordered layers on `Option (Fin (r+1) × V)`. The last layer is the original graph. -/
 
 @[expose] public section
 
 namespace TruthMines.Core.Combinatorics
 
-variable {V : Type} (G : SimpleGraph V)
+variable {V W : Type}
+
+/-- The categorical graph product has an edge exactly when both coordinates do. -/
+def categorical (G : SimpleGraph V) (H : SimpleGraph W) : SimpleGraph (V × W) :=
+  G.comap Prod.fst ⊓ H.comap Prod.snd
+
+variable (G : SimpleGraph V)
 
 def mycielski (r : ℕ) : SimpleGraph (Option (Fin (r + 1) × V)) where
   Adj

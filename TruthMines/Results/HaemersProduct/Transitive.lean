@@ -11,7 +11,7 @@ bound over any field, on all pairs of vertex-transitive graphs. -/
 open scoped Classical
 open Module Submodule Finset
 namespace TruthMines.Results.HaemersProduct
-open TruthMines.Core.Combinatorics.FractionalHaemers
+open TruthMines.Core.Combinatorics TruthMines.Core.Combinatorics.FractionalHaemers
 
 variable {V W D N : Type} {K : Type*} [Field K]
   {G : SimpleGraph V} {H : SimpleGraph W}

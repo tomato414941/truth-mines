@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.CapacityLift.Protection
-public import TruthMines.Core.Combinatorics.Mycielski
+public import TruthMines.Core.Combinatorics.GraphConstructions
 
 /-! Lifting one entry per column preserves the code across all rows.
 All rows are independent messages, even when their label patterns

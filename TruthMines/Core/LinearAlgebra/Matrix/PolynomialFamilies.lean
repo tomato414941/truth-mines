@@ -3,8 +3,7 @@ module
 public import Mathlib.Algebra.MvPolynomial.Funext
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 
-/-! Simultaneous nonvanishing of finitely many polynomial tests.
-We will use one test at each vertex. -/
+/-! Simultaneous nonvanishing of finitely many polynomial matrix tests. -/
 
 @[expose] public noncomputable section
 

@@ -61,8 +61,8 @@ theorem make_layers [Nonempty V] (R : Rep G K A B) (r : ℕ) :
         rw [Fintype.card_prod, Fintype.card_fin]; exact hn)
       let P := (R.copies (Fin m)).relabel f g
       exact ⟨P.X, P.Y, P.self, fun _ _ _ e => P.edge e⟩
-    · exact ⟨fun _ => (rowSelector K (home c i))ᵀ, fun _ => rowSelector K (home c i),
-        fun _ => rowSelector_self (home_inj c i), fun e => (hi e).elim⟩
+    · exact ⟨fun _ => ((1 : Matrix (Band c i) (Band c i) K).submatrix (home c i) id)ᵀ, fun _ => ((1 : Matrix (Band c i) (Band c i) K).submatrix (home c i) id),
+        fun _ => identitySubmatrix_self (home_inj c i), fun e => (hi e).elim⟩
   choose X Y h h' using aux
   exact ⟨⟨X, Y, h, h'⟩⟩
 

@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Core.Combinatorics.Mycielski
-public import TruthMines.Core.Combinatorics.FractionalHaemers.Basic
+public import TruthMines.Core.Combinatorics.GraphConstructions
+public import TruthMines.Core.Combinatorics.FractionalHaemers.Definitions
 
 /-!
 # Statements for the fractional Haemers bound of a generalized Mycielskian
