@@ -7,6 +7,7 @@ public import Mathlib.Topology.LocallyConstant.Basic
 public import TruthMines.Core.Geometry.Frobenius.Distribution
 public import TruthMines.Core.Geometry.Frobenius.FrobeniusTheorem
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import TruthMines.Core.Analysis.MatrixSmoothness.Basic
 import TruthMines.Core.Geometry.CommutingFlows.FlowLieDerivative
 
 /-!
@@ -14,8 +15,10 @@ import TruthMines.Core.Geometry.CommutingFlows.FlowLieDerivative
 
 This module completes **J. M. Lee, Theorem 19.12** (full three-way equivalence between
 involutivity, integrability by local integral manifolds, and complete integrability by flat
-coordinate charts) and proves **Proposition 19.16** (local slice structure and uniqueness of
-connected integral manifolds and integral curves in flat charts), on both real Banach spaces and
+coordinate charts) and proves the connected in-chart single-slice containment part of **Proposition 19.16** (constancy
+of transverse coordinates and single-slice containment for connected integral manifolds and integral
+curves lying in a flat chart; not the countable decomposition of `H ∩ U` into relatively open
+embedded pieces), on both real Banach spaces and
 boundaryless smooth Banach manifolds (*Introduction to Smooth Manifolds*, 2nd ed., GTM 218,
 Springer, 2013, Chapter 19).
 
@@ -195,14 +198,16 @@ theorem lieBracket_mem_of_local_integral_manifold_at
       funext j
       simp [Pi.basisFun_apply]
     exact hpi.map' (fderiv ℝ ι 0).toLinearMap (LinearMap.ker_eq_bot.mpr (hι_inj 0 h0Ω))
-  obtain ⟨ℓ, hℓ⟩ := exists_dual_family he0_ind
+  obtain ⟨ℓ, hℓ⟩ := CommutingFlows.exists_dual_family he0_ind
   let A : (Fin k → ℝ) → Matrix (Fin k) (Fin k) ℝ :=
     fun t => Matrix.of fun i j => ℓ i (fderiv ℝ ι t (Pi.single j 1))
   have hι_fderiv_cd : ContDiffOn ℝ ∞ (fderiv ℝ ι) Ω :=
     ContDiffOn.fderiv_of_isOpen hι_cd hΩ_open (by simp)
   have hA_cd : ∀ i j : Fin k, ContDiffOn ℝ ∞ (fun t => A t i j) Ω := fun i j =>
     (ℓ i).contDiff.comp_contDiffOn (hι_fderiv_cd.clm_apply contDiffOn_const)
-  have hdet_cd : ContDiffOn ℝ ∞ (fun t => (A t).det) Ω := contDiffOn_matrix_det hA_cd
+  have hdet_cd : ContDiffOn ℝ ∞ (fun t => (A t).det) Ω := fun t ht =>
+    (Analysis.MatrixSmoothness.contDiffAt_det
+      (fun r s => (hA_cd r s).contDiffAt (hΩ_open.mem_nhds ht))).contDiffWithinAt
   have hA0 : A 0 = 1 := by
     ext i j
     simp [A, hℓ, Matrix.one_apply]
@@ -222,9 +227,10 @@ theorem lieBracket_mem_of_local_integral_manifold_at
     rw [contDiffOn_pi]
     intro j
     refine ContDiffOn.sum fun i _ => ?_
-    have hinv_cd : ContDiffOn ℝ ∞ (fun t => (A t)⁻¹ j i) Ω₂ :=
-      contDiffOn_matrix_inv (fun r s => (hA_cd r s).mono (inter_subset_left.trans inter_subset_left))
-        hdet_Ω₂ j i
+    have hinv_cd : ContDiffOn ℝ ∞ (fun t => (A t)⁻¹ j i) Ω₂ := fun t ht =>
+      (Analysis.MatrixSmoothness.contDiffAt_inv_entry
+        (fun r s => (hA_cd r s).contDiffAt (hΩ_open.mem_nhds ht.1.1))
+        (hdet_Ω₂ t ht) j i).contDiffWithinAt
     have hZι : ContDiffOn ℝ ∞ (fun t => ℓ i (Z (ι t))) Ω₂ :=
       (ℓ i).contDiff.comp_contDiffOn
         (hZ.comp (hι_cd.mono (inter_subset_left.trans inter_subset_left)) fun t ht => ht.1.2)
@@ -330,7 +336,7 @@ theorem frobenius_theorem_tfae_banach [CompleteSpace E] {D : E → Submodule ℝ
 
 /-- **Existence of Local `k`-Dimensional Integral Manifolds (Banach space)** (Lee, Ch. 19,
 Theorem 19.12): through every `x₀ ∈ U` of a smooth rank-`k` involutive distribution `D`, there
-passes an embedded `C^∞` `k`-dimensional integral manifold on an open cube centered at `0`. -/
+passes an injective `C^∞` immersed `k`-dimensional integral manifold on an open cube centered at `0`. -/
 theorem exists_local_integral_manifold_banach [CompleteSpace E] {D : E → Submodule ℝ E} {k : ℕ}
     {U : Set E} {x₀ : E} (hx₀ : x₀ ∈ U)
     (hD : IsSmoothDistributionOn D k U) (hinv : IsInvolutiveOn D U) :
@@ -411,7 +417,7 @@ theorem flatChart_snd_const_of_tangent_map_banach
       (fun p hp => (hg_fderiv p hp).differentiableAt.differentiableWithinAt)
       (fun p hp => (hg_fderiv p hp).fderiv) hp₁ hp₂
 
-/-- **Local Slice Uniqueness (Banach space)** (Lee, Ch. 19, Proposition 19.16):
+/-- **Local Slice Uniqueness (Banach space)** (connected in-chart single-slice part of Lee, Ch. 19, Proposition 19.16):
 if a connected differentiable map `f : S → φ.source` tangent to `D` passes through `x₀ = f p₀`
 in a flat chart `φ` with product target `Ω ×ˢ W`, then `f '' S` is contained in the single
 coordinate slice `t ↦ φ.symm (t, (φ x₀).2)`. -/
@@ -734,7 +740,7 @@ theorem frobenius_theorem_tfae_manifold
 
 /-- **Existence of Local `k`-Dimensional Integral Manifolds (Smooth Manifold)** (Lee, Ch. 19,
 Theorem 19.12): through every `x₀ ∈ U` of a smooth rank-`k` involutive distribution `D`, there
-passes an embedded `C^∞` `k`-dimensional integral manifold on an open cube centered at `0`. -/
+passes an injective `C^∞` immersed `k`-dimensional integral manifold on an open cube centered at `0`. -/
 theorem exists_local_integral_manifold_manifold
     {D : (x : M) → Submodule ℝ (TangentSpace I x)} {k : ℕ} {U : Set M} {x₀ : M}
     (hx₀ : x₀ ∈ U)
@@ -884,7 +890,7 @@ theorem flatChart_snd_const_of_tangent_map_manifold
   exact const_of_mfderiv_eq_zero hS_open hS_conn
     (fun p hp => (hg_hasMF p hp).1) (fun p hp => (hg_hasMF p hp).2)
 
-/-- **Local Slice Uniqueness (Smooth Manifold)** (Lee, Ch. 19, Proposition 19.16):
+/-- **Local Slice Uniqueness (Smooth Manifold)** (connected in-chart single-slice part of Lee, Ch. 19, Proposition 19.16):
 if a connected differentiable map `f : S → ψ.source` from a boundaryless `C^1` manifold `N`
 tangent to `D` passes through `f p₀` inside a flat chart `ψ` with product target `Ω ×ˢ W`, then
 `f '' S` is contained in the single coordinate slice `t ↦ ψ.symm (t, (ψ (f p₀)).2)`. -/

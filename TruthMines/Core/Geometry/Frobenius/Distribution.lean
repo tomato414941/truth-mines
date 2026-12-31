@@ -6,7 +6,9 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.Normed.Module.HahnBanach
 public import Mathlib.Geometry.Manifold.VectorField.LieBracket
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import TruthMines.Core.Analysis.MatrixSmoothness.Basic
 import TruthMines.Core.Geometry.CommutingFlows.FlowLieDerivative
+import TruthMines.Core.Geometry.CommutingFlows.SimultaneousRectification
 
 /-!
 # Smooth Distributions, Involutivity, and Flat Coordinate Charts
@@ -27,8 +29,6 @@ and boundaryless smooth Banach manifolds, following J. M. Lee, *Introduction to 
 
 ## Main results
 
-* `contDiffOn_matrix_det`, `contDiffOn_matrix_adjugate`, `contDiffOn_matrix_inv`: smoothness of
-  determinants, adjugates, and pointwise inverses of smooth matrix-valued maps.
 * `exists_smooth_coeffs_of_frame`: local smooth coefficient extraction for smooth sections of a
   smooth local frame via Hahn–Banach dual functionals and Cramer's rule.
 * `isInvolutiveOn_iff_frame_lieBracket` and `isInvolutiveOnManifold_iff_frame_mlieBracket`:
@@ -54,86 +54,6 @@ set_option autoImplicit false
 
 section LinearAndMatrixHelpers
 
-/-- Hahn–Banach construction of continuous linear functionals dual to a finite linearly independent
-family in a real normed space. -/
-theorem exists_dual_family {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {k : ℕ} {v : Fin k → E} (hv : LinearIndependent ℝ v) :
-    ∃ ℓ : Fin k → StrongDual ℝ E, ∀ i j : Fin k, ℓ i (v j) = if i = j then 1 else 0 := by
-  let S : Submodule ℝ E := Submodule.span ℝ (Set.range v)
-  have : FiniteDimensional ℝ S := FiniteDimensional.span_of_finite ℝ (Set.finite_range v)
-  let b : Module.Basis (Fin k) ℝ S := Module.Basis.span hv
-  have hex : ∀ i : Fin k, ∃ f : StrongDual ℝ E, ∀ x : S, f x = b.coord i x := fun i => by
-    obtain ⟨f, hf, _⟩ := exists_extension_norm_eq S (b.coord i).toContinuousLinearMap
-    exact ⟨f, hf⟩
-  choose ℓ hℓ using hex
-  refine ⟨ℓ, fun i j => ?_⟩
-  have hvj : v j ∈ S := Submodule.subset_span ⟨j, rfl⟩
-  have hsub : (⟨v j, hvj⟩ : S) = b j := (Module.Basis.span_apply hv j).symm
-  change ℓ i (⟨v j, hvj⟩ : S) = if i = j then 1 else 0
-  rw [hℓ i ⟨v j, hvj⟩, hsub]
-  simp [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, eq_comm]
-
-/-- Finite product of `C^n` scalar functions on `s ⊆ E` is `C^n` on `s`. -/
-private theorem contDiffOn_finset_prod {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {n : WithTop ℕ∞} {s : Set E} (t : Finset ι) {f : ι → E → ℝ}
-    (hf : ∀ i ∈ t, ContDiffOn ℝ n (f i) s) :
-    ContDiffOn ℝ n (fun x => ∏ i ∈ t, f i x) s := by
-  classical
-  induction t using Finset.induction_on with
-  | empty =>
-    simpa using (contDiffOn_const (c := (1 : ℝ)))
-  | insert a t ha ih =>
-    have hmul : (fun x => ∏ i ∈ insert a t, f i x) = fun x => f a x * ∏ i ∈ t, f i x := by
-      ext x; exact Finset.prod_insert ha
-    rw [hmul]
-    exact (hf a (Finset.mem_insert_self a t)).mul
-      (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
-
-/-- The determinant of a `C^n` matrix-valued map on `s ⊆ E` is `C^n` on `s`. -/
-theorem contDiffOn_matrix_det {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {k : ℕ} {n : WithTop ℕ∞} {s : Set E} {A : E → Matrix (Fin k) (Fin k) ℝ}
-    (hA : ∀ i j : Fin k, ContDiffOn ℝ n (fun x => A x i j) s) :
-    ContDiffOn ℝ n (fun x => (A x).det) s := by
-  have heq : (fun x => (A x).det) =
-      fun x => ∑ σ : Equiv.Perm (Fin k),
-        ((Equiv.Perm.sign σ : ℤ) : ℝ) * ∏ i : Fin k, A x (σ i) i := by
-    ext x
-    rw [Matrix.det_apply]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [Units.smul_def, zsmul_eq_mul]
-  rw [heq]
-  refine ContDiffOn.sum fun σ _ => ContDiffOn.mul contDiffOn_const ?_
-  exact contDiffOn_finset_prod Finset.univ fun i _ => hA (σ i) i
-
-/-- Every entry of the adjugate of a `C^n` matrix-valued map on `s ⊆ E` is `C^n` on `s`. -/
-theorem contDiffOn_matrix_adjugate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {k : ℕ} {n : WithTop ℕ∞} {s : Set E} {A : E → Matrix (Fin k) (Fin k) ℝ}
-    (hA : ∀ i j : Fin k, ContDiffOn ℝ n (fun x => A x i j) s) (i j : Fin k) :
-    ContDiffOn ℝ n (fun x => (A x).adjugate i j) s := by
-  have heq : (fun x => (A x).adjugate i j) =
-      fun x => ((A x).updateRow j (Pi.single i (1 : ℝ) : Fin k → ℝ)).det := by
-    ext x
-    exact Matrix.adjugate_apply (A x) i j
-  rw [heq]
-  refine contDiffOn_matrix_det fun r c => ?_
-  by_cases hr : r = j
-  · subst hr
-    simpa [Matrix.updateRow_self] using (contDiffOn_const (c := (Pi.single i (1 : ℝ) : Fin k → ℝ) c))
-  · simpa [Matrix.updateRow_ne hr] using hA r c
-
-/-- Every entry of the pointwise matrix inverse of a `C^n` nonsingular matrix-valued map is `C^n`. -/
-theorem contDiffOn_matrix_inv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {k : ℕ} {n : WithTop ℕ∞} {s : Set E} {A : E → Matrix (Fin k) (Fin k) ℝ}
-    (hA : ∀ i j : Fin k, ContDiffOn ℝ n (fun x => A x i j) s)
-    (hdet : ∀ x ∈ s, (A x).det ≠ 0) (i j : Fin k) :
-    ContDiffOn ℝ n (fun x => (A x)⁻¹ i j) s := by
-  have heq : (fun x => (A x)⁻¹ i j) = fun x => (A x).det⁻¹ * (A x).adjugate i j := by
-    ext x
-    rw [Matrix.inv_def]
-    simp [Ring.inverse_eq_inv']
-  rw [heq]
-  exact ((contDiffOn_matrix_det hA).inv hdet).mul (contDiffOn_matrix_adjugate hA i j)
-
 /-- Smooth local coefficient extraction for a smooth frame near `x₀`:
 given `k` smooth vector fields `V : Fin k → E → E` on an open set `U` that are linearly
 independent at `x₀ ∈ U`, there exist Hahn–Banach dual functionals `ℓ` and an open neighborhood
@@ -155,11 +75,13 @@ theorem exists_smooth_coeffs_of_frame {E : Type*} [NormedAddCommGroup E] [Normed
         ∃ c : Fin k → E → ℝ,
           (∀ j : Fin k, ContDiffOn ℝ ∞ (c j) W) ∧
           (∀ x ∈ W, X x = ∑ j : Fin k, c j x • V j x)) := by
-  obtain ⟨ℓ, hℓ⟩ := exists_dual_family hind
+  obtain ⟨ℓ, hℓ⟩ := CommutingFlows.exists_dual_family hind
   let A : E → Matrix (Fin k) (Fin k) ℝ := fun x => Matrix.of fun i j => ℓ i (V j x)
   have hA_cd : ∀ i j : Fin k, ContDiffOn ℝ ∞ (fun x => A x i j) U := fun i j =>
     (ℓ i).contDiff.comp_contDiffOn (hV j)
-  have hdet_cd : ContDiffOn ℝ ∞ (fun x => (A x).det) U := contDiffOn_matrix_det hA_cd
+  have hdet_cd : ContDiffOn ℝ ∞ (fun x => (A x).det) U := fun x hx =>
+    (Analysis.MatrixSmoothness.contDiffAt_det
+      (fun r s => (hA_cd r s).contDiffAt (hU.mem_nhds hx))).contDiffWithinAt
   have hA0 : A x₀ = 1 := by
     ext i j
     simp [A, hℓ, Matrix.one_apply]
@@ -194,8 +116,10 @@ theorem exists_smooth_coeffs_of_frame {E : Type*} [NormedAddCommGroup E] [Normed
   let c : Fin k → E → ℝ := fun j x => ∑ i : Fin k, (A x)⁻¹ j i * ℓ i (X x)
   have hc_cd : ∀ j : Fin k, ContDiffOn ℝ ∞ (c j) W := fun j => by
     refine ContDiffOn.sum fun i _ => ?_
-    have hinv_cd : ContDiffOn ℝ ∞ (fun x => (A x)⁻¹ j i) W :=
-      (contDiffOn_matrix_inv (fun r s => (hA_cd r s).mono hU'_sub) hdet_U' j i).mono hWU'
+    have hinv_cd : ContDiffOn ℝ ∞ (fun x => (A x)⁻¹ j i) W := fun x hx =>
+      (Analysis.MatrixSmoothness.contDiffAt_inv_entry
+        (fun r s => (hA_cd r s).contDiffAt (hU.mem_nhds (hU'_sub (hWU' hx))))
+        (hdet_U' x (hWU' hx)) j i).contDiffWithinAt
     exact hinv_cd.mul ((ℓ i).contDiff.comp_contDiffOn hX_cd)
   refine ⟨c, hc_cd, fun x hx => ?_⟩
   obtain ⟨g, hg⟩ : ∃ g : Fin k → ℝ, ∑ j : Fin k, g j • V j x = X x := by

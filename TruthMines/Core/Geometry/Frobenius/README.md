@@ -11,12 +11,15 @@ and Proposition 19.16) (`namespace TruthMines.Core.Geometry.Frobenius`).
 Mathlib v4.35.0 provides vector-field pullbacks and Lie brackets on Banach spaces and smooth
 manifolds (`VectorField.lieBracket`, `VectorField.pullback`, `VectorField.mlieBracket`,
 `VectorField.mpullback`), subspaces (`Submodule.span`), open partial homeomorphisms
-(`OpenPartialHomeomorph`), Hahn–Banach separation (`exists_dual_vector`), and matrix adjugates and
-inverses (`Matrix.adjugate`, `Matrix.inv_def`). Existing pure-MIT `TruthMines/Core/` modules
-provide simultaneous local rectification of pairwise commuting smooth vector fields on Banach
-spaces, finite-dimensional spaces, and boundaryless smooth manifolds
-(`TruthMines.Core.Geometry.CommutingFlows.SimultaneousRectification`), along with chart-differential
-inversion (`TruthMines.Core.Geometry.CommutingFlows.FlowLieDerivative.extChartAt_mfderiv_inv`).
+(`OpenPartialHomeomorph`), Hahn–Banach extension (`exists_extension_norm_eq`), and nonsingular matrix inversion
+(`Matrix.nonsing_inv_mul`, `Matrix.mul_nonsing_inv`). Existing pure-MIT `TruthMines/Core/` modules
+provide smooth matrix determinants and pointwise inverses
+(`TruthMines.Core.Analysis.MatrixSmoothness.Basic`: `contDiffAt_det`, `contDiffAt_inv_entry`),
+simultaneous local rectification and Hahn–Banach dual frames
+(`TruthMines.Core.Geometry.CommutingFlows.SimultaneousRectification`: `exists_dual_family`,
+`exists_simultaneous_rectification`, `exists_simultaneous_rectification_manifold`), and
+chart-differential inversion
+(`TruthMines.Core.Geometry.CommutingFlows.FlowLieDerivative.extChartAt_mfderiv_inv`).
 
 This package represents rank-`k` distributions directly as families of subspaces
 `D : E → Submodule ℝ E` (Banach spaces) and `D : (x : M) → Submodule ℝ (TangentSpace I x)`
@@ -28,8 +31,8 @@ Frobenius theory:
   `IsInvolutiveOn`, `IsFlatChartOn`, `IsCompletelyIntegrableOn`, `IsLocalIntegralManifoldOn`,
   and `IsIntegrableOn` together with their manifold counterparts (`*OnManifold` and global
   `IsSmoothDistribution`, `IsInvolutive`, `IsCompletelyIntegrable`, `IsIntegrable`). Establishes
-  Hahn–Banach dual frames (`exists_dual_family`), smooth local coefficient extraction via Cramer's
-  rule (`exists_smooth_coeffs_of_frame`), the frame criterion for involutivity
+  smooth local coefficient extraction (`exists_smooth_coeffs_of_frame`, reusing
+  `CommutingFlows.exists_dual_family` and `Analysis.MatrixSmoothness`), the frame criterion for involutivity
   (`isInvolutiveOn_iff_frame_lieBracket`, `isInvolutiveOnManifold_iff_frame_mlieBracket`), and the
   converse that every flat chart / completely integrable distribution is smooth and involutive
   (`IsFlatChartOn.isInvolutiveOn`, `IsCompletelyIntegrableOn.isInvolutiveOn`,
@@ -56,8 +59,10 @@ Frobenius theory:
   (`frobenius_theorem_tfae_banach`, `frobenius_theorem_tfae_manifold_on`,
   `frobenius_theorem_tfae_manifold`), provides local integral manifold existence
   (`exists_local_integral_manifold_banach`, `exists_local_integral_manifold_manifold`), and proves
-  constancy of transverse coordinates and local slice uniqueness for connected tangent curves and
-  connected `C^1` maps/integral manifolds inside a flat chart (Lee, Prop. 19.16:
+  constancy of transverse coordinates and local single-slice containment for connected tangent curves
+  and connected differentiable (`DifferentiableAt` / `MDifferentiableAt`) maps and integral manifolds
+  lying inside a flat chart (connected in-chart part of Lee, Prop. 19.16; the countable decomposition
+  of `H ∩ U` into relatively open embedded pieces is not formalized:
   `flatChart_snd_const_of_tangent_curve_banach`, `flatChart_snd_const_of_tangent_map_banach`,
   `integral_manifold_subset_slice_banach`, `flatChart_snd_const_of_tangent_curve_manifold`,
   `flatChart_snd_const_of_tangent_map_manifold`, `integral_manifold_subset_slice_manifold`).
@@ -66,7 +71,7 @@ Frobenius theory:
 
 | Module | Headline Theorems | Reference |
 |---|---|---|
-| `Distribution.lean` | `exists_dual_family`, `exists_smooth_coeffs_of_frame`, `isInvolutiveOn_iff_frame_lieBracket`, `IsFlatChartOn.mem_iff_fderiv_snd_eq_zero`, `IsFlatChartOn.isInvolutiveOn`, `IsCompletelyIntegrableOn.isInvolutiveOn`, `isInvolutiveOnManifold_iff_frame_mlieBracket`, `IsFlatChartOnManifold.mem_iff_mfderiv_snd_eq_zero`, `IsFlatChartOnManifold.isInvolutiveOnManifold`, `IsCompletelyIntegrable.isInvolutive` | Lee GTM 218, Ch. 19 (distributions, frames, flat charts & converse) |
+| `Distribution.lean` | `exists_smooth_coeffs_of_frame`, `isInvolutiveOn_iff_frame_lieBracket`, `IsFlatChartOn.mem_iff_fderiv_snd_eq_zero`, `IsFlatChartOn.isInvolutiveOn`, `IsCompletelyIntegrableOn.isInvolutiveOn`, `isInvolutiveOnManifold_iff_frame_mlieBracket`, `IsFlatChartOnManifold.mem_iff_mfderiv_snd_eq_zero`, `IsFlatChartOnManifold.isInvolutiveOnManifold`, `IsCompletelyIntegrable.isInvolutive` | Lee GTM 218, Ch. 19 (distributions, frames, flat charts & converse) |
 | `FrobeniusTheorem.lean` | `exists_commuting_frame_of_involutive`, `exists_flat_chart_of_involutive`, `frobenius_theorem_banach`, `exists_flat_chart_of_involutive_of_finrank`, `exists_flat_chart_of_involutive_fin`, `exists_commuting_frame_manifold_of_involutive`, `exists_flat_chart_manifold_of_involutive`, `frobenius_theorem_manifold_on`, `frobenius_theorem_manifold` | Lee GTM 218, Ch. 19, Thm. 19.12 (Frobenius flat-chart theorem) |
 | `IntegralManifold.lean` | `IsFlatChartOn.isLocalIntegralManifoldOn_slice`, `IsIntegrableOn.isInvolutiveOn`, `frobenius_theorem_tfae_banach`, `exists_local_integral_manifold_banach`, `flatChart_snd_const_of_tangent_curve_banach`, `flatChart_snd_const_of_tangent_map_banach`, `integral_manifold_subset_slice_banach`, `IsFlatChartOnManifold.isLocalIntegralManifoldOnManifold_slice`, `IsIntegrable.isInvolutive`, `frobenius_theorem_tfae_manifold_on`, `frobenius_theorem_tfae_manifold`, `exists_local_integral_manifold_manifold`, `flatChart_snd_const_of_tangent_curve_manifold`, `flatChart_snd_const_of_tangent_map_manifold`, `integral_manifold_subset_slice_manifold` | Lee GTM 218, Ch. 19, Thm. 19.12 & Prop. 19.16 |
 

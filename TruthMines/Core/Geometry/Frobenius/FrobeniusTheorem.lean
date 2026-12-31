@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import TruthMines.Core.Geometry.CommutingFlows.SimultaneousRectification
 public import TruthMines.Core.Geometry.Frobenius.Distribution
+import TruthMines.Core.Analysis.MatrixSmoothness.Basic
 import TruthMines.Core.Geometry.CommutingFlows.FlowLieDerivative
 
 /-!
@@ -88,8 +89,12 @@ theorem exists_commuting_frame_of_involutive {k : ℕ} {V : Fin k → E → E} {
     ((ℓ i).contDiff.comp_contDiffOn (hV j)).mono hU'_sub
   let W : Fin k → E → E := fun i x => ∑ r : Fin k, (A x)⁻¹ r i • V r x
   have hW_cd : ∀ i : Fin k, ContDiffOn ℝ ∞ (W i) U' := fun i =>
-    ContDiffOn.sum fun r _ =>
-      (contDiffOn_matrix_inv hA_cd hdet_U' r i).smul ((hV r).mono hU'_sub)
+    ContDiffOn.sum fun r _ => by
+      have hinv_cd : ContDiffOn ℝ ∞ (fun x => (A x)⁻¹ r i) U' := fun x hx =>
+        (Analysis.MatrixSmoothness.contDiffAt_inv_entry
+          (fun a b => (hA_cd a b).contDiffAt (hU'_open.mem_nhds hx))
+          (hdet_U' x hx) r i).contDiffWithinAt
+      exact hinv_cd.smul ((hV r).mono hU'_sub)
   have hℓW : ∀ i m : Fin k, ∀ x ∈ U', ℓ m (W i x) = if m = i then 1 else 0 := by
     intro i m x hx
     have hmul := Matrix.mul_nonsing_inv (A x) (isUnit_iff_ne_zero.mpr (hdet_U' x hx))
