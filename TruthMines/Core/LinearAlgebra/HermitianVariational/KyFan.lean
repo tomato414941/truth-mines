@@ -13,7 +13,7 @@ Superadditivity and Subadditivity Inequalities**, and **Schur's Diagonal Majoriz
 for symmetric operators on finite-dimensional inner product spaces over `𝕜 ∈ {ℝ, ℂ}` (`[RCLike 𝕜]`)
 and their Hermitian matrix specializations (R. A. Horn & C. R. Johnson, *Matrix Analysis*, 2nd ed.,
 Cambridge Univ. Press, 2012, Corollary 4.3.39 and Theorem 4.3.45; R. Bhatia, *Matrix Analysis*,
-GTM 169, Springer, 1997, Chapter III, Theorem III.1.2 and Corollary III.1.5).
+GTM 169, Springer, 1997, Chapter III).
 
 Under the nondecreasing convention `λ₀ ≤ λ₁ ≤ ⋯ ≤ λ_{n-1}` (`sortedEigenvalues hT`), for every
 `k ≤ n`:

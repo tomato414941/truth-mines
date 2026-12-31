@@ -3,6 +3,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Rayleigh
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
+import Mathlib.Analysis.InnerProductSpace.Trace
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 
@@ -385,13 +386,8 @@ theorem rayleighQuotient_sortedEigenvectorBasis {T : E →ₗ[𝕜] E} (hT : T.I
 
 theorem rayleighQuotient_add (A B : E →ₗ[𝕜] E) (x : E) :
     rayleighQuotient (A + B) x = rayleighQuotient A x + rayleighQuotient B x := by
-  simp only [rayleighQuotient_eq_re_inner_div, LinearMap.add_apply, inner_add_left, map_add,
-    add_div]
-
-theorem rayleighQuotient_neg (T : E →ₗ[𝕜] E) (x : E) :
-    rayleighQuotient (-T) x = -rayleighQuotient T x := by
-  simp only [rayleighQuotient_eq_re_inner_div, LinearMap.neg_apply, inner_neg_left, map_neg,
-    neg_div]
+  simpa only [rayleighQuotient, map_add] using
+    A.toContinuousLinearMap.rayleighQuotient_add B.toContinuousLinearMap (x := x)
 
 theorem rayleighQuotient_smul_vec (T : E →ₗ[𝕜] E) (x : E) {c : 𝕜} (hc : c ≠ 0) :
     rayleighQuotient T (c • x) = rayleighQuotient T x :=
@@ -466,14 +462,10 @@ theorem le_rayleighQuotient_of_mem_span_ge {T : E →ₗ[𝕜] E} (hT : T.IsSymm
 /-- The trace of a symmetric operator equals the sum of its sorted eigenvalues. -/
 theorem trace_eq_sum_sortedEigenvalues {T : E →ₗ[𝕜] E} (hT : T.IsSymmetric) :
     LinearMap.trace 𝕜 E T = ∑ i, (sortedEigenvalues hT i : 𝕜) := by
-  let b := (sortedEigenvectorBasis hT).toBasis
-  rw [LinearMap.trace_eq_matrix_trace 𝕜 b, Matrix.trace]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Matrix.diag_apply, LinearMap.toMatrix_apply]
-  simp only [b, OrthonormalBasis.coe_toBasis, apply_sortedEigenvectorBasis, map_smul,
-    Finsupp.coe_smul, Pi.smul_apply]
-  rw [← OrthonormalBasis.coe_toBasis, (sortedEigenvectorBasis hT).toBasis.repr_self,
-    Finsupp.single_eq_same, smul_eq_mul, mul_one]
+  rw [hT.trace_eq_sum_eigenvalues (hn := rfl)]
+  push_cast
+  simp_rw [eigenvalues_eq_sortedEigenvalues_rev]
+  exact Equiv.sum_comp Fin.revPerm fun i => (sortedEigenvalues hT i : 𝕜)
 
 /-- Every sorted eigenvalue of a symmetric operator is bounded in absolute value by the operator
 norm `‖T.toContinuousLinearMap‖`. -/

@@ -172,72 +172,14 @@ section CauchyInterlacing
 variable {𝕜 : Type*} [RCLike 𝕜]
 variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
-/-- The coordinate isometric embedding `EuclideanSpace 𝕜 m →ₗᵢ[𝕜] EuclideanSpace 𝕜 n` induced by
-an injection `f : m ↪ n`, mapping the `i`-th standard basis vector to the `f i`-th standard basis
-vector. -/
-noncomputable def coordEmbeddingIsometry (f : m ↪ n) :
-    EuclideanSpace 𝕜 m →ₗᵢ[𝕜] EuclideanSpace 𝕜 n where
-  toFun w := WithLp.toLp 2 (fun j => ∑ i : m, if f i = j then w i else 0)
-  map_add' u v := by
-    ext j
-    simp [Finset.sum_add_distrib, ite_add_zero]
-  map_smul' c u := by
-    ext j
-    simp [Finset.mul_sum, mul_ite]
-  norm_map' w := by
-    have hsq :
-        ‖WithLp.toLp 2 (fun j => ∑ i : m, if f i = j then w i else 0)‖ ^ 2 = ‖w‖ ^ 2 := by
-      rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
-      have hterm :
-          ∀ j : n,
-            ‖∑ i : m, if f i = j then w i else 0‖ ^ 2 =
-              ∑ i : m, if f i = j then ‖w i‖ ^ 2 else 0 := by
-        intro j
-        by_cases hj : ∃ i : m, f i = j
-        · rcases hj with ⟨i₀, rfl⟩
-          have h1 : (∑ i : m, if f i = f i₀ then w i else 0) = w i₀ := by
-            rw [Finset.sum_eq_single i₀]
-            · simp
-            · intro i _ hi
-              simp [f.injective.ne hi]
-            · intro h; exact absurd (Finset.mem_univ i₀) h
-          have h2 : (∑ i : m, if f i = f i₀ then ‖w i‖ ^ 2 else 0) = ‖w i₀‖ ^ 2 := by
-            rw [Finset.sum_eq_single i₀]
-            · simp
-            · intro i _ hi
-              simp [f.injective.ne hi]
-            · intro h; exact absurd (Finset.mem_univ i₀) h
-          rw [h1, h2]
-        · push Not at hj
-          have h1 : (∑ i : m, if f i = j then w i else 0) = 0 :=
-            Finset.sum_eq_zero fun i _ => by simp [hj i]
-          have h2 : (∑ i : m, if f i = j then ‖w i‖ ^ 2 else 0) = 0 :=
-            Finset.sum_eq_zero fun i _ => by simp [hj i]
-          rw [h1, h2]
-          simp
-      simp_rw [hterm]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-    have hsqrt := congrArg Real.sqrt hsq
-    rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _)] at hsqrt
-
-omit [DecidableEq m] in
-theorem coordEmbeddingIsometry_apply_self (f : m ↪ n) (w : EuclideanSpace 𝕜 m) (i : m) :
-    coordEmbeddingIsometry f w (f i) = w i := by
-  change (∑ k : m, if f k = f i then w k else 0) = w i
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro k _ hk
-    simp [f.injective.ne hk]
-  · intro h; exact absurd (Finset.mem_univ i) h
-
-/-- Compressing `A.toEuclideanLin` along `coordEmbeddingIsometry f` yields the linear map of the
-principal submatrix `(A.submatrix f f).toEuclideanLin`. -/
+/-- Compressing `A.toEuclideanLin` along Mathlib's zero-extension coordinate isometry
+`LinearIsometry.piLpExtendByZero 2 𝕜 𝕜 f` yields the linear map of the principal submatrix
+`(A.submatrix f f).toEuclideanLin`. -/
 theorem compressOperator_toEuclideanLin_eq_submatrix (A : Matrix n n 𝕜) (f : m ↪ n) :
-    compressOperator A.toEuclideanLin (coordEmbeddingIsometry f) =
+    compressOperator A.toEuclideanLin (LinearIsometry.piLpExtendByZero 2 𝕜 𝕜 f) =
       (A.submatrix f f).toEuclideanLin := by
-  let V := coordEmbeddingIsometry (𝕜 := 𝕜) f
+  let V : EuclideanSpace 𝕜 m →ₗᵢ[𝕜] EuclideanSpace 𝕜 n :=
+    LinearIsometry.piLpExtendByZero 2 𝕜 𝕜 f
   refine LinearMap.ext fun x => ext_inner_right 𝕜 fun y => ?_
   change ⟪LinearMap.adjoint V.toLinearMap (A.toEuclideanLin (V x)), y⟫_𝕜 =
     ⟪(A.submatrix f f).toEuclideanLin x, y⟫_𝕜
@@ -247,18 +189,26 @@ theorem compressOperator_toEuclideanLin_eq_submatrix (A : Matrix n n 𝕜) (f : 
   have hmul : ∀ j : n, (A *ᵥ (V x).ofLp) j = ∑ i : m, A j (f i) * x i := by
     intro j
     simp only [Matrix.mulVec, dotProduct]
-    change (∑ k : n, A j k * ∑ i : m, if f i = k then x i else 0) = _
-    simp_rw [Finset.mul_sum, mul_ite, mul_zero]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    simp
+    have hfun : (fun k : n => A j k * (V x).ofLp k) =
+        Function.extend f (fun i : m => A j (f i) * x i) 0 := by
+      funext k
+      by_cases hk : ∃ i : m, f i = k
+      · rcases hk with ⟨i, rfl⟩
+        simp [V, f.injective.extend_apply]
+      · have hk' : k ∉ Set.range f := hk
+        simp [V, Function.extend_apply' _ _ _ hk']
+    rw [hfun, Finset.sum_extend_zero_of_injective _ f.injective (fun _ => Finset.mem_univ _)]
   simp only [dotProduct, Pi.star_apply, hmul]
-  change (∑ j : n, (∑ l : m, if f l = j then y l else 0) * star (∑ i : m, A j (f i) * x i)) = _
-  simp_rw [Finset.sum_mul, ite_mul, zero_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun l _ => ?_
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true, Matrix.mulVec, dotProduct,
-    Matrix.submatrix_apply]
+  have houter : (fun j : n => (V y).ofLp j * star (∑ i : m, A j (f i) * x i)) =
+      Function.extend f (fun l : m => y l * star (∑ i : m, A (f l) (f i) * x i)) 0 := by
+    funext j
+    by_cases hj : ∃ l : m, f l = j
+    · rcases hj with ⟨l, rfl⟩
+      simp [V, f.injective.extend_apply]
+    · have hj' : j ∉ Set.range f := hj
+      simp [V, Function.extend_apply' _ _ _ hj']
+  rw [houter, Finset.sum_extend_zero_of_injective _ f.injective (fun _ => Finset.mem_univ _)]
+  simp only [Matrix.mulVec, dotProduct, Matrix.submatrix_apply]
 
 /-- **Cauchy Interlacing Theorem for Principal Submatrices**
 (Horn–Johnson Theorem 4.3.28):
@@ -276,7 +226,7 @@ theorem cauchy_interlacing {A : Matrix n n 𝕜} (hA : A.IsHermitian) (f : m ↪
             have := k.isLt
             have := Fintype.card_le_of_injective f f.injective
             omega⟩ := by
-  let V := coordEmbeddingIsometry (𝕜 := 𝕜) f
+  let V : EuclideanSpace 𝕜 m →ₗᵢ[𝕜] EuclideanSpace 𝕜 n := LinearIsometry.piLpExtendByZero 2 𝕜 𝕜 f
   have hsymA := Matrix.isSymmetric_toEuclideanLin_iff.mpr hA
   have hB := hA.submatrix f
   have hsymB := Matrix.isSymmetric_toEuclideanLin_iff.mpr hB
