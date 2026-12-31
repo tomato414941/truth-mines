@@ -28,9 +28,6 @@ lemma error_le (ξ : Space d) : error μ ν ξ ≤ 2 := by
   refine (norm_sub_le ..).trans ?_
   linarith [norm_charFun_le_one (μ := μ) ξ,norm_charFun_le_one (μ := ν) ξ]
 
-@[fun_prop] lemma error_meas : Measurable (error μ ν) :=
-  (stronglyMeasurable_charFun.measurable.sub stronglyMeasurable_charFun.measurable).norm
-
 @[fun_prop] lemma error_cont : Continuous (error μ ν) :=
   (continuous_charFun.sub continuous_charFun).norm
 

@@ -35,8 +35,8 @@ lemma mixed_char (M : ℕ → Measure (Space d)) [∀ i, IsProbabilityMeasure (M
       (ENNReal.ofReal (1-t)).toReal • (1:ℂ) := by
   have := layers_prob M hq N
   simp only [charFun_apply]
-  rw [diracMixture_integral (TruthMines.Core.Analysis.FourierTransport.exp_int (layers M q N) ξ) ht,
-    layers_integral M (N := N) hq (fun i _ => TruthMines.Core.Analysis.FourierTransport.exp_int (M i) ξ)]
+  rw [diracMixture_integral ((BoundedContinuousFunction.innerProbChar ξ).integrable (layers M q N)) ht,
+    layers_integral M (N := N) hq (fun i _ => (BoundedContinuousFunction.innerProbChar ξ).integrable (M i))]
   simp only [inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
 
 omit [NeZero d] in

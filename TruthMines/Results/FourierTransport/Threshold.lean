@@ -31,7 +31,7 @@ open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing
 variable {p m q r : ℝ}
 
 lemma parameters (d : ℕ) [NeZero d] (hp : 1 ≤ p) (hq : p < q) :
-    Scaling p (loss d) q := ⟨hp,by have := NeZero.pos d; unfold loss; positivity,hq⟩
+    Scaling p (loss d) q := ⟨hp,by have := NeZero.pos d; unfold TruthMines.Core.Analysis.FourierTransport.loss; positivity,hq⟩
 
 lemma match_scale (A : Scaling p m q) (hr : 0 < r) :
     (r^Scaling.radius p m q / r)^m / r^p = 1/r^Scaling.point p m q := by

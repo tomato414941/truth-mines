@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 public import TruthMines.Core.Analysis.TransportDual.Fourier.Basic
 public import TruthMines.Core.Probability.ProbabilityMixtures
 
@@ -63,7 +62,8 @@ lemma char_join (P Q : Law d) (v ξ : Space d) :
       (charFun P.μ ξ + charFun Q.μ ξ * Complex.exp (↑⟪v,ξ⟫ * Complex.I)) / 2 := by
   change charFun (half P.μ (Q.μ.map (· + v))) ξ = _
   rw [← charFun_map_add_const,half,charFun_apply,integral_smul_measure,
-    integral_add_measure (exp_int _ _) (exp_int _ _)]
+    integral_add_measure ((BoundedContinuousFunction.innerProbChar ξ).integrable P.μ)
+      ((BoundedContinuousFunction.innerProbChar ξ).integrable (Q.μ.map (· + v)))]
   simp only [charFun_apply,ENNReal.toReal_inv,ENNReal.toReal_ofNat,Complex.real_smul]
   push_cast
   ring

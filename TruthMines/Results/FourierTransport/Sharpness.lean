@@ -19,12 +19,7 @@ namespace TruthMines.FourierTransport
 
 open TruthMines.Core.Analysis.FourierTransport
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
-open scoped InnerProductSpace
-open scoped FourierTransform SchwartzMap
-open TruthMines.CramerWold
-
-
+open TruthMines.Core.Analysis.SlicedTransport
 
 open TruthMines.Core.Analysis.FourierTransport.Sharp
 

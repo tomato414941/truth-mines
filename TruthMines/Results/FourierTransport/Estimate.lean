@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Analysis.TransportDual.Fourier.Radial
+public import TruthMines.Results.FourierTransport.Bump
 
 /-!
 # Pairing the smoothed measure with an arbitrary smooth test

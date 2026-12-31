@@ -34,12 +34,12 @@ lemma base_char (M : ℕ → Law d) (N : ℕ) (hp : 0 < p) (ht : ∀ i, t i ∈ 
   let A (i : ℕ) := diracMixture (move i (M i)).μ (t i)
   have inst (i : ℕ) : IsProbabilityMeasure (A i) := diracMixture_prob (ht i)
   simp only [charFun_apply,base]
-  rw [layers_integral A (N := N) hp (fun i _ => TruthMines.Core.Analysis.FourierTransport.exp_int (A i) ξ)]
+  rw [layers_integral A (N := N) hp (fun i _ => (BoundedContinuousFunction.innerProbChar ξ).integrable (A i))]
   simp only [inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
   congr 1
   refine sum_congr rfl fun i _ => ?_
   unfold A
-  rw [diracMixture_integral (TruthMines.Core.Analysis.FourierTransport.exp_int (move i (M i)).μ ξ) (ht i).1]
+  rw [diracMixture_integral ((BoundedContinuousFunction.innerProbChar ξ).integrable (move i (M i)).μ) (ht i).1]
   simp only [inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
 
 lemma base_diff (M P : ℕ → Law d) (N : ℕ) (hp : 0 < p) (ht : ∀ i, t i ∈ Icc (0:ℝ) 1)

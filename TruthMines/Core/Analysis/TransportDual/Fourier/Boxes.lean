@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.Analysis.TransportDual.Fourier.Blocks
-public import TruthMines.Core.Analysis.TransportDual.Fourier.Order
 
 /-!
 # Geometric separation under concatenation

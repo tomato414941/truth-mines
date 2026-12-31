@@ -48,10 +48,4 @@ def fourierDistance (p : ℝ) :=
 
 end Measures
 
-variable {d : ℕ}
-
-lemma exp_int (P : Measure (Space d)) [IsFiniteMeasure P] (ξ : Space d) :
-    Integrable (fun x => Complex.exp (↑⟪x,ξ⟫ * Complex.I)) P :=
-  Integrable.of_bound (by fun_prop) 1 (ae_of_all _ fun _ => (Complex.norm_exp_ofReal_mul_I _).le)
-
 end TruthMines.Core.Analysis.FourierTransport

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.Zolotarev.Jets
+public import TruthMines.Results.CramerWold.Smoothing
 
 /-!
 # Plancherel estimates using directional derivatives

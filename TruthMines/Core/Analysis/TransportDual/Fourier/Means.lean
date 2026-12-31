@@ -47,7 +47,8 @@ def secondSize (μ : Measure (Space d)) := 3 * ∫ x, ‖x‖ ^ (2:ℕ) ∂μ
 lemma Second.expansion (hμ : Second μ) (ξ : Space d) :
     ‖charFun μ ξ - 1 - ↑⟪ξ,∫ x, x ∂μ⟫ * Complex.I‖ ≤ secondSize μ * ‖ξ‖^2 := by
   have h := hμ.first
-  have hi := exp_int μ ξ
+  have hi : Integrable (fun x => Complex.exp (↑⟪x,ξ⟫ * Complex.I)) μ :=
+    (BoundedContinuousFunction.innerProbChar ξ).integrable μ
   have hj : Integrable (fun x => (⟪ξ,x⟫:ℂ) * Complex.I) μ :=
     ((h.const_inner (𝕜 := ℝ) ξ).ofReal).mul_const _
   rw [charFun_apply,← integral_inner (𝕜 := ℝ) h,← integral_complex_ofReal,← integral_mul_const,
@@ -103,17 +104,5 @@ lemma Uniform.same_mean {D : ℝ} (h : Uniform μ ν 2 D) (hμ : Second μ) (hν
   by_contra hn
   have hm : 0 < ‖m‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hn)
   nlinarith [mul_lt_mul_of_pos_right he (by positivity : 0 < r * ‖m‖^2)]
-
-variable {q : ℝ}
-
-lemma second_of_moment (hq : 2 < q) (hμ : Integrable (fun x => ‖x‖^q) μ) : Second μ := by
-  refine Integrable.mono' ((integrable_const (1:ℝ)).add hμ) (by fun_prop)
-    (ae_of_all _ fun x => ?_)
-  change ‖‖x‖^2‖ ≤ 1 + ‖x‖^q
-  rw [Real.norm_of_nonneg (by positivity),← Real.rpow_two]
-  rcases le_total ‖x‖ 1 with hx|hx
-  · exact (Real.rpow_le_one (norm_nonneg _) hx (by norm_num)).trans
-      (le_add_of_nonneg_right (by positivity))
-  exact (Real.rpow_le_rpow_of_exponent_le hx hq.le).trans (le_add_of_nonneg_left zero_le_one)
 
 end TruthMines.Core.Analysis.FourierTransport

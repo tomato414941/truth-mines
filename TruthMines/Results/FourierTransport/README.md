@@ -29,7 +29,7 @@ $$
 \le D|\xi|^p\quad\text{for all }\xi,
 $$
 
-where $g$ is Haar uniform on the orthogonal group. This is [`Angular`](../../Core/Analysis/TransportDual/Fourier/Order.lean). A pointwise bound $d_p\le D$ (`Uniform`) suffices. For arbitrary measures the supremum can be infinite. We use the real-valued `fourierDistance` only with a proof of a finite uniform bound. [Means](../../Core/Analysis/TransportDual/Fourier/Means.lean) proves both implications between existence of that bound at order two and equality of barycentres under finite second moments.
+where $g$ is Haar uniform on the orthogonal group. This is [`Angular`](../../Core/Analysis/TransportDual/Fourier/Basic.lean). A pointwise bound $d_p\le D$ (`Uniform`) suffices. For arbitrary measures the supremum can be infinite. We use the real-valued `fourierDistance` only with a proof of a finite uniform bound. [Means](../../Core/Analysis/TransportDual/Fourier/Means.lean) proves both implications between existence of that bound at order two and equality of barycentres under finite second moments.
 
 [`comparison`](Comparison.lean) constructs **one** probability coupling $\eta$ with both estimates below. Write $Z=|x-y|$.
 

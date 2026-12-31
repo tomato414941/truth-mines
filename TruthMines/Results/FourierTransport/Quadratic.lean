@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.FourierTransport.Statement
 public import TruthMines.Core.Analysis.TransportDual.Fourier.Means
 public import TruthMines.Results.FourierTransport.Comparison
+import Mathlib.MeasureTheory.Function.L1Space.Integrable
 
 /-!
 # Quadratic transport from the Fourier metric
@@ -43,7 +44,15 @@ theorem quadratic (d : ℕ) [NeZero d] (hq : 2 < q) :
   obtain ⟨C,hC,h⟩ := same_order d (by norm_num) hq
   refine ⟨C,hC,?_⟩
   intro μ ν _ _ M hμ hν hM hN he
-  have hf := common_mean (second_of_moment hq hμ) (second_of_moment hq hν) he
+  have hsμ : Second μ := by
+    simpa only [Second,Real.rpow_two] using
+      (integrable_norm_rpow_of_le (f := fun x : Space d => x) (by fun_prop)
+        (by norm_num : (0:ℝ) ≤ 2) (by linarith : 0 ≤ q) hq.le hμ)
+  have hsν : Second ν := by
+    simpa only [Second,Real.rpow_two] using
+      (integrable_norm_rpow_of_le (f := fun x : Space d => x) (by fun_prop)
+        (by norm_num : (0:ℝ) ≤ 2) (by linarith : 0 ≤ q) hq.le hν)
+  have hf := common_mean hsμ hsν he
   have hq' : 0 < q := by linarith
   simpa only [Real.rpow_two,show (2:ℝ)*2 = 4 by norm_num] using
     h (Tails.of_moment hq' hμ hM) (Tails.of_moment hq' hν hN) hf.optimal.angular

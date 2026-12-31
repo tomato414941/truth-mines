@@ -21,7 +21,7 @@ namespace TruthMines.Core.Analysis.FourierTransport
 
 namespace Sharp
 
-variable {d : ℕ} {h p D : ℝ} {U : Pair d}
+variable {d : ℕ} {h : ℝ} {U : Pair d}
   {η : Measure (Space d × Space d)}
 
 lemma Placed.ae (hu : Placed U h) (hl : η.fst = U.l.μ) (hr : η.snd = U.r.μ) :

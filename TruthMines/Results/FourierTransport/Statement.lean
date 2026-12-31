@@ -9,7 +9,7 @@ public import TruthMines.Core.Analysis.TransportDual.Fourier.Basic
 # Statement: Sharp recovery of transport from Fourier distance
 
 Specification for `quadratic`, `comparison`, `same_order`, `sharp_examples`,
-and `quadratic_lower`, along with shared Fourier-discrepancy definitions.
+and `quadratic_lower`, using the shared Core Fourier-discrepancy definitions.
 -/
 
 @[expose] public section
