@@ -5,6 +5,7 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic.Positivity
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Geometric tails at sampled exponential precision

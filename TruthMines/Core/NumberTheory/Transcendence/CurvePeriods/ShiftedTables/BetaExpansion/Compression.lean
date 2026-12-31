@@ -28,7 +28,7 @@ abbrev Pair (B : ℕ) := Fin (B+2) × Fin (B+2)
 abbrev Key (d : ℕ → ℤ) (B : ℕ) :=
   Pair B ⊕ Pair B ⊕ (Fin (B+2) × Set.range d)
 
-/-- Prefix update from one marked position to the first mark at least n steps ahead. -/
+/-- Prefix update to an eligible marked position within the specified length bounds. -/
 def Updates {T : Type} (α : K) (f : ℤ → K) (d : ℕ → ℤ) (B n : ℕ) (z : T → K)
     (P : ℕ → Prop) : Prop :=
   ∀ i, P i → ∃ (c e g : T) (v u : ℕ),
