@@ -83,13 +83,15 @@ def negLaplacianOp (n : ℕ) : DivergenceEllipticOp n where
   b := fun _ _ => 0
   c := fun _ => 0
 
-/-- Pointwise uniform ellipticity on `U` with ellipticity constant `θ > 0` (Evans §6.1.1 eq. (5)). -/
+/-- Pointwise uniform ellipticity on `U` with ellipticity constant `θ > 0` (a pointwise-on-`U`
+strengthening of the a.e. condition in Evans §6.1.1 eq. (5)). -/
 def IsUniformlyEllipticOn (L : DivergenceEllipticOp n)
     (U : Set (EuclideanSpace ℝ (Fin n))) (θ : ℝ) : Prop :=
   0 < θ ∧ ∀ x ∈ U, ∀ ξ : Fin n → ℝ,
     θ * ∑ i : Fin n, (ξ i) ^ 2 ≤ ∑ i : Fin n, ∑ j : Fin n, L.a x i j * ξ i * ξ j
 
-/-- Measurability and pointwise uniform coefficient bounds on `U`. -/
+/-- Measurability and pointwise uniform coefficient bounds on `U` (stronger than the a.e. `L^∞`
+bounds in Evans §6.1.1). -/
 def IsBoundedCoeffsOn (L : DivergenceEllipticOp n)
     (U : Set (EuclideanSpace ℝ (Fin n))) (Λ B₀ C₀ : ℝ) : Prop :=
   0 ≤ Λ ∧ 0 ≤ B₀ ∧ 0 ≤ C₀ ∧
@@ -186,11 +188,15 @@ def bilinearFormOn (L : DivergenceEllipticOp n) (U : Set (EuclideanSpace ℝ (Fi
     (v : EuclideanSpace ℝ (Fin n) → ℝ) (gv : Fin n → EuclideanSpace ℝ (Fin n) → ℝ) : ℝ :=
   ∫ x in U, L.bilinearIntegrand u gu v gv x
 
-/-- Weak solution predicate with an explicit `L²(U)` weak gradient `gu`. -/
+/-- Weak solution predicate with an explicit `L²(U)` weak gradient `gu`, requiring integrability
+of both sides of the weak identity against every smooth compactly supported test function `φ`
+on `U` (preventing vacuous satisfaction via `integral_undef = 0`). -/
 def IsWeakSolutionWithGradOn (L : DivergenceEllipticOp n) (U : Set (EuclideanSpace ℝ (Fin n)))
     (f u : EuclideanSpace ℝ (Fin n) → ℝ) (gu : Fin n → EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   HasH1GradOn U u gu ∧
   ∀ φ, IsSmoothTestOn U φ →
+    Integrable (L.bilinearIntegrand u gu φ (fun j => partialDeriv j φ)) (volume.restrict U) ∧
+    Integrable (fun x => f x * φ x) (volume.restrict U) ∧
     L.bilinearFormOn U u gu φ (fun j => partialDeriv j φ) = ∫ x in U, f x * φ x
 
 /-- Weak solution predicate `L u = f` on `U` (Evans §6.1.1 / §6.2.1). -/
@@ -746,7 +752,7 @@ theorem IsWeakSolutionWithGradOn.toH1BilinForm_eq_of_mem_H1Zero {L : DivergenceE
         (hφ.memLp_restrict 2).coeFn_toLp
       have ht_grad : ∀ j, (ambientGrad (testToH1 U hφ).1 j : EuclideanSpace ℝ (Fin n) → ℝ) =ᵐ[volume.restrict U]
           partialDeriv j φ := fun j => (hφ.memLp_partialDeriv_restrict j 2).coeFn_toLp
-      rw [L.bilinearFormOn_congr hmk_val hmk_grad ht_val ht_grad, hsol.2 φ hφ, L2.inner_def]
+      rw [L.bilinearFormOn_congr hmk_val hmk_grad ht_val ht_grad, (hsol.2 φ hφ).2.2, L2.inner_def]
       refine integral_congr_ae ?_
       filter_upwards [hf.coeFn_toLp, ht_val] with x hfx hφx
       simp [RCLike.inner_apply, hfx, hφx, mul_comm]
@@ -836,7 +842,15 @@ theorem IsWeakSolutionWithGradOn.toPrincipalPart {L : DivergenceEllipticOp n}
     integrable_mul_bounded hU hmc hc hsol.1.1 (hφ.memLp_restrict 2)
   have hfφ : Integrable (fun x => f x * φ x) (volume.restrict U) :=
     hf.integrable_mul (hφ.memLp_restrict 2)
-  have hweak := hsol.2 φ hφ
+  have hweak := (hsol.2 φ hφ).2.2
+  have hrhs_fun : (fun x => (f x - (∑ i : Fin n, L.b x i * gu i x) - L.c x * u x) * φ x) =
+      fun x => (f x * φ x - (∑ i : Fin n, L.b x i * gu i x * φ x)) - L.c x * u x * φ x := by
+    ext x
+    rw [sub_mul, sub_mul, Finset.sum_mul]
+  have hf2 : Integrable (fun x => f x * φ x - ∑ i : Fin n, L.b x i * gu i x * φ x)
+      (volume.restrict U) := hfφ.sub h2
+  refine ⟨by convert h1 using 1; ext x; simp [bilinearIntegrand, principalPart],
+    by rw [hrhs_fun]; exact hf2.sub h3, ?_⟩
   unfold bilinearFormOn bilinearIntegrand at hweak ⊢
   dsimp only at hweak ⊢
   simp only [principalPart, zero_mul, Finset.sum_const_zero, add_zero]
@@ -844,12 +858,6 @@ theorem IsWeakSolutionWithGradOn.toPrincipalPart {L : DivergenceEllipticOp n}
       (∑ i : Fin n, ∑ j : Fin n, L.a x i j * gu i x * partialDeriv j φ x) +
       (∑ i : Fin n, L.b x i * gu i x * φ x)) (volume.restrict U) := h1.add h2
   rw [integral_add h12 h3, integral_add h1 h2] at hweak
-  have hrhs_fun : (fun x => (f x - (∑ i : Fin n, L.b x i * gu i x) - L.c x * u x) * φ x) =
-      fun x => (f x * φ x - (∑ i : Fin n, L.b x i * gu i x * φ x)) - L.c x * u x * φ x := by
-    ext x
-    rw [sub_mul, sub_mul, Finset.sum_mul]
-  have hf2 : Integrable (fun x => f x * φ x - ∑ i : Fin n, L.b x i * gu i x * φ x)
-      (volume.restrict U) := hfφ.sub h2
   rw [hrhs_fun, integral_sub hf2 h3, integral_sub hfφ h2]
   linarith
 
@@ -1096,6 +1104,10 @@ private lemma isWeakSolutionOn_of_toH1ZeroBilinForm_eq {L : DivergenceEllipticOp
   refine ⟨fun k => ambientGrad u.1 k,
     ⟨Lp.memLp (ambientVal u.1), fun k => ⟨Lp.memLp (ambientGrad u.1 k), hu_h1 k⟩⟩,
     fun φ hφ => ?_⟩
+  refine ⟨L.integrable_bilinearIntegrand hU hbd (Lp.memLp (ambientVal u.1))
+      (fun i => Lp.memLp (ambientGrad u.1 i)) (hφ.memLp_restrict 2)
+      (fun j => hφ.memLp_partialDeriv_restrict j 2),
+    hf.integrable_mul (hφ.memLp_restrict 2), ?_⟩
   let φz : H1ZeroSpace U := ⟨(testToH1 U hφ).1, testToH1_mem_H1ZeroSubmodule U hφ⟩
   have hv := hu φz
   rw [toH1ZeroBilinForm_apply] at hv

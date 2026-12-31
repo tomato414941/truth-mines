@@ -23,14 +23,18 @@ elliptic divergence-form partial differential equations on arbitrary open sets
   `IsCompact.exists_cthickening_subset_open`), convolution differentiation
   (`HasCompactSupport.hasFDerivAt_convolution_left`), the fundamental lemma of the calculus of
   variations (`IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero`), distributional derivatives
-  (`Mathlib.Analysis.Distribution.Distribution`: `lineDerivCLM`, `ofFun`), and weak-* compactness
-  (`WeakDual.isCompact_closedBall`), but does not contain the `L²`-based Sobolev Hilbert spaces
-  `H¹(U)` and `H¹₀(U)`, divergence-form elliptic operators, Gårding/Poincaré energy estimates,
-  Caccioppoli inequalities, Nirenberg difference quotients, or interior `H²` elliptic regularity.
+  (`Mathlib.Analysis.Distribution.Distribution`: `lineDerivCLM`, `ofFun`), global Schwartz/Sobolev
+  predicates (`Mathlib.Analysis.Distribution.Sobolev`: `MemSobolev`), and weak-* compactness
+  (`WeakDual.isCompact_closedBall`), but does not contain the `L²`-based domain Sobolev Hilbert
+  spaces `H¹(U)` and `H¹₀(U)` on arbitrary open sets `U`, divergence-form elliptic operators,
+  Gårding/Poincaré energy estimates, Caccioppoli inequalities, Nirenberg difference quotients, or
+  interior `H²` elliptic regularity.
 * **`TruthMines/Core/Analysis/`**: `EllipticPDE/` formalizes classical Chapter 3 maximum principles
-  and the Hopf lemma for non-divergence-form operators, and `HyperbolicPDE/CauchyEuclidean.lean`
-  defines an `energyDomain` for hyperbolic evolution; neither overlaps with this package's weak
-  divergence-form $L^2$ energy and interior $H^2$ elliptic regularity theory.
+  and the Hopf lemma for non-divergence-form operators, and `HyperbolicPDE/`
+  (`CauchyEuclidean.lean`, `EuclideanSobolevGraph.lean`) provides global Euclidean Sobolev graphs
+  and `energyDomain` for hyperbolic evolution; neither provides domain `H¹(U)`/`H¹₀(U)` spaces on
+  arbitrary open `U` or overlaps with this package's weak divergence-form $L^2$ energy and interior
+  $H^2$ elliptic regularity theory.
 * **Mathlib reuse**: Unique weak solvability in `H¹₀(U)` applies Mathlib's
   `IsCoercive.continuousLinearEquivOfBilin` directly; weak-derivative uniqueness applies
   `IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero`; smooth cutoffs and intermediate open sets
@@ -38,9 +42,11 @@ elliptic divergence-form partial differential equations on arbitrary open sets
   `IsCompact.exists_cthickening_subset_open`; mollifier differentiation uses
   `HasCompactSupport.hasFDerivAt_convolution_left`; and weak compactness in `L²(V)` applies
   `WeakDual.isCompact_closedBall` and `InnerProductSpace.toDual` directly.
-* **Full generality**: Every definition and theorem works for arbitrary dimension `n : ℕ` (including
-  `n = 0` where applicable) and arbitrary open sets `U ⊆ EuclideanSpace ℝ (Fin n)` (unbounded,
-  non-convex, disconnected, or empty).
+* **Full generality**: The Sobolev spaces, divergence-form operators, Caccioppoli inequalities,
+  difference-quotient bounds, shifted Lax–Milgram existence, and interior `H²` regularity theorems
+  work for arbitrary dimension `n : ℕ` and arbitrary open sets `U ⊆ EuclideanSpace ℝ (Fin n)`
+  (unbounded, non-convex, disconnected, or empty); bounded-domain Poincaré/Dirichlet theorems
+  require `[NeZero n]` and bounded `U`, and the Liouville consequences specialize to `U = Set.univ`.
 
 ## Module Overview and Theorem Table
 

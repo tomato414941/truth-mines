@@ -1019,8 +1019,9 @@ private lemma isWeakSolutionWithGradOn_mono_open
     · simp [hxW, hWU hxW]
     · have hφ0 : φ x = 0 := image_eq_zero_of_notMem_tsupport fun hm => hxW (hφ.2.2 hm)
       by_cases hxU : x ∈ U <;> simp [hxW, hxU, hφ0]
-  rw [hL, hR]
-  exact hsol.2 φ hφU
+  exact ⟨(hsol.2 φ hφU).1.mono_measure (Measure.restrict_mono hWU le_rfl),
+    (hsol.2 φ hφU).2.1.mono_measure (Measure.restrict_mono hWU le_rfl),
+    by rw [hL, hR]; exact (hsol.2 φ hφU).2.2⟩
 
 /-- **Interior `H²` Elliptic Regularity for Lipschitz Principal Coefficients**
 (special case of Gilbarg–Trudinger, *Elliptic Partial Differential Equations of Second Order*, §8.3, Theorem 8.8, for uniformly elliptic operators with uniformly Lipschitz principal coefficients and bounded lower-order coefficients `(b, c)`):
@@ -1053,16 +1054,8 @@ theorem DivergenceEllipticOp.interior_H2_regularity_of_lipschitz
   obtain ⟨δ, hδ_pos, hηδ⟩ :=
     exists_pos_closedBall_subset_of_isCompact_subset_isOpen hη_test.2.1 hW_open hη_test.2.2
   have hWU_sub : W ⊆ U := subset_trans subset_closure hWU
-  have hellW : L.IsUniformlyEllipticOn W θ :=
-    ⟨hell.1, fun x hx => hell.2 x (hWU_sub hx)⟩
-  have hbdW : L.IsBoundedCoeffsOn W Λ B₀ C₀ :=
-    ⟨hbd.1, hbd.2.1, hbd.2.2.1,
-      fun i j => (hbd.2.2.2.1 i j).mono_measure (Measure.restrict_mono hWU_sub le_rfl),
-      fun i => (hbd.2.2.2.2.1 i).mono_measure (Measure.restrict_mono hWU_sub le_rfl),
-      hbd.2.2.2.2.2.1.mono_measure (Measure.restrict_mono hWU_sub le_rfl),
-      fun x hx => hbd.2.2.2.2.2.2.1 x (hWU_sub hx),
-      fun x hx => hbd.2.2.2.2.2.2.2.1 x (hWU_sub hx),
-      fun x hx => hbd.2.2.2.2.2.2.2.2 x (hWU_sub hx)⟩
+  have hellW : L.IsUniformlyEllipticOn W θ := hell.mono hWU_sub
+  have hbdW : L.IsBoundedCoeffsOn W Λ B₀ C₀ := hbd.mono hWU_sub
   have hLipW : ∀ x ∈ tsupport η, ∀ y ∈ closedBall x δ, ∀ i j : Fin n,
       |L.a y i j - L.a x i j| ≤ M * ‖y - x‖ := fun x hx y hy i j =>
     hLip x (hWU_sub (hη_test.2.2 hx)) y (hWU_sub (hηδ x hx hy)) i j
@@ -1152,16 +1145,8 @@ theorem DivergenceEllipticOp.interior_H2_regularity_evans
   have hηδ : ∀ x ∈ tsupport η, closedBall x δ ⊆ W := fun x hx z hz =>
     hη2δ x hx (by rw [mem_closedBall] at hz ⊢; linarith)
   have hWU_sub : W ⊆ U := subset_trans subset_closure hWU
-  have hellW : L.IsUniformlyEllipticOn W θ :=
-    ⟨hell.1, fun x hx => hell.2 x (hWU_sub hx)⟩
-  have hbdW : L.IsBoundedCoeffsOn W Λ B₀ C₀ :=
-    ⟨hbd.1, hbd.2.1, hbd.2.2.1,
-      fun i j => (hbd.2.2.2.1 i j).mono_measure (Measure.restrict_mono hWU_sub le_rfl),
-      fun i => (hbd.2.2.2.2.1 i).mono_measure (Measure.restrict_mono hWU_sub le_rfl),
-      hbd.2.2.2.2.2.1.mono_measure (Measure.restrict_mono hWU_sub le_rfl),
-      fun x hx => hbd.2.2.2.2.2.2.1 x (hWU_sub hx),
-      fun x hx => hbd.2.2.2.2.2.2.2.1 x (hWU_sub hx),
-      fun x hx => hbd.2.2.2.2.2.2.2.2 x (hWU_sub hx)⟩
+  have hellW : L.IsUniformlyEllipticOn W θ := hell.mono hWU_sub
+  have hbdW : L.IsBoundedCoeffsOn W Λ B₀ C₀ := hbd.mono hWU_sub
   have haC1W : ∀ i j : Fin n, ContDiffOn ℝ 1 (fun x => L.a x i j) W := fun i j =>
     (haC1 i j).mono hWU_sub
   obtain ⟨M, hM_nn, hLipW⟩ :=
