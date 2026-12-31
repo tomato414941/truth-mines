@@ -13,6 +13,7 @@ public import TruthMines.Core.Combinatorics.MaxFlowMinCut.KonigEgervary
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Image
 import Mathlib.Data.Fintype.Card
+import Mathlib.Order.Height
 import Mathlib.Logic.Relation
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.Linarith
@@ -376,54 +377,55 @@ section Mirsky
 
 variable {α : Type*} [PartialOrder α]
 
-/-- The finite set of chains in `α` whose elements are all `≤ x`. -/
-noncomputable def chainsEndingAt [Fintype α] (x : α) : Finset (Finset α) :=
-  Finset.univ.powerset.filter fun c => IsChain (· ≤ ·) (c : Set α) ∧ ∀ y ∈ c, y ≤ x
+/-- Finite `ℕ`-valued specialization of Mathlib's `Set.chainHeight` on `Set.Iic x`. -/
+private noncomputable def elemHeight [Fintype α] (x : α) : ℕ :=
+  ((Set.Iic x).chainHeight (· ≤ ·)).toNat
 
-private theorem singleton_mem_chainsEndingAt [Fintype α] (x : α) :
-    ({x} : Finset α) ∈ chainsEndingAt x := by
-  simp only [chainsEndingAt, Finset.mem_filter, Finset.mem_powerset, Finset.subset_univ, true_and]
-  refine ⟨?_, by simp⟩
-  simp
+private theorem elemHeight_cast [Fintype α] (x : α) :
+    (elemHeight x : ℕ∞) = (Set.Iic x).chainHeight (· ≤ ·) :=
+  ENat.coe_toNat (Set.chainHeight_ne_top_of_finite (Set.Iic x) (· ≤ ·) (Set.toFinite _))
 
-/-- Height of an element `x` in a finite partial order: maximum cardinality of a chain bounded
-above by `x`. -/
-noncomputable def chainHeight [Fintype α] (x : α) : ℕ :=
-  (chainsEndingAt x).sup Finset.card
+private theorem one_le_elemHeight [Fintype α] (x : α) : 1 ≤ elemHeight x := by
+  have h1 : (1 : ℕ∞) ≤ (Set.Iic x).chainHeight (· ≤ ·) :=
+    (Set.one_le_chainHeight_iff (Set.Iic x) (· ≤ ·)).mpr ⟨x, le_rfl⟩
+  rw [← elemHeight_cast x] at h1
+  exact_mod_cast h1
 
-theorem one_le_chainHeight [Fintype α] (x : α) : 1 ≤ chainHeight x := by
-  have hmem := singleton_mem_chainsEndingAt x
-  have hle : ({x} : Finset α).card ≤ chainHeight x := Finset.le_sup (f := Finset.card) hmem
-  simpa using hle
+private theorem exists_chain_card_eq_elemHeight [Fintype α] (x : α) :
+    ∃ c : Finset α, IsChain (· ≤ ·) (c : Set α) ∧ (∀ y ∈ c, y ≤ x) ∧ c.card = elemHeight x := by
+  obtain ⟨t, ht_sub, ht_card, ht_chain⟩ :=
+    Set.exists_eq_chainHeight_of_finite (Set.Iic x) (· ≤ ·) (Set.toFinite _)
+  have hfin : t.Finite := Set.toFinite t
+  refine ⟨hfin.toFinset, ?_, ?_, ?_⟩
+  · simpa [Set.Finite.coe_toFinset] using ht_chain
+  · intro y hy
+    exact ht_sub (hfin.mem_toFinset.mp hy)
+  · have he : (hfin.toFinset.card : ℕ∞) = (elemHeight x : ℕ∞) := by
+      rw [← Set.encard_coe_eq_coe_finsetCard, hfin.coe_toFinset, ht_card, elemHeight_cast]
+    exact Nat.cast_inj.mp he
 
-theorem exists_chain_card_eq_chainHeight [Fintype α] (x : α) :
-    ∃ c : Finset α, IsChain (· ≤ ·) (c : Set α) ∧ (∀ y ∈ c, y ≤ x) ∧ c.card = chainHeight x := by
-  obtain ⟨c, hc_mem, hc_eq⟩ := Finset.exists_mem_eq_sup (chainsEndingAt x)
-    ⟨{x}, singleton_mem_chainsEndingAt x⟩ Finset.card
-  rcases (Finset.mem_filter.mp hc_mem).2 with ⟨hchain, hle⟩
-  exact ⟨c, hchain, hle, hc_eq.symm⟩
-
-theorem chainHeight_strictMono [Fintype α] : StrictMono (chainHeight (α := α)) := by
+private theorem elemHeight_strictMono [Fintype α] : StrictMono (elemHeight (α := α)) := by
   intro x y hxy
-  obtain ⟨c, hchain, hle, hcard⟩ := exists_chain_card_eq_chainHeight x
+  obtain ⟨c, hchain, hle, hcard⟩ := exists_chain_card_eq_elemHeight x
   have hy_not_mem : y ∉ c := fun hy => not_lt_of_ge (hle y hy) hxy
-  have hmem : insert y c ∈ chainsEndingAt y := by
-    simp only [chainsEndingAt, Finset.mem_filter, Finset.mem_powerset, Finset.subset_univ,
-      true_and]
-    refine ⟨?_, ?_⟩
-    · intro u hu v hv huv
-      simp only [Finset.coe_insert, Set.mem_insert_iff] at hu hv
-      rcases hu with rfl | hu <;> rcases hv with rfl | hv
-      · exact absurd rfl huv
-      · exact Or.inr ((hle v hv).trans (le_of_lt hxy))
-      · exact Or.inl ((hle u hu).trans (le_of_lt hxy))
-      · exact hchain hu hv huv
-    · intro z hz
-      rcases Finset.mem_insert.mp hz with rfl | hz
-      · exact le_rfl
-      · exact (hle z hz).trans (le_of_lt hxy)
-  have hle_sup : (insert y c).card ≤ chainHeight y := Finset.le_sup (f := Finset.card) hmem
-  rw [Finset.card_insert_of_notMem hy_not_mem, hcard] at hle_sup
+  have hchain' : IsChain (· ≤ ·) ((insert y c : Finset α) : Set α) := by
+    intro u hu v hv huv
+    simp only [Finset.coe_insert, Set.mem_insert_iff] at hu hv
+    rcases hu with rfl | hu <;> rcases hv with rfl | hv
+    · exact absurd rfl huv
+    · exact Or.inr ((hle v hv).trans (le_of_lt hxy))
+    · exact Or.inl ((hle u hu).trans (le_of_lt hxy))
+    · exact hchain hu hv huv
+  have hsub' : ((insert y c : Finset α) : Set α) ⊆ Set.Iic y := by
+    intro z hz
+    rcases Finset.mem_insert.mp (Finset.mem_coe.mp hz) with rfl | hz
+    · exact le_rfl
+    · exact (hle z hz).trans (le_of_lt hxy)
+  have hle_enat : (((insert y c).card : ℕ) : ℕ∞) ≤ (elemHeight y : ℕ∞) := by
+    rw [← Set.encard_coe_eq_coe_finsetCard, elemHeight_cast]
+    exact Set.encard_le_chainHeight_of_isChain (Set.Iic y) _ hsub' hchain'
+  have hle_nat : (insert y c).card ≤ elemHeight y := Nat.cast_le.mp hle_enat
+  rw [Finset.card_insert_of_notMem hy_not_mem, hcard] at hle_nat
   omega
 
 /-- **Mirsky's Theorem** (Mirsky 1971; Schrijver 2003, Chapter 14, §14.1): every finite partial order
@@ -438,28 +440,28 @@ theorem mirsky [Fintype α] [DecidableEq α] :
       𝒜.biUnion id = Finset.univ ∧
       K.card = 𝒜.card := by
   by_cases hempty : (Finset.univ : Finset α).Nonempty
-  · let H : ℕ := (Finset.univ : Finset α).sup chainHeight
-    obtain ⟨x₀, _, hx₀⟩ := Finset.exists_mem_eq_sup Finset.univ hempty chainHeight
-    obtain ⟨K, hK_chain, _, hK_card⟩ := exists_chain_card_eq_chainHeight x₀
+  · let H : ℕ := (Finset.univ : Finset α).sup elemHeight
+    obtain ⟨x₀, _, hx₀⟩ := Finset.exists_mem_eq_sup Finset.univ hempty elemHeight
+    obtain ⟨K, hK_chain, _, hK_card⟩ := exists_chain_card_eq_elemHeight x₀
     have hKH : K.card = H := by rw [hK_card, ← hx₀]
-    have hK_inj : Set.InjOn chainHeight (K : Set α) := by
+    have hK_inj : Set.InjOn elemHeight (K : Set α) := by
       intro u hu v hv heq
       by_contra hne
       rcases hK_chain hu hv hne with hle | hle
-      · exact absurd heq (ne_of_lt (chainHeight_strictMono (lt_of_le_of_ne hle hne)))
-      · exact absurd heq (ne_of_gt (chainHeight_strictMono (lt_of_le_of_ne hle (Ne.symm hne))))
-    have hK_sub : K.image chainHeight ⊆ Finset.Icc 1 H := by
+      · exact absurd heq (ne_of_lt (elemHeight_strictMono (lt_of_le_of_ne hle hne)))
+      · exact absurd heq (ne_of_gt (elemHeight_strictMono (lt_of_le_of_ne hle (Ne.symm hne))))
+    have hK_sub : K.image elemHeight ⊆ Finset.Icc 1 H := by
       intro k hk
       rcases Finset.mem_image.mp hk with ⟨x, _, rfl⟩
-      exact Finset.mem_Icc.mpr ⟨one_le_chainHeight x, Finset.le_sup (Finset.mem_univ x)⟩
-    have hK_img_eq : K.image chainHeight = Finset.Icc 1 H := by
+      exact Finset.mem_Icc.mpr ⟨one_le_elemHeight x, Finset.le_sup (Finset.mem_univ x)⟩
+    have hK_img_eq : K.image elemHeight = Finset.Icc 1 H := by
       apply Finset.eq_of_subset_of_card_le hK_sub
       rw [Finset.card_image_of_injOn hK_inj, hKH, Nat.card_Icc]
       have hH_pos : 1 ≤ H := by
         rcases hempty with ⟨x, _⟩
-        exact (one_le_chainHeight x).trans (Finset.le_sup (Finset.mem_univ x))
+        exact (one_le_elemHeight x).trans (Finset.le_sup (Finset.mem_univ x))
       omega
-    let level : ℕ → Finset α := fun k => Finset.univ.filter fun x => chainHeight x = k
+    let level : ℕ → Finset α := fun k => Finset.univ.filter fun x => elemHeight x = k
     let 𝒜 : Finset (Finset α) := (Finset.Icc 1 H).image level
     have hlevel_ne : ∀ k ∈ Finset.Icc 1 H, (level k).Nonempty := by
       intro k hk
@@ -476,9 +478,9 @@ theorem mirsky [Fintype α] [DecidableEq α] :
       rcases Finset.mem_image.mp ha with ⟨k, _, rfl⟩
       intro x hx y hy hne hle
       have hlt : x < y := lt_of_le_of_ne hle hne
-      have h1 : chainHeight x = k := (Finset.mem_filter.mp (Finset.mem_coe.mp hx)).2
-      have h2 : chainHeight y = k := (Finset.mem_filter.mp (Finset.mem_coe.mp hy)).2
-      exact absurd (h1.trans h2.symm) (ne_of_lt (chainHeight_strictMono hlt))
+      have h1 : elemHeight x = k := (Finset.mem_filter.mp (Finset.mem_coe.mp hx)).2
+      have h2 : elemHeight y = k := (Finset.mem_filter.mp (Finset.mem_coe.mp hy)).2
+      exact absurd (h1.trans h2.symm) (ne_of_lt (elemHeight_strictMono hlt))
     · intro a ha
       rcases Finset.mem_image.mp ha with ⟨k, hk, rfl⟩
       exact hlevel_ne k hk
@@ -493,15 +495,15 @@ theorem mirsky [Fintype α] [DecidableEq α] :
       exact hne (congrArg level heq)
     · ext x
       simp only [𝒜, Finset.mem_biUnion, id_eq, Finset.mem_image, Finset.mem_univ, iff_true]
-      refine ⟨level (chainHeight x),
-        ⟨chainHeight x, Finset.mem_Icc.mpr ⟨one_le_chainHeight x,
+      refine ⟨level (elemHeight x),
+        ⟨elemHeight x, Finset.mem_Icc.mpr ⟨one_le_elemHeight x,
           Finset.le_sup (Finset.mem_univ x)⟩, rfl⟩,
         Finset.mem_filter.mpr ⟨Finset.mem_univ x, rfl⟩⟩
     · dsimp only [𝒜]
       rw [Finset.card_image_of_injOn hlevel_inj, hKH, Nat.card_Icc]
       have hH_pos : 1 ≤ H := by
         rcases hempty with ⟨x, _⟩
-        exact (one_le_chainHeight x).trans (Finset.le_sup (Finset.mem_univ x))
+        exact (one_le_elemHeight x).trans (Finset.le_sup (Finset.mem_univ x))
       omega
   · rw [Finset.not_nonempty_iff_eq_empty] at hempty
     refine ⟨∅, ∅, by simp, by simp, by simp, by simp, ?_, rfl⟩

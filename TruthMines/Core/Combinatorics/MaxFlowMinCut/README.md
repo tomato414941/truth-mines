@@ -47,10 +47,10 @@ infrastructure:
 
 | Module | Contents |
 |---|---|
-| `Network.lean` | `FlowNetwork`, `Flow`, `STCut`, flow-cut identity (`flowValue_eq_cut_netFlow`), weak duality (`flowValue_le_cutCapacity`), complementary slackness (`flowValue_eq_cutCapacity_iff`), residual capacities and arcs (`resCap`, `resEdge`), bounded-length reachability (`ReachIn`, `Reachable`), simple augmenting paths (`AugmentingPath`, `augment`), and the augmenting-path optimality criterion (`isMaximum_iff_not_hasAugmentingPath`, `isMaximum_iff_exists_cut_eq`). |
-| `MaxFlowMinCut.lean` | Residual distance (`resDist`), Edmonds–Karp distance monotonicity (`edmondsKarp_resDist_mono`), strict decrease of `shortestPathArcs` (`edmondsKarp_shortestPathArcs_ssubset`), `edmonds_karp_termination`, the real-valued `maxFlow_minCut` theorem, the `maxFlow_minCut_integral` integrality theorem, and `sSup_flowValue_eq_sInf_cutCapacity`. |
+| `Network.lean` | `FlowNetwork`, `Flow`, `STCut`, flow-cut identity (`flowValue_eq_cut_netFlow`), weak duality (`flowValue_le_cutCapacity`), complementary slackness (`flowValue_eq_cutCapacity_iff`), residual capacities and arcs (`resCap`, `resEdge`), bounded-length reachability (`ReachIn`, bridged to Mathlib's `Relation.ReflTransGen`), simple augmenting paths (`AugmentingPath`, `augment`), and the augmenting-path optimality criterion (`isMaximum_iff_not_hasAugmentingPath`, `isMaximum_iff_exists_cut_eq`). |
+| `MaxFlowMinCut.lean` | Residual distance (`resDist`), Edmonds–Karp distance monotonicity (`edmondsKarp_resDist_mono`), strict decrease of `shortestPathArcs` (`edmondsKarp_shortestPathArcs_ssubset`), `edmondsKarpSteps_le`, `edmonds_karp_termination`, the real-valued `maxFlow_minCut` theorem, the `maxFlow_minCut_integral` integrality theorem, and `sSup_flowValue_eq_sInf_cutCapacity`. |
 | `KonigEgervary.lean` | Weak duality and König–Egerváry duality for finite bipartite relations (`IsBipartiteMatching`, `IsBipartiteVertexCover`, `konig_egervary_rel`) derived from `maxFlow_minCut_integral`, plus full integration with Mathlib's `SimpleGraph` API (`subgraph_isMatching_encard_le_isVertexCover`, `konig_egervary_simpleGraph`, `konig_egervary_vertexCoverNum`, `iSup_isMatching_encard_eq_vertexCoverNum`). |
-| `DilworthMirsky.lean` | Weak dualities (`card_antichain_le_card_chainCover`, `card_chain_le_card_antichainCover`), Dilworth's theorem (`dilworth`, `dilworth_finset`) via Fulkerson's reduction to `konig_egervary_rel`, Mirsky's dual theorem (`mirsky`, `mirsky_finset`), and the chain–antichain product corollary (`poset_chain_or_antichain`). |
+| `DilworthMirsky.lean` | Weak dualities (`card_antichain_le_card_chainCover`, `card_chain_le_card_antichainCover`), Dilworth's theorem (`dilworth`, `dilworth_finset`) via Fulkerson's reduction to `konig_egervary_rel`, Mirsky's dual theorem (`mirsky`, `mirsky_finset`, reusing Mathlib's `Set.chainHeight`), and the chain–antichain product corollary (`poset_chain_or_antichain`). |
 
 ## Key Declarations
 
@@ -59,7 +59,7 @@ infrastructure:
 | `FlowNetwork`, `Flow`, `STCut` | `Network` | Schrijver Ch. 10, §10.1 | Directed capacitated networks with nonnegative real capacities, feasible flows, and `s`-`t` cuts. |
 | `flowValue_eq_cut_netFlow`, `flowValue_le_cutCapacity`, `flowValue_eq_cutCapacity_iff` | `Network` | Schrijver Ch. 10, §10.1 | Flow-cut identity, weak duality, and complementary slackness. |
 | `exists_cut_eq_of_not_hasAugmentingPath`, `isMaximum_iff_not_hasAugmentingPath`, `isMaximum_iff_exists_cut_eq` | `Network` | Ford–Fulkerson (1956); Schrijver Ch. 10, §10.2 | Augmenting-path optimality characterization. |
-| `edmondsKarp_resDist_mono`, `edmondsKarp_shortestPathArcs_ssubset`, `edmonds_karp_termination` | `MaxFlowMinCut` | Edmonds–Karp (1972); Schrijver Ch. 10, §10.3 | Shortest-augmenting-path distance monotonicity and finite termination in at most $(\|V\|-1)\|V\|^2$ augmentations for arbitrary real capacities. |
+| `edmondsKarp_resDist_mono`, `edmondsKarp_shortestPathArcs_ssubset`, `edmondsKarpSteps_le`, `edmonds_karp_termination` | `MaxFlowMinCut` | Edmonds–Karp (1972); Schrijver Ch. 10, §10.5 | Shortest-augmenting-path distance monotonicity and finite termination in at most $(\|V\|-1)\|V\|^2$ augmentations (a polynomial bound slightly coarser than Edmonds–Karp Thm. 1's $\|V\|\|E\|/2$ bound) for arbitrary real capacities. |
 | `maxFlow_minCut`, `sSup_flowValue_eq_sInf_cutCapacity` | `MaxFlowMinCut` | Ford–Fulkerson (1956); Schrijver Ch. 10, §10.2 | Real-valued Max-Flow Min-Cut Theorem. |
 | `maxFlow_minCut_integral` | `MaxFlowMinCut` | Ford–Fulkerson (1956); Schrijver Ch. 10, §10.2 | Integrality Theorem for integer-capacitated networks. |
 | `bipartiteMatching_card_le_vertexCover_card`, `konig_egervary_rel` | `KonigEgervary` | König (1931); Egerváry (1931); Schrijver Thm. 16.2 | Bipartite relation König–Egerváry duality derived from `maxFlow_minCut_integral`. |
@@ -76,5 +76,5 @@ infrastructure:
 - R. P. Dilworth, *A decomposition theorem for partially ordered sets*, Ann. of Math. (2) 51 (1950), 161–166.
 - D. R. Fulkerson, *Note on Dilworth's decomposition theorem for partially ordered sets*, Proc. Amer. Math. Soc. 7 (1956), 701–702.
 - L. Mirsky, *A dual of Dilworth's decomposition theorem*, Amer. Math. Monthly 78 (1971), 876–877.
-- A. Schrijver, *Combinatorial Optimization: Polyhedra and Efficiency*, Springer (2003), Chapters 10 (§10.1–§10.4), 14 (§14.1–§14.2, Theorem 14.2), and 16 (§16.2, Theorem 16.2).
+- A. Schrijver, *Combinatorial Optimization: Polyhedra and Efficiency*, Springer (2003), Chapters 10 (§10.1–§10.5), 14 (§14.1–§14.2, Theorem 14.2), and 16 (§16.2, Theorem 16.2).
 - R. Diestel, *Graph Theory*, 5th ed., Graduate Texts in Mathematics 173, Springer (2017), Chapter 2 (Theorem 2.1.1, Corollary 2.5.2).

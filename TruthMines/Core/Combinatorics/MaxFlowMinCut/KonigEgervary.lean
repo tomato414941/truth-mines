@@ -30,7 +30,8 @@ complementary forms:
    between finite types `α` and `β`, there exist a matching `M : Finset (α × β)` and a vertex
    cover `(U, W) : Finset α × Finset β` with `M.card = U.card + W.card`. The proof reduces
    directly to the Ford–Fulkerson Integrality Theorem (`maxFlow_minCut_integral`) on the standard
-   unit-capacity source-sink network.
+   bipartite flow network (unit-capacity source/sink arcs and high-capacity `|α| + |β| + 1`
+   cross-arcs).
 2. **Mathlib `SimpleGraph` form** (`konig_egervary_simpleGraph`, `konig_egervary_vertexCoverNum`,
    `iSup_isMatching_encard_eq_vertexCoverNum`): for any finite bipartite simple graph
    `G : SimpleGraph V` (`G.IsBipartite`), reusing Mathlib's `SimpleGraph.Subgraph.IsMatching`,

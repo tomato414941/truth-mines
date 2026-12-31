@@ -78,49 +78,57 @@ variable {V : Type*} [Fintype V] {N : FlowNetwork V}
 /-- Shortest directed distance from `N.source` to `v` in the residual network of `f`,
 taking value `⊤` when `v` is unreachable. -/
 noncomputable def resDist (N : FlowNetwork V) (f : Flow N) (v : V) : ℕ∞ :=
-  if h : Reachable (resEdge N f) N.source v then (Nat.find h : ℕ∞) else ⊤
+  if h : Relation.ReflTransGen (resEdge N f) N.source v then
+    (Nat.find (ReachIn.exists_iff_reflTransGen.mpr h) : ℕ∞)
+  else ⊤
 
-theorem resDist_eq_of_reachable {f : Flow N} {v : V} (h : Reachable (resEdge N f) N.source v) :
-    resDist N f v = (Nat.find h : ℕ∞) := by
+theorem resDist_eq_of_reachable {f : Flow N} {v : V}
+    (h : Relation.ReflTransGen (resEdge N f) N.source v) :
+    resDist N f v = (Nat.find (ReachIn.exists_iff_reflTransGen.mpr h) : ℕ∞) := by
   simp [resDist, h]
 
 theorem resDist_eq_top_iff {f : Flow N} {v : V} :
-    resDist N f v = ⊤ ↔ ¬ Reachable (resEdge N f) N.source v := by
+    resDist N f v = ⊤ ↔ ¬ Relation.ReflTransGen (resEdge N f) N.source v := by
   unfold resDist
   split_ifs with h
   · simp [h]
   · simp [h]
 
 theorem resDist_source (f : Flow N) : resDist N f N.source = 0 := by
-  have h : Reachable (resEdge N f) N.source N.source := Reachable.refl N.source
+  have h : Relation.ReflTransGen (resEdge N f) N.source N.source := Relation.ReflTransGen.refl
   rw [resDist_eq_of_reachable h]
-  have h0 : Nat.find h = 0 := Nat.eq_zero_of_le_zero (Nat.find_min' h (ReachIn.refl N.source))
+  have h0 : Nat.find (ReachIn.exists_iff_reflTransGen.mpr h) = 0 :=
+    Nat.eq_zero_of_le_zero (Nat.find_min' (ReachIn.exists_iff_reflTransGen.mpr h) (ReachIn.refl N.source))
   simp [h0]
 
 theorem resDist_le_of_reachIn {f : Flow N} {k : ℕ} {v : V}
     (h : ReachIn (resEdge N f) k N.source v) :
     resDist N f v ≤ (k : ℕ∞) := by
-  have hr : Reachable (resEdge N f) N.source v := ⟨k, h⟩
+  have hr : Relation.ReflTransGen (resEdge N f) N.source v :=
+    ReachIn.exists_iff_reflTransGen.mp ⟨k, h⟩
   rw [resDist_eq_of_reachable hr]
-  exact Nat.cast_le.mpr (Nat.find_min' hr h)
+  exact Nat.cast_le.mpr (Nat.find_min' (ReachIn.exists_iff_reflTransGen.mpr hr) h)
 
 theorem reachIn_of_resDist_eq {f : Flow N} {k : ℕ} {v : V}
     (h : resDist N f v = (k : ℕ∞)) :
     ReachIn (resEdge N f) k N.source v := by
-  have hr : Reachable (resEdge N f) N.source v := by
+  have hr : Relation.ReflTransGen (resEdge N f) N.source v := by
     by_contra hnr
     rw [resDist_eq_top_iff.mpr hnr] at h
     exact ENat.top_ne_natCast k h
   rw [resDist_eq_of_reachable hr] at h
-  have hk : Nat.find hr = k := Nat.cast_inj.mp h
-  exact hk ▸ Nat.find_spec hr
+  have hk : Nat.find (ReachIn.exists_iff_reflTransGen.mpr hr) = k := Nat.cast_inj.mp h
+  exact hk ▸ Nat.find_spec (ReachIn.exists_iff_reflTransGen.mpr hr)
 
 theorem resDist_triangle {f : Flow N} {u v : V} (huv : resEdge N f u v) :
     resDist N f v ≤ resDist N f u + 1 := by
-  by_cases hr : Reachable (resEdge N f) N.source u
-  · have hu : resDist N f u = (Nat.find hr : ℕ∞) := resDist_eq_of_reachable hr
-    have hreach : ReachIn (resEdge N f) (Nat.find hr) N.source u := Nat.find_spec hr
-    have hnext : ReachIn (resEdge N f) (Nat.find hr + 1) N.source v := ReachIn.tail hreach huv
+  by_cases hr : Relation.ReflTransGen (resEdge N f) N.source u
+  · have hu : resDist N f u = (Nat.find (ReachIn.exists_iff_reflTransGen.mpr hr) : ℕ∞) :=
+      resDist_eq_of_reachable hr
+    have hreach : ReachIn (resEdge N f) (Nat.find (ReachIn.exists_iff_reflTransGen.mpr hr)) N.source u :=
+      Nat.find_spec (ReachIn.exists_iff_reflTransGen.mpr hr)
+    have hnext : ReachIn (resEdge N f) (Nat.find (ReachIn.exists_iff_reflTransGen.mpr hr) + 1) N.source v :=
+      ReachIn.tail hreach huv
     rw [hu]
     simpa [Nat.cast_add] using resDist_le_of_reachIn hnext
   · rw [resDist_eq_top_iff.mpr hr]
@@ -156,7 +164,7 @@ theorem augmentingPath_len_lt_card {f : Flow N} (P : AugmentingPath N f) :
 theorem resDist_sink_lt_card {f : Flow N} {d : ℕ}
     (hd : resDist N f N.sink = (d : ℕ∞)) :
     d < Fintype.card V := by
-  have haug : HasAugmentingPath N f := ⟨d, reachIn_of_resDist_eq hd⟩
+  have haug : HasAugmentingPath N f := ReachIn.exists_iff_reflTransGen.mp ⟨d, reachIn_of_resDist_eq hd⟩
   obtain ⟨P, hP⟩ := exists_shortest_augmentingPath haug
   have hle1 : P.len ≤ d := hP d (reachIn_of_resDist_eq hd)
   have hle2 : d ≤ P.len := by
@@ -188,7 +196,7 @@ theorem exists_shortest_augmentingPath_resDist {f : Flow N} (h : HasAugmentingPa
   have hreachP : ReachIn (resEdge N f) P.len N.source N.sink := by
     simpa [P.start_eq, P.end_eq] using
       ReachIn.of_walk P.edge_res (i := 0) (j := Fin.last P.len) (Nat.zero_le _)
-  exact le_antisymm (Nat.find_min' h hreachP) (hP _ (Nat.find_spec h))
+  exact le_antisymm (Nat.find_min' (ReachIn.exists_iff_reflTransGen.mpr h) hreachP) (hP _ (Nat.find_spec (ReachIn.exists_iff_reflTransGen.mpr h)))
 
 end ResidualDistance
 
@@ -212,11 +220,12 @@ theorem shortest_resDist_verts {f : Flow N} (P : AugmentingPath N f)
   have hge : (i.val : ℕ∞) ≤ resDist N f (P.verts i) := by
     have htri := resDist_le_add_of_reachIn hsuff
     rw [hP] at htri
-    by_cases hr : Reachable (resEdge N f) N.source (P.verts i)
+    by_cases hr : Relation.ReflTransGen (resEdge N f) N.source (P.verts i)
     · have hd := resDist_eq_of_reachable hr
       rw [hd] at htri ⊢
       rw [← Nat.cast_add] at htri
-      have hb : P.len ≤ Nat.find hr + (P.len - i.val) := Nat.cast_le.mp htri
+      have hb : P.len ≤ Nat.find (ReachIn.exists_iff_reflTransGen.mpr hr) + (P.len - i.val) :=
+        Nat.cast_le.mp htri
       have hi_le : i.val ≤ P.len := Nat.lt_succ_iff.mp i.isLt
       exact Nat.cast_le.mpr (by omega)
     · rw [resDist_eq_top_iff.mpr hr]
@@ -257,16 +266,17 @@ theorem edmondsKarp_resDist_le_add_of_reachIn {f : Flow N} (P : AugmentingPath N
       _ = resDist N f u + ((n + 1 : ℕ) : ℕ∞) := by
         rw [add_assoc, Nat.cast_add, Nat.cast_one]
 
-/-- **Edmonds–Karp Distance Monotonicity** (Edmonds–Karp 1972; Schrijver 2003, Chapter 10, §10.3):
+/-- **Edmonds–Karp Distance Monotonicity** (Edmonds–Karp 1972; Schrijver 2003, Chapter 10, §10.5):
 augmenting along a shortest augmenting path never decreases the residual distance from `source`
 to any vertex `w`. -/
 theorem edmondsKarp_resDist_mono {f : Flow N} (P : AugmentingPath N f)
     (hP : resDist N f N.sink = (P.len : ℕ∞))
     (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ : δ ≤ P.bottleneck) (w : V) :
     resDist N f w ≤ resDist N (P.augment δ hδ0 hδ) w := by
-  by_cases hr : Reachable (resEdge N (P.augment δ hδ0 hδ)) N.source w
+  by_cases hr : Relation.ReflTransGen (resEdge N (P.augment δ hδ0 hδ)) N.source w
   · rw [resDist_eq_of_reachable hr]
-    have h := edmondsKarp_resDist_le_add_of_reachIn P hP δ hδ0 hδ (Nat.find_spec hr)
+    have h := edmondsKarp_resDist_le_add_of_reachIn P hP δ hδ0 hδ
+      (Nat.find_spec (ReachIn.exists_iff_reflTransGen.mpr hr))
     rwa [resDist_source, zero_add] at h
   · rw [resDist_eq_top_iff.mpr hr]
     exact le_top
@@ -288,11 +298,11 @@ theorem edmondsKarp_reachIn_of_tight {f : Flow N} (P : AugmentingPath N f)
       have h1 := edmondsKarp_resDist_le_add_of_reachIn P hP δ hδ0 hδ hux
       rw [hu, ← Nat.cast_add] at h1
       exact h1
-    have hrx : Reachable (resEdge N f) N.source x := by
+    have hrx : Relation.ReflTransGen (resEdge N f) N.source x := by
       by_contra hnr
       rw [resDist_eq_top_iff.mpr hnr] at hx_le
       exact absurd hx_le (by simp)
-    set b := Nat.find hrx
+    set b := Nat.find (ReachIn.exists_iff_reflTransGen.mpr hrx)
     have hx : resDist N f x = (b : ℕ∞) := resDist_eq_of_reachable hrx
     rw [hx] at hx_le
     have hb_le : b ≤ a + n := Nat.cast_le.mp hx_le
@@ -376,16 +386,16 @@ theorem edmondsKarp_shortestPathArcs_ssubset {f : Flow N} (P : AugmentingPath N 
     have ht_le : (P.len : ℕ∞) ≤ resDist N f e.2 + ((P.len - 1 - i : ℕ) : ℕ∞) := by
       have h := edmondsKarp_resDist_le_add_of_reachIn P hP _ _ _ hsuff
       rwa [hP] at h
-    have hrx : Reachable (resEdge N f) N.source e.1 := by
+    have hrx : Relation.ReflTransGen (resEdge N f) N.source e.1 := by
       by_contra hnr
       rw [resDist_eq_top_iff.mpr hnr] at hx_le
       exact absurd hx_le (by simp)
-    have hry : Reachable (resEdge N f) N.source e.2 := by
+    have hry : Relation.ReflTransGen (resEdge N f) N.source e.2 := by
       by_contra hnr
       rw [resDist_eq_top_iff.mpr hnr] at hy_le
       exact absurd hy_le (by simp)
-    set a := Nat.find hrx
-    set b := Nat.find hry
+    set a := Nat.find (ReachIn.exists_iff_reflTransGen.mpr hrx)
+    set b := Nat.find (ReachIn.exists_iff_reflTransGen.mpr hry)
     have hx : resDist N f e.1 = (a : ℕ∞) := resDist_eq_of_reachable hrx
     have hy : resDist N f e.2 = (b : ℕ∞) := resDist_eq_of_reachable hry
     rw [hx] at hx_le
@@ -457,7 +467,8 @@ inductive EdmondsKarpSteps (N : FlowNetwork V) : ℕ → Flow N → Flow N → P
 augmentation and is bounded above by `(|V| - 1) * |V|²`. -/
 noncomputable def ekMeasure (N : FlowNetwork V) (f : Flow N) : ℕ :=
   if h : HasAugmentingPath N f then
-    (Fintype.card V - 1 - Nat.find h) * (Fintype.card V * Fintype.card V) +
+    (Fintype.card V - 1 - Nat.find (ReachIn.exists_iff_reflTransGen.mpr h)) *
+        (Fintype.card V * Fintype.card V) +
       (shortestPathArcs N f).card
   else
     0
@@ -466,16 +477,20 @@ theorem ekMeasure_le (N : FlowNetwork V) (f : Flow N) :
     ekMeasure N f ≤ (Fintype.card V - 1) * (Fintype.card V * Fintype.card V) := by
   unfold ekMeasure
   split_ifs with h
-  · have hd_pos : 0 < Nat.find h :=
+  · have hd_pos : 0 < Nat.find (ReachIn.exists_iff_reflTransGen.mpr h) :=
       resDist_sink_pos (resDist_eq_of_reachable h)
     have hcard2 := card_ge_two N
-    have hsub : Fintype.card V - 1 - Nat.find h + 1 ≤ Fintype.card V - 1 := by omega
+    have hsub : Fintype.card V - 1 - Nat.find (ReachIn.exists_iff_reflTransGen.mpr h) + 1 ≤
+        Fintype.card V - 1 := by omega
     have harcs := shortestPathArcs_card_le N f
-    calc (Fintype.card V - 1 - Nat.find h) * (Fintype.card V * Fintype.card V) +
+    calc (Fintype.card V - 1 - Nat.find (ReachIn.exists_iff_reflTransGen.mpr h)) *
+            (Fintype.card V * Fintype.card V) +
           (shortestPathArcs N f).card
-        ≤ (Fintype.card V - 1 - Nat.find h) * (Fintype.card V * Fintype.card V) +
+        ≤ (Fintype.card V - 1 - Nat.find (ReachIn.exists_iff_reflTransGen.mpr h)) *
+            (Fintype.card V * Fintype.card V) +
           (Fintype.card V * Fintype.card V) := Nat.add_le_add_left harcs _
-      _ = (Fintype.card V - 1 - Nat.find h + 1) * (Fintype.card V * Fintype.card V) := by ring
+      _ = (Fintype.card V - 1 - Nat.find (ReachIn.exists_iff_reflTransGen.mpr h) + 1) *
+            (Fintype.card V * Fintype.card V) := by ring
       _ ≤ (Fintype.card V - 1) * (Fintype.card V * Fintype.card V) :=
           Nat.mul_le_mul_right _ hsub
   · exact Nat.zero_le _
@@ -483,8 +498,9 @@ theorem ekMeasure_le (N : FlowNetwork V) (f : Flow N) :
 theorem ekMeasure_lt_of_step {f f' : Flow N} (hstep : EdmondsKarpStep N f f') :
     ekMeasure N f' < ekMeasure N f := by
   rcases hstep with ⟨P, hP, rfl⟩
-  have haug : HasAugmentingPath N f := ⟨P.len, reachIn_of_resDist_eq hP⟩
-  have hfind : Nat.find haug = P.len := by
+  have haug : HasAugmentingPath N f :=
+    ReachIn.exists_iff_reflTransGen.mp ⟨P.len, reachIn_of_resDist_eq hP⟩
+  have hfind : Nat.find (ReachIn.exists_iff_reflTransGen.mpr haug) = P.len := by
     have h := resDist_eq_of_reachable haug
     rw [hP] at h
     exact (Nat.cast_inj.mp h).symm
@@ -497,7 +513,7 @@ theorem ekMeasure_lt_of_step {f f' : Flow N} (hstep : EdmondsKarpStep N f f') :
   rw [hf_meas]
   unfold ekMeasure
   split_ifs with haug'
-  · set d' := Nat.find haug'
+  · set d' := Nat.find (ReachIn.exists_iff_reflTransGen.mpr haug')
     have hd'_eq : resDist N (P.augment P.bottleneck (le_of_lt P.bottleneck_pos) le_rfl) N.sink =
         (d' : ℕ∞) := resDist_eq_of_reachable haug'
     have hmono : P.len ≤ d' := by
@@ -569,10 +585,29 @@ private theorem edmonds_karp_aux (N : FlowNetwork V) :
         exact P.augment_isIntegral P.bottleneck (le_of_lt P.bottleneck_pos) le_rfl hf₀ ⟨n, hn⟩
     · exact ⟨0, f₀, Nat.zero_le _, EdmondsKarpSteps.refl f₀, le_rfl, haug, fun _ hf => hf⟩
 
-/-- **Edmonds–Karp Termination Theorem** (Edmonds–Karp 1972; Schrijver 2003, Chapter 10, §10.3):
+/-- Every sequence of `k` Edmonds–Karp shortest-path augmentations satisfies
+`k ≤ (|V| - 1) * |V|²` (a polynomial bound slightly coarser than Edmonds–Karp Theorem 1's
+`|V| * |E| / 2` bound). -/
+theorem edmondsKarpSteps_le {N : FlowNetwork V} {k : ℕ} {f₀ f : Flow N}
+    (hsteps : EdmondsKarpSteps N k f₀ f) :
+    k ≤ (Fintype.card V - 1) * (Fintype.card V * Fintype.card V) := by
+  have hdrop : ∀ {m : ℕ} {g₀ g : Flow N},
+      EdmondsKarpSteps N m g₀ g → m + ekMeasure N g ≤ ekMeasure N g₀ := by
+    intro m g₀ g h
+    induction h with
+    | refl _ => simp
+    | step hstep _ ih =>
+      have hlt := ekMeasure_lt_of_step hstep
+      omega
+  have h1 := hdrop hsteps
+  have h2 := ekMeasure_le N f₀
+  omega
+
+/-- **Edmonds–Karp Termination Theorem** (Edmonds–Karp 1972; Schrijver 2003, Chapter 10, §10.5):
 starting from any feasible flow `f₀` on any finite real-capacitated network `N`, at most
 `(Fintype.card V - 1) * (Fintype.card V)^2` shortest-path augmentations reach a flow `f` with no
-augmenting path (hence a maximum flow). When `N` and `f₀` are integral, `f` is integral. -/
+augmenting path (hence a maximum flow; this polynomial bound is slightly coarser than the sharp
+`|V| * |E| / 2` bound of Edmonds–Karp Theorem 1). When `N` and `f₀` are integral, `f` is integral. -/
 theorem edmonds_karp_termination (N : FlowNetwork V) (f₀ : Flow N) :
     ∃ (k : ℕ) (f : Flow N),
       k ≤ (Fintype.card V - 1) * (Fintype.card V * Fintype.card V) ∧

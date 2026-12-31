@@ -6,6 +6,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.BooleanAlgebra
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Logic.Relation
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -31,7 +32,7 @@ and Efficiency* (Springer, 2003, Chapter 10, §10.1–§10.3).
 * `Flow.value`: the net flow leaving the source `∑ v, val s v - ∑ u, val u s`.
 * `STCut N`: an `s`-`t` cut given by a finite vertex set `S` containing `source` and excluding
   `sink`, with `STCut.capacity = ∑ u ∈ S, ∑ v ∈ Sᶜ, cap u v`.
-* `resCap`, `resEdge`, `ReachIn`, `Reachable`, `HasAugmentingPath`, `AugmentingPath`, `augment`:
+* `resCap`, `resEdge`, `ReachIn`, `HasAugmentingPath`, `AugmentingPath`, `augment`:
   residual capacity `(cap u v - f u v) + f v u` (supporting antiparallel arcs uniformly),
   bounded-length reachability in the residual network, simple augmenting paths, and flow
   augmentation preserving feasibility and integrality.
@@ -356,10 +357,6 @@ inductive ReachIn {W : Type*} (E : W → W → Prop) : ℕ → W → W → Prop
   | refl (u : W) : ReachIn E 0 u u
   | tail {n : ℕ} {u v w : W} : ReachIn E n u v → E v w → ReachIn E (n + 1) u w
 
-/-- `Reachable E u v` states that there is a directed walk from `u` to `v` in `E`. -/
-def Reachable {W : Type*} (E : W → W → Prop) (u v : W) : Prop :=
-  ∃ n, ReachIn E n u v
-
 namespace ReachIn
 
 variable {W : Type*} {E : W → W → Prop}
@@ -439,29 +436,28 @@ theorem of_walk {n : ℕ} {p : Fin (n + 1) → W}
     ReachIn E (j.val - i.val) (p i) (p j) :=
   of_walk_add hp (by omega)
 
+/-- Exact bridge between bounded-length reachability `ReachIn` and Mathlib's reflexive-transitive
+closure `Relation.ReflTransGen`. -/
+theorem exists_iff_reflTransGen {u v : W} :
+    (∃ n, ReachIn E n u v) ↔ Relation.ReflTransGen E u v := by
+  constructor
+  · rintro ⟨n, hn⟩
+    induction hn with
+    | refl _ => exact Relation.ReflTransGen.refl
+    | tail _ hxy ih => exact ih.tail hxy
+  · intro h
+    induction h with
+    | refl => exact ⟨0, ReachIn.refl u⟩
+    | tail _ hxy ih =>
+      rcases ih with ⟨n, hn⟩
+      exact ⟨n + 1, ReachIn.tail hn hxy⟩
+
 end ReachIn
 
-namespace Reachable
-
-variable {W : Type*} {E : W → W → Prop}
-
-theorem refl (u : W) : Reachable E u u := ⟨0, ReachIn.refl u⟩
-
-theorem tail {u v w : W} (h : Reachable E u v) (hvw : E v w) : Reachable E u w := by
-  rcases h with ⟨n, hn⟩
-  exact ⟨n + 1, ReachIn.tail hn hvw⟩
-
-theorem trans {u v w : W} (h1 : Reachable E u v) (h2 : Reachable E v w) : Reachable E u w := by
-  rcases h1 with ⟨m, hm⟩
-  rcases h2 with ⟨n, hn⟩
-  exact ⟨m + n, hm.trans hn⟩
-
-end Reachable
-
 /-- A feasible flow `f` has an augmenting path if `N.sink` is reachable from `N.source` in the
-residual network `resEdge N f`. -/
+residual network `resEdge N f` (using Mathlib's `Relation.ReflTransGen`). -/
 def HasAugmentingPath (N : FlowNetwork V) (f : Flow N) : Prop :=
-  Reachable (resEdge N f) N.source N.sink
+  Relation.ReflTransGen (resEdge N f) N.source N.sink
 
 /-- If `f` has no augmenting path, then the vertices reachable from `N.source` in the residual
 network form an `s`-`t` cut whose capacity equals `f.value` (Schrijver 2003, Chapter 10, §10.2). -/
@@ -470,16 +466,16 @@ theorem exists_cut_eq_of_not_hasAugmentingPath [DecidableEq V] {f : Flow N}
     ∃ C : STCut N, f.value = C.capacity := by
   classical
   let C : STCut N :=
-    { S := Finset.univ.filter (fun v => Reachable (resEdge N f) N.source v)
+    { S := Finset.univ.filter (fun v => Relation.ReflTransGen (resEdge N f) N.source v)
       source_mem := by
-        simp [Reachable.refl]
+        simp [Relation.ReflTransGen.refl]
       sink_not_mem := by
         simp [HasAugmentingPath] at hno ⊢
         exact hno }
   refine ⟨C, (flowValue_eq_cutCapacity_iff f C).mpr ?_⟩
   intro u hu v hv
-  have hu' : Reachable (resEdge N f) N.source u := (Finset.mem_filter.mp hu).2
-  have hv' : ¬ Reachable (resEdge N f) N.source v := by
+  have hu' : Relation.ReflTransGen (resEdge N f) N.source u := (Finset.mem_filter.mp hu).2
+  have hv' : ¬ Relation.ReflTransGen (resEdge N f) N.source v := by
     intro hr
     exact (Finset.mem_compl.mp hv) (Finset.mem_filter.mpr ⟨Finset.mem_univ v, hr⟩)
   have hnot : ¬ resEdge N f u v := fun hedge => hv' (hu'.tail hedge)
@@ -830,10 +826,12 @@ possible arc length. -/
 theorem exists_shortest_augmentingPath {f : Flow N} (h : HasAugmentingPath N f) :
     ∃ P : AugmentingPath N f, ∀ k, ReachIn (resEdge N f) k N.source N.sink → P.len ≤ k := by
   classical
-  let d := Nat.find h
-  have hd : ReachIn (resEdge N f) d N.source N.sink := Nat.find_spec h
+  have hex : ∃ n, ReachIn (resEdge N f) n N.source N.sink :=
+    ReachIn.exists_iff_reflTransGen.mpr h
+  let d := Nat.find hex
+  have hd : ReachIn (resEdge N f) d N.source N.sink := Nat.find_spec hex
   have hmin : ∀ k, ReachIn (resEdge N f) k N.source N.sink → d ≤ k :=
-    fun k hk => Nat.find_min' h hk
+    fun k hk => Nat.find_min' hex hk
   have hd_pos : 0 < d := by
     by_contra h0
     have hd0 : d = 0 := by omega
