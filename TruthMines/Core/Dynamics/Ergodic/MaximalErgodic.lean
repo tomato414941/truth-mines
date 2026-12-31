@@ -38,7 +38,7 @@ invariant-set / threshold corollaries for upper and lower Birkhoff averages.
   J. Math. Mech. 14 (1965), 381–382.
 * P. Walters, *An Introduction to Ergodic Theory*, Springer GTM 79 (1982), §1.6.
 * M. Einsiedler and T. Ward, *Ergodic Theory with a view towards Number Theory*,
-  Springer GTM 259 (2011), Lemma 2.31.
+  Springer GTM 259 (2011), Proposition 2.26.
 * U. Krengel, *Ergodic Theorems*, de Gruyter (1985), Ch. 1, §1.2.
 -/
 
@@ -196,13 +196,6 @@ theorem measurePreserving_restrict_of_preimage_ae_eq
       exact EventuallyEqSet.inter EventuallyEq.rfl hAT.symm
     rw [measure_congr h_ae, hT.measure_preimage (hs.nullMeasurableSet.inter hA)]
 
-/-- If `T` preserves `μ` and `A` is measurable and strictly `T`-invariant,
-then `T` preserves `μ.restrict A`. -/
-theorem measurePreserving_restrict_of_preimage_eq
-    (hT : MeasurePreserving T μ μ) {A : Set α} (hA : MeasurableSet A) (hAT : T ⁻¹' A = A) :
-    MeasurePreserving T (μ.restrict A) (μ.restrict A) :=
-  measurePreserving_restrict_of_preimage_ae_eq hT hA.nullMeasurableSet hAT.eventuallyEq
-
 /-- Each Birkhoff sum of an integrable function under a measure-preserving map is integrable. -/
 theorem integrable_birkhoffSum (hT : MeasurePreserving T μ μ) {f : α → ℝ}
     (hf : Integrable f μ) (n : ℕ) :
@@ -262,7 +255,7 @@ theorem integral_abs_birkhoffAverage_le (hT : MeasurePreserving T μ μ) {f : α
 
 /-- If `f =ᵐ[μ] g` and `T` is measure-preserving, then all Birkhoff sums of `f` and `g`
 agree simultaneously at almost every point. -/
-theorem ae_forall_birkhoffSum_eq_of_ae_eq (hT : MeasurePreserving T μ μ) {f g : α → ℝ}
+private theorem ae_forall_birkhoffSum_eq_of_ae_eq (hT : MeasurePreserving T μ μ) {f g : α → ℝ}
     (hfg : f =ᵐ[μ] g) :
     ∀ᵐ x ∂μ, ∀ n, birkhoffSum T f n x = birkhoffSum T g n x := by
   have h_iter : ∀ k : ℕ, ∀ᵐ x ∂μ, f (T^[k] x) = g (T^[k] x) := fun k =>

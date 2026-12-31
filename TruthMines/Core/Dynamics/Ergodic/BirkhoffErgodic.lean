@@ -7,33 +7,30 @@ public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
+public import Mathlib.MeasureTheory.MeasurableSpace.Invariants
 public import Mathlib.Topology.Instances.EReal.Lemmas
 public import TruthMines.Core.Dynamics.Ergodic.MaximalErgodic
 
 /-!
 # Birkhoff's Pointwise Ergodic Theorem
 
-This module defines the `T`-invariant `σ`-algebra `invariantSigmaAlgebra T` and proves
-Birkhoff's Pointwise Ergodic Theorem on finite measure spaces, together with `L¹` mean
+This module proves Birkhoff's Pointwise Ergodic Theorem on finite measure spaces using
+Mathlib's `T`-invariant `σ`-algebra `MeasurableSpace.invariants T`, together with `L¹` mean
 ergodic convergence, the ergodic constant-limit specialization, and the measurable-set
 visit-frequency corollary.
-
-## Main definitions
-
-* `invariantSigmaAlgebra T`: the sub-`σ`-algebra of measurable sets satisfying `T ⁻¹' s = s`.
 
 ## Main theorems
 
 * `birkhoff_pointwise_ergodic`: for a measure-preserving map `T` on a finite measure space
   `(α, μ)` and `f ∈ L¹(μ)`,
-  `∀ᵐ x ∂μ, Tendsto (fun n => birkhoffAverage ℝ T f n x) atTop (𝓝 (μ[f | invariantSigmaAlgebra T] x))`.
+  `∀ᵐ x ∂μ, Tendsto (fun n => birkhoffAverage ℝ T f n x) atTop (𝓝 (μ[f | MeasurableSpace.invariants T] x))`.
 * `birkhoff_L1_ergodic` / `birkhoff_eLpNorm_one_ergodic`: `L¹` mean ergodic convergence to
-  `μ[f | invariantSigmaAlgebra T]`.
-* `Ergodic.ae_tendsto_birkhoffAverage_const`: for an ergodic map on a finite measure space,
+  `μ[f | MeasurableSpace.invariants T]`.
+* `ae_tendsto_birkhoffAverage_const_of_ergodic`: for an ergodic map on a finite measure space,
   the Birkhoff averages converge a.e. to `(μ Set.univ).toReal⁻¹ * ∫ x, f x ∂μ`.
-* `Ergodic.ae_tendsto_birkhoffAverage_integral`: probability-space specialization with limit
+* `ae_tendsto_birkhoffAverage_integral_of_ergodic`: probability-space specialization with limit
   `∫ x, f x ∂μ`.
-* `Ergodic.ae_tendsto_visitFrequency` / `Ergodic.ae_tendsto_visitFrequency_prob`:
+* `ae_tendsto_visitFrequency_of_ergodic` / `ae_tendsto_visitFrequency_prob_of_ergodic`:
   asymptotic visit frequency of measurable sets along almost every orbit.
 
 ## References
@@ -52,69 +49,34 @@ open scoped Topology ENNReal
 
 namespace TruthMines.Core.Dynamics.Ergodic
 
-section InvariantSigmaAlgebra
+section InvariantsHelpers
 
-variable {α : Type*} [m₀ : MeasurableSpace α]
+variable {α : Type*} [MeasurableSpace α]
 
-/-- The `σ`-algebra of measurable sets that are strictly invariant under `T` (`T ⁻¹' s = s`). -/
-@[instance_reducible]
-def invariantSigmaAlgebra (T : α → α) : MeasurableSpace α where
-  MeasurableSet' s := MeasurableSet[m₀] s ∧ T ⁻¹' s = s
-  measurableSet_empty := ⟨.empty, Set.preimage_empty⟩
-  measurableSet_compl s hs := ⟨hs.1.compl, by rw [Set.preimage_compl, hs.2]⟩
-  measurableSet_iUnion f hf :=
-    ⟨.iUnion (fun i => (hf i).1), by
-      rw [Set.preimage_iUnion]
-      exact Set.iUnion_congr fun i => (hf i).2⟩
+/-- On a finite measure space, the measure trimmed to `MeasurableSpace.invariants T` is finite. -/
+theorem isFiniteMeasure_trim_invariants (μ : Measure α) [IsFiniteMeasure μ]
+    (T : α → α) : IsFiniteMeasure (μ.trim (MeasurableSpace.invariants_le T)) :=
+  isFiniteMeasure_trim (MeasurableSpace.invariants_le T)
 
-@[simp]
-theorem measurableSet_invariantSigmaAlgebra_iff {T : α → α} {s : Set α} :
-    MeasurableSet[invariantSigmaAlgebra T] s ↔ MeasurableSet s ∧ T ⁻¹' s = s :=
-  Iff.rfl
-
-/-- The `T`-invariant `σ`-algebra is a sub-`σ`-algebra of the ambient measurable space. -/
-theorem invariantSigmaAlgebra_le (T : α → α) : invariantSigmaAlgebra T ≤ m₀ :=
-  fun _ hs => hs.1
-
-/-- On a finite measure space, the measure trimmed to `invariantSigmaAlgebra T` is finite. -/
-theorem isFiniteMeasure_trim_invariantSigmaAlgebra (μ : Measure α) [IsFiniteMeasure μ]
-    (T : α → α) : IsFiniteMeasure (μ.trim (invariantSigmaAlgebra_le T)) :=
-  isFiniteMeasure_trim (invariantSigmaAlgebra_le T)
-
-/-- On a finite measure space, the measure trimmed to `invariantSigmaAlgebra T` is `σ`-finite. -/
-theorem sigmaFinite_trim_invariantSigmaAlgebra (μ : Measure α) [IsFiniteMeasure μ]
-    (T : α → α) : SigmaFinite (μ.trim (invariantSigmaAlgebra_le T)) := by
-  have := isFiniteMeasure_trim_invariantSigmaAlgebra μ T
+/-- On a finite measure space, the measure trimmed to `MeasurableSpace.invariants T` is
+`σ`-finite. -/
+theorem sigmaFinite_trim_invariants (μ : Measure α) [IsFiniteMeasure μ]
+    (T : α → α) : SigmaFinite (μ.trim (MeasurableSpace.invariants_le T)) := by
+  have := isFiniteMeasure_trim_invariants μ T
   infer_instance
 
-/-- Any `invariantSigmaAlgebra T`-measurable function into a space with measurable singletons
-is strictly `T`-invariant. -/
-theorem comp_eq_of_measurable_invariantSigmaAlgebra {β : Type*} [MeasurableSpace β]
-    [MeasurableSingletonClass β] {T : α → α} {g : α → β}
-    (hg : Measurable[invariantSigmaAlgebra T] g) : g ∘ T = g := by
-  funext x
-  have h : MeasurableSet[invariantSigmaAlgebra T] (g ⁻¹' {g x}) :=
-    hg (measurableSet_singleton (g x))
-  have hx : x ∈ T ⁻¹' (g ⁻¹' {g x}) := by
-    rw [h.2]
-    exact Set.mem_singleton (g x)
-  exact hx
+/-- Conditional expectation with respect to `MeasurableSpace.invariants T` is strictly
+`T`-invariant. -/
+theorem condExp_invariants_comp (μ : Measure α) (T : α → α) (f : α → ℝ) :
+    μ[f | MeasurableSpace.invariants T] ∘ T = μ[f | MeasurableSpace.invariants T] :=
+  MeasurableSpace.comp_eq_of_measurable_invariants stronglyMeasurable_condExp.measurable
 
-/-- A measurable function that is strictly `T`-invariant is measurable with respect to
-`invariantSigmaAlgebra T`. -/
-theorem measurable_invariantSigmaAlgebra_of_comp_eq {β : Type*} [MeasurableSpace β]
+private theorem measurable_invariants_of_comp_eq {β : Type*} [MeasurableSpace β]
     {T : α → α} {g : α → β} (hg : Measurable g) (hcomp : g ∘ T = g) :
-    Measurable[invariantSigmaAlgebra T] g := by
-  intro s hs
-  refine ⟨hg hs, ?_⟩
-  rw [← Set.preimage_comp, hcomp]
+    Measurable[MeasurableSpace.invariants T] g :=
+  MeasurableSpace.measurable_invariants_dom.mpr ⟨hg, fun _ _ => by rw [hcomp]⟩
 
-/-- Conditional expectation with respect to `invariantSigmaAlgebra T` is strictly `T`-invariant. -/
-theorem condExp_invariantSigmaAlgebra_comp (μ : Measure α) (T : α → α) (f : α → ℝ) :
-    μ[f | invariantSigmaAlgebra T] ∘ T = μ[f | invariantSigmaAlgebra T] :=
-  comp_eq_of_measurable_invariantSigmaAlgebra stronglyMeasurable_condExp.measurable
-
-end InvariantSigmaAlgebra
+end InvariantsHelpers
 
 section ERealLimsupLiminf
 
@@ -388,10 +350,10 @@ private theorem exists_birkhoffAverage_lt_of_liminf_lt {f : α → ℝ} {x : α}
   exact not_lt.mpr hge h
 
 /-- For a measurable integrable function on a finite measure space, the Birkhoff averages
-converge almost everywhere to an `invariantSigmaAlgebra T`-measurable real function. -/
+converge almost everywhere to an `MeasurableSpace.invariants T`-measurable real function. -/
 private theorem exists_ae_tendsto_birkhoffAverage_of_measurable [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) {f : α → ℝ} (hf_meas : Measurable f) (hf : Integrable f μ) :
-    ∃ g : α → ℝ, Measurable[invariantSigmaAlgebra T] g ∧
+    ∃ g : α → ℝ, Measurable[MeasurableSpace.invariants T] g ∧
       ∀ᵐ x ∂μ, Tendsto (fun n => birkhoffAverage ℝ T f n x) atTop (𝓝 (g x)) := by
   let fSup : α → EReal :=
     fun x => limsup (fun n => ((birkhoffAverage ℝ T f n x : ℝ) : EReal)) atTop
@@ -496,8 +458,8 @@ private theorem exists_ae_tendsto_birkhoffAverage_of_measurable [IsFiniteMeasure
       linarith
     exact (ENNReal.toReal_eq_zero_iff (μ C)).mp hreal_zero |>.resolve_right (measure_ne_top μ C)
   let g : α → ℝ := fun x => (fSup x).toReal
-  have hg_meas : Measurable[invariantSigmaAlgebra T] g :=
-    measurable_invariantSigmaAlgebra_of_comp_eq hfSup_meas.ereal_toReal (by
+  have hg_meas : Measurable[MeasurableSpace.invariants T] g :=
+    measurable_invariants_of_comp_eq hfSup_meas.ereal_toReal (by
       funext x
       exact congrArg EReal.toReal (congrFun hfSup_inv x))
   refine ⟨g, hg_meas, ?_⟩
@@ -511,7 +473,7 @@ private theorem exists_ae_tendsto_birkhoffAverage_of_measurable [IsFiniteMeasure
 
 private theorem exists_ae_tendsto_birkhoffAverage [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) {f : α → ℝ} (hf : Integrable f μ) :
-    ∃ g : α → ℝ, Measurable[invariantSigmaAlgebra T] g ∧
+    ∃ g : α → ℝ, Measurable[MeasurableSpace.invariants T] g ∧
       ∀ᵐ x ∂μ, Tendsto (fun n => birkhoffAverage ℝ T f n x) atTop (𝓝 (g x)) := by
   let f' := hf.aestronglyMeasurable.mk f
   have hf'_meas : Measurable f' := hf.aestronglyMeasurable.stronglyMeasurable_mk.measurable
@@ -727,24 +689,24 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {T : α → α}
 /-- **Birkhoff's Pointwise Ergodic Theorem (conditional-expectation form).**
 For any measure-preserving map `T` on a finite measure space `(α, μ)` and any integrable
 function `f : α → ℝ`, the Birkhoff averages `birkhoffAverage ℝ T f n x` converge almost
-everywhere to the conditional expectation `μ[f | invariantSigmaAlgebra T] x`. -/
+everywhere to the conditional expectation `μ[f | MeasurableSpace.invariants T] x`. -/
 theorem birkhoff_pointwise_ergodic [IsFiniteMeasure μ] (hT : MeasurePreserving T μ μ)
     {f : α → ℝ} (hf : Integrable f μ) :
     ∀ᵐ x ∂μ, Tendsto (fun n => birkhoffAverage ℝ T f n x) atTop
-      (𝓝 (μ[f | invariantSigmaAlgebra T] x)) := by
+      (𝓝 (μ[f | MeasurableSpace.invariants T] x)) := by
   obtain ⟨g, hg_meas, hg_tendsto⟩ := exists_ae_tendsto_birkhoffAverage hT hf
   have hg_int : Integrable g μ :=
     (integrable_and_integral_abs_le_of_ae_tendsto_birkhoffAverage hT hf hg_tendsto).1
   have hL1 : Tendsto (fun n => ∫ x, |birkhoffAverage ℝ T f n x - g x| ∂μ) atTop (𝓝 0) :=
     tendsto_L1_birkhoffAverage_of_ae_tendsto hT hf hg_tendsto
-  have hg_eq_condExp : g =ᵐ[μ] μ[f | invariantSigmaAlgebra T] := by
-    have : SigmaFinite (μ.trim (invariantSigmaAlgebra_le T)) :=
-      sigmaFinite_trim_invariantSigmaAlgebra μ T
-    refine ae_eq_condExp_of_forall_setIntegral_eq (invariantSigmaAlgebra_le T) hf
+  have hg_eq_condExp : g =ᵐ[μ] μ[f | MeasurableSpace.invariants T] := by
+    have : SigmaFinite (μ.trim (MeasurableSpace.invariants_le T)) :=
+      sigmaFinite_trim_invariants μ T
+    refine ae_eq_condExp_of_forall_setIntegral_eq (MeasurableSpace.invariants_le T) hf
       (fun _ _ _ => hg_int.integrableOn) (fun A hA _ => ?_)
       hg_meas.stronglyMeasurable.aestronglyMeasurable
     have hTA : MeasurePreserving T (μ.restrict A) (μ.restrict A) :=
-      measurePreserving_restrict_of_preimage_eq hT hA.1 hA.2
+      measurePreserving_restrict_of_preimage_ae_eq hT hA.1.nullMeasurableSet hA.2.eventuallyEq
     have h_const : ∀ n : ℕ, n ≠ 0 → ∫ x in A, birkhoffAverage ℝ T f n x ∂μ = ∫ x in A, f x ∂μ :=
       fun n hn => integral_birkhoffAverage hTA hf.integrableOn hn
     have h_tendsto_A : Tendsto (fun n => ∫ x in A, birkhoffAverage ℝ T f n x ∂μ) atTop
@@ -776,25 +738,25 @@ theorem birkhoff_pointwise_ergodic [IsFiniteMeasure μ] (hT : MeasurePreserving 
 
 /-- **`L¹` Mean Ergodic Convergence (integral form).**
 For any measure-preserving map `T` on a finite measure space `(α, μ)` and `f ∈ L¹(μ)`,
-`∫ x, |birkhoffAverage ℝ T f n x - μ[f | invariantSigmaAlgebra T] x| ∂μ → 0`. -/
+`∫ x, |birkhoffAverage ℝ T f n x - μ[f | MeasurableSpace.invariants T] x| ∂μ → 0`. -/
 theorem birkhoff_L1_ergodic [IsFiniteMeasure μ] (hT : MeasurePreserving T μ μ)
     {f : α → ℝ} (hf : Integrable f μ) :
-    Tendsto (fun n => ∫ x, |birkhoffAverage ℝ T f n x - μ[f | invariantSigmaAlgebra T] x| ∂μ)
+    Tendsto (fun n => ∫ x, |birkhoffAverage ℝ T f n x - μ[f | MeasurableSpace.invariants T] x| ∂μ)
       atTop (𝓝 0) :=
   tendsto_L1_birkhoffAverage_of_ae_tendsto hT hf (birkhoff_pointwise_ergodic hT hf)
 
 /-- **`L¹` Mean Ergodic Convergence (`eLpNorm` form).**
 For any measure-preserving map `T` on a finite measure space `(α, μ)` and `f ∈ L¹(μ)`,
-`eLpNorm (birkhoffAverage ℝ T f n - μ[f | invariantSigmaAlgebra T]) 1 μ → 0`. -/
+`eLpNorm (birkhoffAverage ℝ T f n - μ[f | MeasurableSpace.invariants T]) 1 μ → 0`. -/
 theorem birkhoff_eLpNorm_one_ergodic [IsFiniteMeasure μ] (hT : MeasurePreserving T μ μ)
     {f : α → ℝ} (hf : Integrable f μ) :
-    Tendsto (fun n => eLpNorm (birkhoffAverage ℝ T f n - μ[f | invariantSigmaAlgebra T]) 1 μ)
+    Tendsto (fun n => eLpNorm (birkhoffAverage ℝ T f n - μ[f | MeasurableSpace.invariants T]) 1 μ)
       atTop (𝓝 0) := by
   have hL1 := birkhoff_L1_ergodic hT hf
-  have h_eq : ∀ n, eLpNorm (birkhoffAverage ℝ T f n - μ[f | invariantSigmaAlgebra T]) 1 μ =
-      ENNReal.ofReal (∫ x, |birkhoffAverage ℝ T f n x - μ[f | invariantSigmaAlgebra T] x| ∂μ) := by
+  have h_eq : ∀ n, eLpNorm (birkhoffAverage ℝ T f n - μ[f | MeasurableSpace.invariants T]) 1 μ =
+      ENNReal.ofReal (∫ x, |birkhoffAverage ℝ T f n x - μ[f | MeasurableSpace.invariants T] x| ∂μ) := by
     intro n
-    have hdiff : Integrable (birkhoffAverage ℝ T f n - μ[f | invariantSigmaAlgebra T]) μ :=
+    have hdiff : Integrable (birkhoffAverage ℝ T f n - μ[f | MeasurableSpace.invariants T]) μ :=
       (integrable_birkhoffAverage hT hf n).sub integrable_condExp
     rw [eLpNorm_one_eq_lintegral_enorm hdiff.aestronglyMeasurable,
       ← ofReal_integral_norm_eq_lintegral_enorm hdiff]
@@ -810,23 +772,23 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {T : α → α}
 
 /-- For an ergodic map on a finite measure space, the conditional expectation onto the
 `T`-invariant `σ`-algebra is a.e. equal to the space average `(μ Set.univ).toReal⁻¹ * ∫ x, f x ∂μ`. -/
-theorem _root_.Ergodic.condExp_invariantSigmaAlgebra_ae_eq_const [IsFiniteMeasure μ]
+theorem condExp_invariants_ae_eq_const_of_ergodic [IsFiniteMeasure μ]
     (hT : Ergodic T μ) {f : α → ℝ} (hf : Integrable f μ) :
-    μ[f | invariantSigmaAlgebra T] =ᵐ[μ] fun _ => (μ Set.univ).toReal⁻¹ * ∫ x, f x ∂μ := by
+    μ[f | MeasurableSpace.invariants T] =ᵐ[μ] fun _ => (μ Set.univ).toReal⁻¹ * ∫ x, f x ∂μ := by
   by_cases hμ : μ = 0
   · subst hμ
     rw [ae_zero]
     exact Filter.eventually_bot
-  · have hcomp : μ[f | invariantSigmaAlgebra T] ∘ T =ᵐ[μ] μ[f | invariantSigmaAlgebra T] :=
-      (condExp_invariantSigmaAlgebra_comp μ T f).eventuallyEq
+  · have hcomp : μ[f | MeasurableSpace.invariants T] ∘ T =ᵐ[μ] μ[f | MeasurableSpace.invariants T] :=
+      (condExp_invariants_comp μ T f).eventuallyEq
     obtain ⟨c, hc⟩ := hT.ae_eq_const_of_ae_eq_comp_ae
-      (stronglyMeasurable_condExp.mono (invariantSigmaAlgebra_le T)).aestronglyMeasurable hcomp
-    have : SigmaFinite (μ.trim (invariantSigmaAlgebra_le T)) :=
-      sigmaFinite_trim_invariantSigmaAlgebra μ T
+      (stronglyMeasurable_condExp.mono (MeasurableSpace.invariants_le T)).aestronglyMeasurable hcomp
+    have : SigmaFinite (μ.trim (MeasurableSpace.invariants_le T)) :=
+      sigmaFinite_trim_invariants μ T
     have h_int : ∫ x, f x ∂μ = (μ Set.univ).toReal * c := by
       calc
-        ∫ x, f x ∂μ = ∫ x, μ[f | invariantSigmaAlgebra T] x ∂μ :=
-          (integral_condExp (invariantSigmaAlgebra_le T)).symm
+        ∫ x, f x ∂μ = ∫ x, μ[f | MeasurableSpace.invariants T] x ∂μ :=
+          (integral_condExp (MeasurableSpace.invariants_le T)).symm
         _ = ∫ _, c ∂μ := integral_congr_ae hc
         _ = (μ Set.univ).toReal * c := by simp [Measure.real]
     have hμ_pos : (μ Set.univ).toReal ≠ 0 := by
@@ -842,20 +804,20 @@ theorem _root_.Ergodic.condExp_invariantSigmaAlgebra_ae_eq_const [IsFiniteMeasur
 /-- **Birkhoff's Pointwise Ergodic Theorem (ergodic specialization on a finite measure space).**
 If `T` is ergodic with respect to a finite measure `μ` and `f ∈ L¹(μ)`, then for a.e. `x`,
 `birkhoffAverage ℝ T f n x → (μ Set.univ).toReal⁻¹ * ∫ y, f y ∂μ`. -/
-theorem _root_.Ergodic.ae_tendsto_birkhoffAverage_const [IsFiniteMeasure μ]
+theorem ae_tendsto_birkhoffAverage_const_of_ergodic [IsFiniteMeasure μ]
     (hT : Ergodic T μ) {f : α → ℝ} (hf : Integrable f μ) :
     ∀ᵐ x ∂μ, Tendsto (fun n => birkhoffAverage ℝ T f n x) atTop
       (𝓝 ((μ Set.univ).toReal⁻¹ * ∫ y, f y ∂μ)) := by
   filter_upwards [birkhoff_pointwise_ergodic hT.toMeasurePreserving hf,
-    hT.condExp_invariantSigmaAlgebra_ae_eq_const hf] with x hx hce
+    condExp_invariants_ae_eq_const_of_ergodic hT hf] with x hx hce
   rwa [← hce]
 
 /-- **`L¹` Mean Ergodic Convergence (ergodic specialization on a finite measure space).** -/
-theorem _root_.Ergodic.tendsto_L1_birkhoffAverage_const [IsFiniteMeasure μ]
+theorem tendsto_L1_birkhoffAverage_const_of_ergodic [IsFiniteMeasure μ]
     (hT : Ergodic T μ) {f : α → ℝ} (hf : Integrable f μ) :
     Tendsto (fun n => ∫ x, |birkhoffAverage ℝ T f n x - (μ Set.univ).toReal⁻¹ * ∫ y, f y ∂μ| ∂μ)
       atTop (𝓝 0) := by
-  have hce := hT.condExp_invariantSigmaAlgebra_ae_eq_const hf
+  have hce := condExp_invariants_ae_eq_const_of_ergodic hT hf
   refine (birkhoff_L1_ergodic hT.toMeasurePreserving hf).congr fun n => ?_
   refine integral_congr_ae ?_
   filter_upwards [hce] with x hx
@@ -864,21 +826,21 @@ theorem _root_.Ergodic.tendsto_L1_birkhoffAverage_const [IsFiniteMeasure μ]
 /-- **Birkhoff's Pointwise Ergodic Theorem (ergodic probability-space specialization).**
 If `T` is ergodic with respect to a probability measure `μ` and `f ∈ L¹(μ)`, then for a.e. `x`,
 `birkhoffAverage ℝ T f n x → ∫ y, f y ∂μ`. -/
-theorem _root_.Ergodic.ae_tendsto_birkhoffAverage_integral [IsProbabilityMeasure μ]
+theorem ae_tendsto_birkhoffAverage_integral_of_ergodic [IsProbabilityMeasure μ]
     (hT : Ergodic T μ) {f : α → ℝ} (hf : Integrable f μ) :
     ∀ᵐ x ∂μ, Tendsto (fun n => birkhoffAverage ℝ T f n x) atTop (𝓝 (∫ y, f y ∂μ)) := by
-  simpa using hT.ae_tendsto_birkhoffAverage_const hf
+  simpa using ae_tendsto_birkhoffAverage_const_of_ergodic hT hf
 
 /-- **Visit-frequency corollary (indicator form on a finite measure space).**
 For any measurable set `s`, the Birkhoff averages of `s.indicator 1` converge a.e. to
 `μ.real s / μ.real Set.univ`. -/
-theorem _root_.Ergodic.ae_tendsto_birkhoffAverage_indicator [IsFiniteMeasure μ]
+theorem ae_tendsto_birkhoffAverage_indicator_of_ergodic [IsFiniteMeasure μ]
     (hT : Ergodic T μ) {s : Set α} (hs : MeasurableSet s) :
     ∀ᵐ x ∂μ, Tendsto (fun n => birkhoffAverage ℝ T (s.indicator (fun _ => (1 : ℝ))) n x) atTop
       (𝓝 (μ.real s / μ.real Set.univ)) := by
   have hint : Integrable (s.indicator (fun _ => (1 : ℝ))) μ :=
     (integrable_const (1 : ℝ)).indicator hs
-  have h := hT.ae_tendsto_birkhoffAverage_const hint
+  have h := ae_tendsto_birkhoffAverage_const_of_ergodic hT hint
   have hval : (μ Set.univ).toReal⁻¹ * ∫ y, s.indicator (fun _ => (1 : ℝ)) y ∂μ =
       μ.real s / μ.real Set.univ := by
     have h1 : (fun y => s.indicator (fun _ => (1 : ℝ)) y) = s.indicator (1 : α → ℝ) := rfl
@@ -888,12 +850,12 @@ theorem _root_.Ergodic.ae_tendsto_birkhoffAverage_indicator [IsFiniteMeasure μ]
 /-- **Visit-frequency corollary (cardinality form on a finite measure space).**
 For any measurable set `s` and almost every `x`, the proportion of times `k < n` with
 `T^[k] x ∈ s` converges to `μ.real s / μ.real Set.univ`. -/
-theorem _root_.Ergodic.ae_tendsto_visitFrequency [IsFiniteMeasure μ]
+theorem ae_tendsto_visitFrequency_of_ergodic [IsFiniteMeasure μ]
     (hT : Ergodic T μ) {s : Set α} (hs : MeasurableSet s) [DecidablePred (· ∈ s)] :
     ∀ᵐ x ∂μ, Tendsto
       (fun n => (((Finset.range n).filter (fun k => T^[k] x ∈ s)).card : ℝ) / (n : ℝ))
       atTop (𝓝 (μ.real s / μ.real Set.univ)) := by
-  filter_upwards [hT.ae_tendsto_birkhoffAverage_indicator hs] with x hx
+  filter_upwards [ae_tendsto_birkhoffAverage_indicator_of_ergodic hT hs] with x hx
   refine hx.congr fun n => ?_
   have hsum : ∑ k ∈ Finset.range n, s.indicator (fun _ => (1 : ℝ)) (T^[k] x) =
       (((Finset.range n).filter (fun k => T^[k] x ∈ s)).card : ℝ) := by
@@ -904,12 +866,12 @@ theorem _root_.Ergodic.ae_tendsto_visitFrequency [IsFiniteMeasure μ]
 /-- **Visit-frequency corollary (probability-space specialization).**
 For an ergodic probability-preserving map `T` and measurable set `s`, the asymptotic visit
 frequency of `s` along almost every orbit equals `μ.real s`. -/
-theorem _root_.Ergodic.ae_tendsto_visitFrequency_prob [IsProbabilityMeasure μ]
+theorem ae_tendsto_visitFrequency_prob_of_ergodic [IsProbabilityMeasure μ]
     (hT : Ergodic T μ) {s : Set α} (hs : MeasurableSet s) [DecidablePred (· ∈ s)] :
     ∀ᵐ x ∂μ, Tendsto
       (fun n => (((Finset.range n).filter (fun k => T^[k] x ∈ s)).card : ℝ) / (n : ℝ))
       atTop (𝓝 (μ.real s)) := by
-  simpa using hT.ae_tendsto_visitFrequency hs
+  simpa using ae_tendsto_visitFrequency_of_ergodic hT hs
 
 end ErgodicSpecializations
 
