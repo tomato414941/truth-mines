@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 public import Mathlib.Algebra.Polynomial.Bivariate
 public import Mathlib.Analysis.Calculus.LocalExtr.Polynomial
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
