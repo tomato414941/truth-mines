@@ -105,7 +105,8 @@ theorem identitySubmatrix_comp [Fintype B] [DecidableEq B] [DecidableEq C] (f : 
     (1 : Matrix B B K).submatrix f id * (1 : Matrix C C K).submatrix g id =
       (1 : Matrix C C K).submatrix (g ∘ f) id := by
   ext i j
-  rw [oneSelectorEntry] <;> rfl
+  rw [oneSelectorEntry]
+  rfl
 
 theorem identitySubmatrix_self [DecidableEq A] [Fintype B] [DecidableEq B] {f : A → B}
     (hf : Function.Injective f) : ((1 : Matrix B B K).submatrix f id) * ((1 : Matrix B B K).submatrix f id)ᵀ = 1 := by

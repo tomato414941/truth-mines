@@ -129,8 +129,10 @@ theorem aligned (v : V) :
   let z : Param c → K := fun p => M p.1 p.2.1 p.2.2
   have hm (i) : change K c z i = M i := rfl
   refine ⟨z, fun i => (M i).det, fun i => ⟨hM i, ?_, ?_⟩⟩
-  · rw [col, hm, hx, ← transpose_mul, identitySubmatrix_comp] <;> rfl
-  · rw [row, hm, hy, Matrix.smul_mul, identitySubmatrix_comp] <;> rfl
+  · rw [col, hm, hx, ← transpose_mul, identitySubmatrix_comp]
+    rfl
+  · rw [row, hm, hy, Matrix.smul_mul, identitySubmatrix_comp]
+    rfl
 
 theorem regular_change (i : Fin (r+1)) :
     RegularM fun z => change K c z i :=
