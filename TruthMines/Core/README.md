@@ -44,6 +44,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * **Synchronizing DFAs & reset bounds**: [Basic](Automata/Basic.lean), [PermutationWords/](Automata/PermutationWords/README.md) (permutation subalphabets, subset orbits, and inverse words), [Compression](Automata/Compression.lean) (Pin–Frankl, Szykuła), [LetterCycles/](Automata/LetterCycles/README.md) (closed sets, cycles, rotation, flow), [SubsetReset/](Automata/SubsetReset/README.md) (subset merging time, fiber caps and avoidance), [Pushforward](Automata/Pushforward.lean) (finite semiring-linear pushforward), [MassBalance/](Automata/MassBalance/README.md) (shared slow-set mass balance and reset bound), [Krylov](Automata/Krylov.lean) (variation filtration), [MergeGraph](Automata/MergeGraph.lean) (Hong degree transport), [ReachablePairs/](Automata/ReachablePairs/README.md) (reachable merge-pair counts, closure and packing upper bounds)
 
+### CategoryTheory
+
+* [CategoryTheory/](CategoryTheory/README.md) — categorical descent, derived functors, hypercohomology, and spectral-sequence convergence.
+
 ### Combinatorics
 
 * **Graphs & coloring**: [BipartiteListColoring](Combinatorics/BipartiteListColoring.lean) (König, Gale–Shapley, Galvin), [GraphDegeneracy](Combinatorics/GraphDegeneracy.lean), [WellCoveredGraphs](Combinatorics/WellCoveredGraphs.lean), [StrongProductCapacity](Combinatorics/StrongProductCapacity.lean) (Shannon capacity)
@@ -142,6 +146,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [StatMech/](Probability/StatMech/README.md) — percolation (sharpness, Harris–Kesten, RSW, Burton–Keane), random-cluster/Potts on $\mathbb{Z}^2$, DLR Gibbs, [ClusterExpansion/](Probability/StatMech/ClusterExpansion/README.md), [ContinuousGas/](Probability/StatMech/ContinuousGas/README.md) (Penrose–Ruelle theorem for classical gases with pair potentials), [Ising/](Probability/StatMech/Ising/README.md) (Lee–Yang theorem, uniqueness in a magnetic field), [Loewner/](Probability/StatMech/Loewner/README.md) (chordal $\mathrm{SLE}_\kappa$, Schramm's theorem, Wiener measure), [RandomCurves/](Probability/StatMech/RandomCurves/README.md) (Aizenman–Burchard tightness), [TriangularLattice/](Probability/StatMech/TriangularLattice/README.md) (Cardy's formula, tightness of the exploration path), [SelfAvoidingWalk/](Probability/StatMech/SelfAvoidingWalk/README.md) (connective constant $\sqrt{2+\sqrt 2}$ of the honeycomb lattice)
 * **Testing, mixtures & polynomial approximation**: [NeymanPearson](Probability/NeymanPearson.lean), [ProbabilityMixtures](Probability/ProbabilityMixtures.lean), [ProbabilisticPolynomials](Probability/ProbabilisticPolynomials.lean) (Hoeffding, majority amplification)
 * *Cross-domain*: Dobrushin comparison for compact-spin systems lives in [MeasureTheory/GaugeTheory/DobrushinComparison.lean](MeasureTheory/GaugeTheory/DobrushinComparison.lean).
+
+### RepresentationTheory
+
+* [RepresentationTheory/](RepresentationTheory/README.md) — compact integrated actions, discrete unitary spectrum, and finite adjoint cohomology.
 
 ### RingTheory
 
