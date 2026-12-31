@@ -562,401 +562,59 @@ theorem nat_recursiveIn_rfind' {O : Set (ℕ →. ℕ)} {f : ℕ →. ℕ} (hf :
   simp [Nat.unpaired, Seq.seq, Part.map_eq_map, Part.bind_eq_bind, Part.mem_bind_iff,
     Part.mem_map_iff, eq_comm]
 
+/-- Every `OracleCode` evaluates to a function in `Nat.RecursiveIn {g}`. -/
+theorem evalOracle_recursiveIn (g : ℕ →. ℕ) (c : OracleCode) :
+    Nat.RecursiveIn {g} (evalOracle g c) := by
+  induction c with
+  | zero => exact Nat.RecursiveIn.zero
+  | succ => exact Nat.RecursiveIn.succ
+  | left => exact Nat.RecursiveIn.left
+  | right => exact Nat.RecursiveIn.right
+  | oracle => exact Nat.RecursiveIn.oracle g (by simp)
+  | pair _ _ ih₁ ih₂ => exact ih₁.pair ih₂
+  | comp _ _ ih₁ ih₂ => exact ih₁.comp ih₂
+  | prec _ _ ih₁ ih₂ => exact ih₁.prec ih₂
+  | rfind' _ ih => exact nat_recursiveIn_rfind' ih
+
+/-- Every function in `Nat.RecursiveIn {g}` is realized by some `OracleCode`. -/
+theorem exists_code_of_recursiveIn {g f : ℕ →. ℕ} (hf : Nat.RecursiveIn {g} f) :
+    ∃ c : OracleCode, evalOracle g c = f := by
+  induction hf with
+  | zero => exact ⟨.zero, rfl⟩
+  | succ => exact ⟨.succ, rfl⟩
+  | left => exact ⟨.left, rfl⟩
+  | right => exact ⟨.right, rfl⟩
+  | oracle h hh =>
+    have hEq : h = g := Set.mem_singleton_iff.mp hh
+    exact ⟨.oracle, by simpa [evalOracle] using hEq.symm⟩
+  | pair _ _ ih₁ ih₂ =>
+    obtain ⟨c₁, h₁⟩ := ih₁
+    obtain ⟨c₂, h₂⟩ := ih₂
+    exact ⟨.pair c₁ c₂, by simp only [evalOracle, h₁, h₂]; rfl⟩
+  | comp _ _ ih₁ ih₂ =>
+    obtain ⟨c₁, h₁⟩ := ih₁
+    obtain ⟨c₂, h₂⟩ := ih₂
+    exact ⟨.comp c₁ c₂, by simp only [evalOracle, h₁, h₂]; rfl⟩
+  | prec _ _ ih₁ ih₂ =>
+    obtain ⟨c₁, h₁⟩ := ih₁
+    obtain ⟨c₂, h₂⟩ := ih₂
+    exact ⟨.prec c₁ c₂, by simp only [evalOracle, h₁, h₂]; rfl⟩
+  | rfind _ ih =>
+    obtain ⟨c, hc⟩ := ih
+    refine ⟨.comp (.rfind' c) (.pair OracleCode.id .zero), ?_⟩
+    funext a
+    ext v
+    simp [evalOracle, hc, OracleCode.id, Seq.seq, pure, PFun.pure,
+      Part.map_eq_map, Part.bind_eq_bind, Nat.unpaired]
+
 /-- **Oracle Enumeration Theorem**: a partial function `f : ℕ →. ℕ` is Turing reducible to `g`
 if and only if `f` is the evaluation of some `OracleCode` relative to oracle `g`. -/
 theorem turingReducible_iff_exists_code {f g : ℕ →. ℕ} :
     f ≤ᵀ g ↔ ∃ c : OracleCode, evalOracle g c = f := by
   rw [TuringReducible, RecursiveIn.iff_nat]
-  constructor
-  · intro hf
-    induction hf with
-    | zero => exact ⟨.zero, rfl⟩
-    | succ => exact ⟨.succ, rfl⟩
-    | left => exact ⟨.left, rfl⟩
-    | right => exact ⟨.right, rfl⟩
-    | oracle h hh =>
-      rw [Set.mem_singleton_iff] at hh
-      subst hh
-      exact ⟨.oracle, rfl⟩
-    | pair _ _ ihf ihg =>
-      rcases ihf with ⟨cf, rfl⟩; rcases ihg with ⟨cg, rfl⟩
-      exact ⟨.pair cf cg, rfl⟩
-    | comp _ _ ihf ihg =>
-      rcases ihf with ⟨cf, rfl⟩; rcases ihg with ⟨cg, rfl⟩
-      exact ⟨.comp cf cg, rfl⟩
-    | prec _ _ ihf ihg =>
-      rcases ihf with ⟨cf, rfl⟩; rcases ihg with ⟨cg, rfl⟩
-      exact ⟨.prec cf cg, rfl⟩
-    | rfind _ ihf =>
-      rcases ihf with ⟨cf, rfl⟩
-      refine ⟨.comp (.rfind' cf) (.pair OracleCode.id .zero), ?_⟩
-      funext a
-      simp [evalOracle, OracleCode.id, Seq.seq, pure, PFun.pure, Part.map_eq_map,
-        Part.bind_eq_bind, Nat.unpaired, Part.map_id']
-  · rintro ⟨c, rfl⟩
-    induction c with
-    | zero => exact .zero
-    | succ => exact .succ
-    | left => exact .left
-    | right => exact .right
-    | oracle => exact .oracle g (Set.mem_singleton g)
-    | pair cf cg ihf ihg => exact ihf.pair ihg
-    | comp cf cg ihf ihg => exact ihf.comp ihg
-    | prec cf cg ihf ihg => exact ihf.prec ihg
-    | rfind' cf ihf => exact nat_recursiveIn_rfind' ihf
+  exact ⟨exists_code_of_recursiveIn, fun ⟨c, hc⟩ => hc ▸ evalOracle_recursiveIn g c⟩
 
-/-! ### Step-bounded oracle evaluation and the Use Principle -/
-
-/-- Step-bounded oracle evaluator returning `Option ℕ`. Queries the oracle `σ` only at inputs
-strictly below the step bound `k`, and fails (returns `none`) if any subcomputation encounters an
-input `≥ k` or exhausts its recursion/search budget. -/
-def evalnOracle : ℕ → (ℕ → Option ℕ) → OracleCode → ℕ → Option ℕ
-  | 0, _, _ => fun _ => Option.none
-  | k + 1, _, .zero => fun n => do
-    guard (n ≤ k)
-    return 0
-  | k + 1, _, .succ => fun n => do
-    guard (n ≤ k)
-    return Nat.succ n
-  | k + 1, _, .left => fun n => do
-    guard (n ≤ k)
-    return n.unpair.1
-  | k + 1, _, .right => fun n => do
-    guard (n ≤ k)
-    return n.unpair.2
-  | k + 1, σ, .oracle => fun n => do
-    guard (n ≤ k)
-    σ n
-  | k + 1, σ, .pair cf cg => fun n => do
-    guard (n ≤ k)
-    Nat.pair <$> evalnOracle (k + 1) σ cf n <*> evalnOracle (k + 1) σ cg n
-  | k + 1, σ, .comp cf cg => fun n => do
-    guard (n ≤ k)
-    let x ← evalnOracle (k + 1) σ cg n
-    evalnOracle (k + 1) σ cf x
-  | k + 1, σ, .prec cf cg => fun n => do
-    guard (n ≤ k)
-    n.unpaired fun a m =>
-      m.casesOn (evalnOracle (k + 1) σ cf a) fun y => do
-        let i ← evalnOracle k σ (.prec cf cg) (Nat.pair a y)
-        evalnOracle (k + 1) σ cg (Nat.pair a (Nat.pair y i))
-  | k + 1, σ, .rfind' cf => fun n => do
-    guard (n ≤ k)
-    n.unpaired fun a m => do
-      let x ← evalnOracle (k + 1) σ cf (Nat.pair a m)
-      if x = 0 then
-        pure m
-      else
-        evalnOracle k σ (.rfind' cf) (Nat.pair a (m + 1))
-
-theorem evalnOracle_bound : ∀ {k σ c n x}, x ∈ evalnOracle k σ c n → n < k
-  | 0, _, _, _, _, h => by simp [evalnOracle] at h
-  | k + 1, σ, c, n, x, h => by
-    suffices ∀ {o : Option ℕ}, x ∈ (do guard (n ≤ k); o) → n < k + 1 by
-      cases c <;> rw [evalnOracle] at h <;> exact this h
-    simpa [Option.bind_eq_some_iff] using Nat.lt_succ_of_le
-
-/-- **Use Principle**: `evalnOracle k σ c n` depends only on the values of `σ` at arguments `< k`. -/
-theorem evalnOracle_use :
-    ∀ {k σ₁ σ₂ c n}, (∀ q < k, σ₁ q = σ₂ q) →
-      evalnOracle k σ₁ c n = evalnOracle k σ₂ c n
-  | 0, _, _, _, _, _ => by simp [evalnOracle]
-  | k + 1, σ₁, σ₂, c, n, hσ => by
-    have hσ' : ∀ q < k, σ₁ q = σ₂ q := fun q hq => hσ q (Nat.lt_succ_of_lt hq)
-    induction c generalizing n with
-    | zero | succ | left | right => simp [evalnOracle]
-    | oracle =>
-      simp only [evalnOracle, bind]
-      by_cases hnk : n ≤ k
-      · simp [hnk, hσ n (Nat.lt_succ_of_le hnk)]
-      · simp [hnk]
-    | pair cf cg ihf ihg =>
-      simp only [evalnOracle, ihf, ihg]
-    | comp cf cg ihf ihg =>
-      simp only [evalnOracle, ihg]
-      congr 1
-      funext _
-      congr 1
-      funext x
-      exact ihf x
-    | prec cf cg ihf ihg =>
-      simp only [evalnOracle, Nat.unpaired]
-      congr 1
-      funext _
-      cases n.unpair.2 with
-      | zero => exact ihf n.unpair.1
-      | succ y =>
-        simp only [evalnOracle_use hσ']
-        congr 1
-        funext i
-        exact ihg (Nat.pair n.unpair.1 (Nat.pair y i))
-    | rfind' cf ihf =>
-      simp only [evalnOracle, Nat.unpaired]
-      congr 1
-      funext _
-      rw [ihf]
-      congr 1
-      funext x
-      split_ifs with hx
-      · rfl
-      · exact evalnOracle_use hσ'
-
-/-- Monotonicity of `evalnOracle` in both step bound `k` and oracle extension below `k₁`. -/
-theorem evalnOracle_mono :
-    ∀ {k₁ k₂ σ₁ σ₂ c n x}, k₁ ≤ k₂ → (∀ q < k₁, ∀ v, σ₁ q = some v → σ₂ q = some v) →
-      x ∈ evalnOracle k₁ σ₁ c n → x ∈ evalnOracle k₂ σ₂ c n
-  | 0, _, _, _, _, _, _, _, _, h => by simp [evalnOracle] at h
-  | k + 1, 0, _, _, _, _, _, hl, _, _ => by omega
-  | k + 1, k₂ + 1, σ₁, σ₂, c, n, x, hl, hσ, h => by
-    have hl' := Nat.le_of_succ_le_succ hl
-    have hσ' : ∀ q < k, ∀ v, σ₁ q = some v → σ₂ q = some v :=
-      fun q hq => hσ q (Nat.lt_succ_of_lt hq)
-    have hguard : ∀ {n x : ℕ} {o₁ o₂ : Option ℕ},
-        (n ≤ k → x ∈ o₁ → x ∈ o₂) →
-          x ∈ (do guard (n ≤ k); o₁) → x ∈ (do guard (n ≤ k₂); o₂) := by
-      intro n x o₁ o₂ ho h'
-      simp only [Option.mem_def, bind, Option.bind_eq_some_iff, Option.guard_eq_some',
-        exists_and_left, exists_const] at h' ⊢
-      exact ⟨le_trans h'.1 hl', ho h'.1 h'.2⟩
-    induction c generalizing n x with
-    | zero | succ | left | right =>
-      rw [evalnOracle] at h ⊢
-      exact hguard (fun _ h' => h') h
-    | oracle =>
-      rw [evalnOracle] at h ⊢
-      exact hguard (fun hnk h' => hσ n (Nat.lt_succ_of_le hnk) x h') h
-    | pair cf cg ihf ihg =>
-      rw [evalnOracle] at h ⊢
-      refine hguard (fun _ h' => ?_) h
-      simp only [Seq.seq, Option.map_eq_map, Option.mem_def, Option.bind_eq_some_iff,
-        Option.map_eq_some_iff] at h' ⊢
-      obtain ⟨_, ⟨a, ha, rfl⟩, b, hb, rfl⟩ := h'
-      exact ⟨_, ⟨a, ihf _ _ ha, rfl⟩, b, ihg _ _ hb, rfl⟩
-    | comp cf cg ihf ihg =>
-      rw [evalnOracle] at h ⊢
-      refine hguard (fun _ h' => ?_) h
-      simp only [bind, Option.mem_def, Option.bind_eq_some_iff] at h' ⊢
-      obtain ⟨a, ha, hx⟩ := h'
-      exact ⟨a, ihg _ _ ha, ihf _ _ hx⟩
-    | prec cf cg ihf ihg =>
-      rw [evalnOracle] at h ⊢
-      refine hguard (fun _ h' => ?_) h
-      revert h'
-      simp only [Nat.unpaired, bind, Option.mem_def]
-      cases n.unpair.2 with
-      | zero => exact fun h' => ihf _ _ h'
-      | succ y =>
-        simp only [Option.bind_eq_some_iff, forall_exists_index, and_imp]
-        exact fun i h₁ h₂ => ⟨i, evalnOracle_mono hl' hσ' h₁, ihg _ _ h₂⟩
-    | rfind' cf ihf =>
-      rw [evalnOracle] at h ⊢
-      refine hguard (fun _ h' => ?_) h
-      simp only [Nat.unpaired, bind, Option.pure_def, Option.mem_def,
-        Option.bind_eq_some_iff] at h' ⊢
-      rcases h' with ⟨a, h₁, h₂⟩
-      refine ⟨a, ihf _ _ h₁, ?_⟩
-      by_cases a0 : a = 0
-      · simpa [a0] using h₂
-      · simp only [a0, ↓reduceIte] at h₂ ⊢
-        exact evalnOracle_mono hl' hσ' h₂
-
-set_option backward.isDefEq.respectTransparency false in
-/-- Soundness of `evalnOracle`: any convergent bounded run under an oracle `σ` agreeing with `g`
-below `k` yields a genuine value of `evalOracle g`. -/
-theorem evalnOracle_sound :
-    ∀ {k σ g c n x}, (∀ q < k, ∀ v, σ q = some v → v ∈ g q) →
-      x ∈ evalnOracle k σ c n → x ∈ evalOracle g c n
-  | 0, _, _, _, _, _, _, h => by simp [evalnOracle] at h
-  | k + 1, σ, g, c, n, x, hσ, h => by
-    have hσ' : ∀ q < k, ∀ v, σ q = some v → v ∈ g q :=
-      fun q hq => hσ q (Nat.lt_succ_of_lt hq)
-    induction c generalizing n x with
-    | zero =>
-      simp only [evalOracle, evalnOracle, Option.bind_eq_bind, Option.mem_def,
-        Option.bind_eq_some_iff, Option.guard_eq_some', exists_const] at h ⊢
-      simpa [pure, PFun.pure] using h.2.symm
-    | succ =>
-      simp only [evalOracle, evalnOracle, Option.bind_eq_bind, Option.mem_def,
-        Option.bind_eq_some_iff, Option.guard_eq_some', exists_const] at h ⊢
-      simpa using h.2.symm
-    | left =>
-      simp only [evalOracle, evalnOracle, Option.bind_eq_bind, Option.mem_def,
-        Option.bind_eq_some_iff, Option.guard_eq_some', exists_const] at h ⊢
-      simpa using h.2.symm
-    | right =>
-      simp only [evalOracle, evalnOracle, Option.bind_eq_bind, Option.mem_def,
-        Option.bind_eq_some_iff, Option.guard_eq_some', exists_const] at h ⊢
-      simpa using h.2.symm
-    | oracle =>
-      simp only [evalOracle, evalnOracle, Option.bind_eq_bind, Option.mem_def,
-        Option.bind_eq_some_iff, Option.guard_eq_some', exists_const] at h ⊢
-      exact hσ n (Nat.lt_succ_of_le h.1) x h.2
-    | pair cf cg ihf ihg =>
-      simp only [evalOracle, evalnOracle, Option.bind_eq_bind, Option.mem_def,
-        Option.bind_eq_some_iff, Option.guard_eq_some', exists_const] at h ⊢
-      simp_rw [Seq.seq, Option.bind_eq_some_iff, Option.map_eq_map, Option.map_eq_some_iff,
-        exists_exists_and_eq_and] at h
-      simp_rw [Seq.seq, Part.map_eq_map, Part.bind_map, Part.mem_bind_iff, Part.mem_map_iff]
-      obtain ⟨_, ⟨y, ef, z, eg, rfl⟩⟩ := h
-      exact ⟨_, ihf _ _ ef, _, ihg _ _ eg, rfl⟩
-    | comp cf cg ihf ihg =>
-      simp only [evalOracle, evalnOracle, Option.bind_eq_bind, Option.mem_def,
-        Option.bind_eq_some_iff, Option.guard_eq_some', exists_const] at h ⊢
-      simp only [Part.bind_eq_bind, Part.mem_bind_iff]
-      obtain ⟨_, ⟨y, eg, ef⟩⟩ := h
-      exact ⟨_, ihg _ _ eg, ihf _ _ ef⟩
-    | prec cf cg ihf ihg =>
-      simp only [evalOracle, evalnOracle, Nat.unpaired, Option.bind_eq_bind, Option.mem_def,
-        Option.bind_eq_some_iff, Option.guard_eq_some', exists_const, Part.bind_eq_bind] at h ⊢
-      obtain ⟨_, h⟩ := h
-      revert h
-      induction n.unpair.2 generalizing x with
-      | zero =>
-        simp only [Nat.rec_zero]
-        exact fun h => ihf _ _ h
-      | succ m IH =>
-        simp only [Option.bind_eq_some_iff, Part.mem_bind_iff, forall_exists_index, and_imp]
-        refine fun y h₁ h₂ => ⟨y, IH _ ?_, ihg _ _ h₂⟩
-        have hmono := evalnOracle_mono k.le_succ (fun _ _ _ hv => hv) h₁
-        simp only [evalnOracle, Nat.unpaired, Nat.unpair_pair, Option.bind_eq_bind, Option.mem_def,
-          Option.bind_eq_some_iff, Option.guard_eq_some', exists_const] at hmono
-        exact hmono.2
-    | rfind' cf ihf =>
-      simp only [evalOracle, evalnOracle, Nat.unpaired, Option.bind_eq_bind, Option.mem_def,
-        Option.bind_eq_some_iff, Option.guard_eq_some', exists_const,
-        Part.map_eq_map, Part.mem_map_iff, Nat.mem_rfind] at h ⊢
-      obtain ⟨_, ⟨v, hv, hrest⟩⟩ := h
-      by_cases hv0 : v = 0
-      · subst hv0
-        simp only [↓reduceIte] at hrest
-        have hxeq : n.unpair.2 = x := Option.some.inj hrest
-        refine ⟨0, ⟨?_, fun {j} hj => absurd hj (Nat.not_lt_zero j)⟩, by omega⟩
-        simpa using ihf _ _ hv
-      · simp only [hv0, ↓reduceIte] at hrest
-        have hstep := evalnOracle_sound hσ' hrest
-        simp only [evalOracle, Nat.unpaired, Nat.unpair_pair, Part.map_eq_map, Part.mem_map_iff,
-          Nat.mem_rfind] at hstep
-        obtain ⟨y, ⟨hy_zero, hy_prev⟩, rfl⟩ := hstep
-        refine ⟨y + 1, ⟨?_, fun {j} hj => ?_⟩, by omega⟩
-        · have heq : y + 1 + n.unpair.2 = y + (n.unpair.2 + 1) := by omega
-          rw [heq]
-          exact hy_zero
-        · cases j with
-          | zero =>
-            exact ⟨v, by simpa using ihf _ _ hv, by simp [hv0]⟩
-          | succ j' =>
-            obtain ⟨w, hw, hw_ne⟩ := hy_prev (by omega : j' < y)
-            have heq : j' + 1 + n.unpair.2 = j' + (n.unpair.2 + 1) := by omega
-            exact ⟨w, by rw [heq]; exact hw, by simp [hw_ne]⟩
-
-set_option backward.isDefEq.respectTransparency false in
-/-- Completeness of `evalnOracle` for total oracles `g : ℕ → ℕ`. -/
-theorem evalnOracle_complete (g : ℕ → ℕ) {c : OracleCode} {n x : ℕ} :
-    x ∈ evalOracle (fun q => Part.some (g q)) c n ↔
-      ∃ k, x ∈ evalnOracle k (fun q => some (g q)) c n := by
-  refine ⟨fun h => ?_, fun ⟨k, h⟩ => evalnOracle_sound (fun _ _ _ hv => by
-    simp only [Option.some.injEq] at hv; simp [hv]) h⟩
-  suffices ∃ k, x ∈ evalnOracle (k + 1) (fun q => some (g q)) c n by
-    rcases this with ⟨k, hk⟩; exact ⟨k + 1, hk⟩
-  induction c generalizing n x with
-  | zero | succ | left | right | oracle =>
-    simp only [evalOracle, evalnOracle, pure, PFun.pure, PFun.coe_val, Part.mem_some_iff,
-      Option.bind_eq_bind, Option.mem_def, Option.bind_eq_some_iff, Option.guard_eq_some',
-      Option.some.injEq, exists_const, exists_and_right] at h ⊢
-    exact ⟨⟨n, le_rfl⟩, h.symm⟩
-  | pair cf cg ihf ihg =>
-    simp only [evalOracle, Seq.seq, Part.map_eq_map, Part.mem_bind_iff, Part.mem_map_iff,
-      evalnOracle, Option.map_eq_map, Option.bind_eq_bind, Option.mem_def, Option.bind_eq_some_iff,
-      Option.guard_eq_some', Option.map_eq_some_iff, exists_exists_and_eq_and,
-      exists_const] at h ⊢
-    obtain ⟨a, ha, b, hb, rfl⟩ := h
-    obtain ⟨k₁, hk₁⟩ := ihf ha
-    obtain ⟨k₂, hk₂⟩ := ihg hb
-    exact ⟨max k₁ k₂, ⟨le_max_of_le_left <| Nat.le_of_lt_succ <| evalnOracle_bound hk₁, _,
-      evalnOracle_mono (Nat.succ_le_succ <| le_max_left _ _) (fun _ _ _ hv => hv) hk₁, _,
-      evalnOracle_mono (Nat.succ_le_succ <| le_max_right _ _) (fun _ _ _ hv => hv) hk₂, rfl⟩⟩
-  | comp cf cg ihf ihg =>
-    simp only [evalOracle, Part.bind_eq_bind, Part.mem_bind_iff, evalnOracle, Option.bind_eq_bind,
-      Option.mem_def, Option.bind_eq_some_iff, Option.guard_eq_some', exists_const] at h ⊢
-    obtain ⟨y, hy, hx⟩ := h
-    obtain ⟨k₁, hk₁⟩ := ihg hy
-    obtain ⟨k₂, hk₂⟩ := ihf hx
-    exact ⟨max k₁ k₂, ⟨le_max_of_le_left <| Nat.le_of_lt_succ <| evalnOracle_bound hk₁, _,
-      evalnOracle_mono (Nat.succ_le_succ <| le_max_left _ _) (fun _ _ _ hv => hv) hk₁,
-      evalnOracle_mono (Nat.succ_le_succ <| le_max_right _ _) (fun _ _ _ hv => hv) hk₂⟩⟩
-  | prec cf cg ihf ihg =>
-    suffices ∀ m x,
-        x ∈ (Nat.rec (motive := fun _ => Part ℕ)
-          (evalOracle (fun q => Part.some (g q)) cf n.unpair.1)
-          (fun y IH => IH.bind fun i =>
-            evalOracle (fun q => Part.some (g q)) cg (Nat.pair n.unpair.1 (Nat.pair y i))) m) →
-        ∃ k, x ∈ evalnOracle (k + 1) (fun q => some (g q)) (.prec cf cg) (Nat.pair n.unpair.1 m) by
-      simpa [evalOracle, Nat.unpaired, Nat.pair_unpair, Part.bind_eq_bind] using this n.unpair.2 x h
-    intro m
-    induction m with
-    | zero =>
-      intro x hx
-      obtain ⟨k, hk⟩ := ihf hx
-      refine ⟨max (Nat.pair n.unpair.1 0) k, ?_⟩
-      rw [evalnOracle]
-      simp only [Nat.unpaired, Nat.unpair_pair, bind, Option.mem_def, Option.bind_eq_some_iff,
-        Option.guard_eq_some', exists_and_left, exists_const]
-      exact ⟨le_max_left _ _,
-        evalnOracle_mono (Nat.succ_le_succ <| le_max_right _ _) (fun _ _ _ hv => hv) hk⟩
-    | succ m IH =>
-      intro x hx
-      rw [Part.mem_bind_iff] at hx
-      obtain ⟨y, hy, hx⟩ := hx
-      obtain ⟨k₁, hk₁⟩ := IH y hy
-      obtain ⟨k₂, hk₂⟩ := ihg hx
-      refine ⟨(max (max k₁ k₂) (Nat.pair n.unpair.1 (m + 1))).succ, ?_⟩
-      rw [evalnOracle]
-      simp only [Nat.unpaired, Nat.unpair_pair, bind, Option.mem_def, Option.bind_eq_some_iff,
-        Option.guard_eq_some', exists_and_left, exists_const]
-      refine ⟨Nat.le_succ_of_le (le_max_right _ _), y,
-        evalnOracle_mono (Nat.succ_le_succ <| le_max_of_le_left <| le_max_left _ _)
-          (fun _ _ _ hv => hv) hk₁,
-        evalnOracle_mono (Nat.succ_le_succ <| Nat.le_succ_of_le <| le_max_of_le_left <|
-          le_max_right _ _) (fun _ _ _ hv => hv) hk₂⟩
-  | rfind' cf ihf =>
-    simp only [evalOracle, Nat.unpaired, Part.map_eq_map, Part.mem_map_iff, Nat.mem_rfind,
-      decide_eq_false_iff_not] at h ⊢
-    rcases h with ⟨y, ⟨hy₁, hy₂⟩, rfl⟩
-    suffices ∃ k, y + n.unpair.2 ∈
-        evalnOracle (k + 1) (fun q => some (g q)) (.rfind' cf) (Nat.pair n.unpair.1 n.unpair.2) by
-      simpa [Nat.pair_unpair] using this
-    revert hy₁ hy₂
-    generalize n.unpair.2 = m
-    intro hy₁ hy₂
-    induction y generalizing m with
-    | zero =>
-      simp only [zero_add, decide_eq_true_eq, exists_eq_right] at hy₁
-      rcases ihf hy₁ with ⟨k, hk⟩
-      refine ⟨k, ?_⟩
-      simp only [evalnOracle, Nat.unpaired, Nat.unpair_pair, Option.bind_eq_bind, Option.mem_def,
-        Option.bind_eq_some_iff, Option.guard_eq_some', exists_const]
-      exact ⟨Nat.le_of_lt_succ <| evalnOracle_bound hk, 0, hk, by simp⟩
-    | succ y IH =>
-      rcases hy₂ (Nat.succ_pos _) with ⟨a, ha, a0⟩
-      rw [zero_add] at ha
-      rcases ihf ha with ⟨k₁, hk₁⟩
-      rcases IH m.succ (by simpa [Nat.succ_eq_add_one, add_comm, add_left_comm] using hy₁)
-        (fun {i} hi => by
-          simpa [Nat.succ_eq_add_one, add_comm, add_left_comm] using
-            hy₂ (Nat.succ_lt_succ hi)) with ⟨k₂, hk₂⟩
-      refine ⟨(max k₁ k₂).succ, ?_⟩
-      rw [evalnOracle]
-      simp only [Nat.unpaired, Nat.unpair_pair, bind, Option.mem_def, Option.bind_eq_some_iff,
-        Option.guard_eq_some', exists_and_left, exists_const]
-      refine ⟨Nat.le_succ_of_le <| le_max_of_le_left <| Nat.le_of_lt_succ <| evalnOracle_bound hk₁,
-        a, evalnOracle_mono (Nat.succ_le_succ <| Nat.le_succ_of_le <| le_max_left _ _)
-          (fun _ _ _ hv => hv) hk₁, ?_⟩
-      rw [ite_eq_right_iff.2 (fun h => absurd h a0)]
-      have hmono := evalnOracle_mono (Nat.succ_le_succ <| le_max_right k₁ k₂)
-        (fun _ _ _ hv => hv) hk₂
-      simpa [add_comm, add_left_comm] using hmono
-
-/-! ### Bitmask operations and primitive recursive bitmask evaluator -/
+/-! ### Bitmask operations -/
 
 theorem primrec₂_nat_pow : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) :=
   Primrec₂.unpaired'.1 Nat.Primrec.pow
@@ -998,10 +656,13 @@ private theorem add_two_pow_eq_or_of_testBit_false :
     apply Nat.eq_of_testBit_eq
     intro i
     cases i with
-    | zero => simp [Nat.testBit_zero]
+    | zero =>
+      simp [Nat.testBit_zero]
     | succ i =>
       rw [Nat.testBit_or, Nat.testBit_succ, Nat.testBit_succ, Nat.testBit_succ]
-      simp [Nat.mul_add_div (by decide : 0 < 2)]
+      have h1 : (2 * (mask / 2) + 1) / 2 = mask / 2 := by omega
+      have h2 : (2 * (mask / 2)) / 2 = mask / 2 := by omega
+      simp [h1, h2]
   | mask, x + 1, hx => by
     have hx' : (mask / 2).testBit x = false := by
       simpa [Nat.testBit_succ] using hx
@@ -1010,8 +671,8 @@ private theorem add_two_pow_eq_or_of_testBit_false :
     intro i
     cases i with
     | zero =>
-      rw [Nat.testBit_or, Nat.testBit_two_pow]
-      simp [Nat.testBit_zero, pow_succ, Nat.mul_comm]
+      rw [Nat.testBit_or, Nat.testBit_zero, Nat.testBit_zero, Nat.testBit_zero]
+      simp [Nat.add_mod, pow_succ, Nat.mul_mod_left]
     | succ i =>
       rw [Nat.testBit_or, Nat.testBit_succ, Nat.testBit_succ, Nat.testBit_succ]
       have hdiv : (mask + 2 ^ (x + 1)) / 2 = mask / 2 + 2 ^ x := by
@@ -1035,368 +696,570 @@ theorem testBit_setBit (mask x y : ℕ) :
     · subst hxy; simp
     · simp [hxy]
 
-/-- Step-bounded evaluation relative to a finite binary oracle encoded as a natural-number bitmask
-via `Nat.testBit`. -/
+/-! ### Kleene derivation-tree `T`-predicate and bitmask-bounded evaluation -/
+
+/-- Pack a derivation-tree node `(c, x, y, payload)` into a positive natural number strictly
+larger than `x`, `y`, `payload`, and both halves of `payload.unpair`. -/
+def packTrace (c : OracleCode) (x y payload : ℕ) : ℕ :=
+  Nat.pair (Nat.pair (OracleCode.encodeCode c) x) (Nat.pair y payload) + 1
+
+/-- Encoded `OracleCode` stored in a trace number `t`. -/
+def traceCode (t : ℕ) : ℕ := (t - 1).unpair.1.unpair.1
+
+/-- Input argument stored in a trace number `t`. -/
+def traceInput (t : ℕ) : ℕ := (t - 1).unpair.1.unpair.2
+
+/-- Output value stored in a trace number `t`. -/
+def traceOutput (t : ℕ) : ℕ := (t - 1).unpair.2.unpair.1
+
+/-- Sub-trace payload stored in a trace number `t`. -/
+def tracePayload (t : ℕ) : ℕ := (t - 1).unpair.2.unpair.2
+
+theorem packTrace_pos (c : OracleCode) (x y payload : ℕ) :
+    0 < packTrace c x y payload :=
+  Nat.succ_pos _
+
+theorem traceCode_packTrace (c : OracleCode) (x y payload : ℕ) :
+    traceCode (packTrace c x y payload) = OracleCode.encodeCode c := by
+  simp [traceCode, packTrace]
+
+theorem traceInput_packTrace (c : OracleCode) (x y payload : ℕ) :
+    traceInput (packTrace c x y payload) = x := by
+  simp [traceInput, packTrace]
+
+theorem traceOutput_packTrace (c : OracleCode) (x y payload : ℕ) :
+    traceOutput (packTrace c x y payload) = y := by
+  simp [traceOutput, packTrace]
+
+theorem tracePayload_packTrace (c : OracleCode) (x y payload : ℕ) :
+    tracePayload (packTrace c x y payload) = payload := by
+  simp [tracePayload, packTrace]
+
+theorem traceInput_lt {t : ℕ} (ht : 0 < t) : traceInput t < t := by
+  have h1 : (t - 1).unpair.1.unpair.2 ≤ (t - 1).unpair.1 := Nat.unpair_right_le _
+  have h2 : (t - 1).unpair.1 ≤ t - 1 := Nat.unpair_left_le _
+  have h3 : t - 1 < t := Nat.sub_lt ht (by decide)
+  exact lt_of_le_of_lt (le_trans h1 h2) h3
+
+theorem tracePayload_lt {t : ℕ} (ht : 0 < t) : tracePayload t < t := by
+  have h1 : (t - 1).unpair.2.unpair.2 ≤ (t - 1).unpair.2 := Nat.unpair_right_le _
+  have h2 : (t - 1).unpair.2 ≤ t - 1 := Nat.unpair_right_le _
+  have h3 : t - 1 < t := Nat.sub_lt ht (by decide)
+  exact lt_of_le_of_lt (le_trans h1 h2) h3
+
+theorem tracePayload_left_lt {t : ℕ} (ht : 0 < t) : (tracePayload t).unpair.1 < t :=
+  lt_of_le_of_lt (Nat.unpair_left_le _) (tracePayload_lt ht)
+
+theorem tracePayload_right_lt {t : ℕ} (ht : 0 < t) : (tracePayload t).unpair.2 < t :=
+  lt_of_le_of_lt (Nat.unpair_right_le _) (tracePayload_lt ht)
+
+private theorem primrec_traceCode : Primrec traceCode :=
+  Primrec.fst.comp <| Primrec.unpair.comp <| Primrec.fst.comp <| Primrec.unpair.comp <|
+    Primrec.nat_sub.comp Primrec.id (Primrec.const 1)
+
+private theorem primrec_traceInput : Primrec traceInput :=
+  Primrec.snd.comp <| Primrec.unpair.comp <| Primrec.fst.comp <| Primrec.unpair.comp <|
+    Primrec.nat_sub.comp Primrec.id (Primrec.const 1)
+
+private theorem primrec_traceOutput : Primrec traceOutput :=
+  Primrec.fst.comp <| Primrec.unpair.comp <| Primrec.snd.comp <| Primrec.unpair.comp <|
+    Primrec.nat_sub.comp Primrec.id (Primrec.const 1)
+
+private theorem primrec_tracePayload : Primrec tracePayload :=
+  Primrec.snd.comp <| Primrec.unpair.comp <| Primrec.snd.comp <| Primrec.unpair.comp <|
+    Primrec.nat_sub.comp Primrec.id (Primrec.const 1)
+
+/-- Local verification rule for a single derivation-tree node `t` given validity flags `b₁, b₂`
+for its two unpacked sub-traces `(tracePayload t).unpair.1` and `(tracePayload t).unpair.2`. -/
+def checkTraceNode (mask t : ℕ) (b₁ b₂ : Bool) : Bool :=
+  if t = 0 then false
+  else
+    let code := traceCode t
+    let x := traceInput t
+    let y := traceOutput t
+    let pay := tracePayload t
+    let t₁ := pay.unpair.1
+    let t₂ := pay.unpair.2
+    let y₁ := traceOutput t₁
+    let y₂ := traceOutput t₂
+    if code = 0 then
+      decide (y = 0) && decide (pay = 0)
+    else if code = 1 then
+      decide (y = x + 1) && decide (pay = 0)
+    else if code = 2 then
+      decide (y = x.unpair.1) && decide (pay = 0)
+    else if code = 3 then
+      decide (y = x.unpair.2) && decide (pay = 0)
+    else if code = 4 then
+      decide (y = if mask.testBit x then 1 else 0) && decide (pay = 0)
+    else
+      let tag := (code - 5) % 4
+      let cpay := (code - 5) / 4
+      let c₁ := cpay.unpair.1
+      let c₂ := cpay.unpair.2
+      if tag = 0 then
+        b₁ && b₂ &&
+          decide (traceCode t₁ = c₁) && decide (traceInput t₁ = x) &&
+          decide (traceCode t₂ = c₂) && decide (traceInput t₂ = x) &&
+          decide (y = Nat.pair y₁ y₂)
+      else if tag = 1 then
+        b₂ && b₁ &&
+          decide (traceCode t₂ = c₂) && decide (traceInput t₂ = x) &&
+          decide (traceCode t₁ = c₁) && decide (traceInput t₁ = y₂) &&
+          decide (y = y₁)
+      else if tag = 2 then
+        if x.unpair.2 = 0 then
+          b₁ &&
+            decide (traceCode t₁ = c₁) && decide (traceInput t₁ = x.unpair.1) &&
+            decide (t₂ = 0) && decide (y = y₁)
+        else
+          b₁ && b₂ &&
+            decide (traceCode t₁ = code) &&
+            decide (traceInput t₁ = Nat.pair x.unpair.1 (x.unpair.2 - 1)) &&
+            decide (traceCode t₂ = c₂) &&
+            decide (traceInput t₂ = Nat.pair x.unpair.1 (Nat.pair (x.unpair.2 - 1) y₁)) &&
+            decide (y = y₂)
+      else
+        if y₁ = 0 then
+          b₁ &&
+            decide (traceCode t₁ = cpay) && decide (traceInput t₁ = x) &&
+            decide (t₂ = 0) && decide (y = x.unpair.2)
+        else
+          b₁ && b₂ &&
+            decide (traceCode t₁ = cpay) && decide (traceInput t₁ = x) &&
+            decide (traceCode t₂ = code) &&
+            decide (traceInput t₂ = Nat.pair x.unpair.1 (x.unpair.2 + 1)) &&
+            decide (y = y₂)
+
+/-- Kleene `T`-predicate: `isValidTrace mask t = true` iff `t` encodes a valid evaluation
+derivation tree for `OracleCode.ofNatCode (traceCode t)` on input `traceInput t` with output
+`traceOutput t` against the bitmask oracle `mask`. -/
+def isValidTrace (mask t : ℕ) : Bool :=
+  if ht : t = 0 then false
+  else
+    have hpos : 0 < t := Nat.pos_of_ne_zero ht
+    have _h₁ : (tracePayload t).unpair.1 < t := tracePayload_left_lt hpos
+    have _h₂ : (tracePayload t).unpair.2 < t := tracePayload_right_lt hpos
+    checkTraceNode mask t
+      (isValidTrace mask (tracePayload t).unpair.1)
+      (isValidTrace mask (tracePayload t).unpair.2)
+
+theorem isValidTrace_zero (mask : ℕ) : isValidTrace mask 0 = false := by
+  unfold isValidTrace; simp
+
+theorem isValidTrace_eq_checkTraceNode (mask t : ℕ) :
+    isValidTrace mask t =
+      checkTraceNode mask t
+        (isValidTrace mask (tracePayload t).unpair.1)
+        (isValidTrace mask (tracePayload t).unpair.2) := by
+  by_cases ht : t = 0
+  · subst ht; unfold isValidTrace checkTraceNode; simp
+  · conv_lhs => unfold isValidTrace
+    simp [ht]
+
+private theorem primrec_decide_eq {α β : Type*} [Primcodable α] [Primcodable β] [DecidableEq β]
+    {f g : α → β} (hf : Primrec f) (hg : Primrec g) :
+    Primrec (fun a => decide (f a = g a)) :=
+  (Primrec.ite (Primrec.eq.comp hf hg) (Primrec.const true) (Primrec.const false)).of_eq fun a => by
+    by_cases h : f a = g a <;> simp [h]
+
+private theorem primrec_bool_and {α : Type*} [Primcodable α]
+    {f g : α → Bool} (hf : Primrec f) (hg : Primrec g) :
+    Primrec (fun a => f a && g a) :=
+  (Primrec.cond hf hg (Primrec.const false)).of_eq fun a => by
+    cases f a <;> simp
+
+private theorem primrec_checkTraceNode :
+    Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => checkTraceNode p.1.1.1 p.1.1.2 p.1.2 p.2) := by
+  let hmask : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => p.1.1.1) :=
+    Primrec.fst.comp (Primrec.fst.comp Primrec.fst)
+  let ht : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => p.1.1.2) :=
+    Primrec.snd.comp (Primrec.fst.comp Primrec.fst)
+  let hb₁ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => p.1.2) :=
+    Primrec.snd.comp Primrec.fst
+  let hb₂ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => p.2) :=
+    Primrec.snd
+  let hcode : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => traceCode p.1.1.2) :=
+    primrec_traceCode.comp ht
+  let hx : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => traceInput p.1.1.2) :=
+    primrec_traceInput.comp ht
+  let hy : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => traceOutput p.1.1.2) :=
+    primrec_traceOutput.comp ht
+  let hpay : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => tracePayload p.1.1.2) :=
+    primrec_tracePayload.comp ht
+  let ht₁ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => (tracePayload p.1.1.2).unpair.1) :=
+    Primrec.fst.comp (Primrec.unpair.comp hpay)
+  let ht₂ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => (tracePayload p.1.1.2).unpair.2) :=
+    Primrec.snd.comp (Primrec.unpair.comp hpay)
+  let hy₁ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => traceOutput (tracePayload p.1.1.2).unpair.1) :=
+    primrec_traceOutput.comp ht₁
+  let hy₂ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => traceOutput (tracePayload p.1.1.2).unpair.2) :=
+    primrec_traceOutput.comp ht₂
+  let htc₁ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => traceCode (tracePayload p.1.1.2).unpair.1) :=
+    primrec_traceCode.comp ht₁
+  let hti₁ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => traceInput (tracePayload p.1.1.2).unpair.1) :=
+    primrec_traceInput.comp ht₁
+  let htc₂ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => traceCode (tracePayload p.1.1.2).unpair.2) :=
+    primrec_traceCode.comp ht₂
+  let hti₂ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => traceInput (tracePayload p.1.1.2).unpair.2) :=
+    primrec_traceInput.comp ht₂
+  let hx₁ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => (traceInput p.1.1.2).unpair.1) :=
+    Primrec.fst.comp (Primrec.unpair.comp hx)
+  let hx₂ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => (traceInput p.1.1.2).unpair.2) :=
+    Primrec.snd.comp (Primrec.unpair.comp hx)
+  let hshift : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => traceCode p.1.1.2 - 5) :=
+    Primrec.nat_sub.comp hcode (Primrec.const 5)
+  let htag : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => (traceCode p.1.1.2 - 5) % 4) :=
+    Primrec.nat_mod.comp hshift (Primrec.const 4)
+  let hcpay : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => (traceCode p.1.1.2 - 5) / 4) :=
+    Primrec.nat_div.comp hshift (Primrec.const 4)
+  let hc₁ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => ((traceCode p.1.1.2 - 5) / 4).unpair.1) :=
+    Primrec.fst.comp (Primrec.unpair.comp hcpay)
+  let hc₂ : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => ((traceCode p.1.1.2 - 5) / 4).unpair.2) :=
+    Primrec.snd.comp (Primrec.unpair.comp hcpay)
+  have hbit : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool =>
+      if p.1.1.1.testBit (traceInput p.1.1.2) then 1 else 0) :=
+    (Primrec.cond (primrec₂_testBit.comp hmask hx) (Primrec.const 1) (Primrec.const 0)).of_eq
+      fun p => by simp [Bool.cond_eq_ite]
+  have hpair_br : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool =>
+      p.1.2 && p.2 &&
+        decide (traceCode (tracePayload p.1.1.2).unpair.1 = ((traceCode p.1.1.2 - 5) / 4).unpair.1) &&
+        decide (traceInput (tracePayload p.1.1.2).unpair.1 = traceInput p.1.1.2) &&
+        decide (traceCode (tracePayload p.1.1.2).unpair.2 = ((traceCode p.1.1.2 - 5) / 4).unpair.2) &&
+        decide (traceInput (tracePayload p.1.1.2).unpair.2 = traceInput p.1.1.2) &&
+        decide (traceOutput p.1.1.2 = Nat.pair
+          (traceOutput (tracePayload p.1.1.2).unpair.1)
+          (traceOutput (tracePayload p.1.1.2).unpair.2))) :=
+    primrec_bool_and
+      (primrec_bool_and
+        (primrec_bool_and
+          (primrec_bool_and
+            (primrec_bool_and
+              (primrec_bool_and hb₁ hb₂)
+              (primrec_decide_eq htc₁ hc₁))
+            (primrec_decide_eq hti₁ hx))
+          (primrec_decide_eq htc₂ hc₂))
+        (primrec_decide_eq hti₂ hx))
+      (primrec_decide_eq hy (Primrec₂.natPair.comp hy₁ hy₂))
+  have hcomp_br : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool =>
+      p.2 && p.1.2 &&
+        decide (traceCode (tracePayload p.1.1.2).unpair.2 = ((traceCode p.1.1.2 - 5) / 4).unpair.2) &&
+        decide (traceInput (tracePayload p.1.1.2).unpair.2 = traceInput p.1.1.2) &&
+        decide (traceCode (tracePayload p.1.1.2).unpair.1 = ((traceCode p.1.1.2 - 5) / 4).unpair.1) &&
+        decide (traceInput (tracePayload p.1.1.2).unpair.1 = traceOutput (tracePayload p.1.1.2).unpair.2) &&
+        decide (traceOutput p.1.1.2 = traceOutput (tracePayload p.1.1.2).unpair.1)) :=
+    primrec_bool_and
+      (primrec_bool_and
+        (primrec_bool_and
+          (primrec_bool_and
+            (primrec_bool_and
+              (primrec_bool_and hb₂ hb₁)
+              (primrec_decide_eq htc₂ hc₂))
+            (primrec_decide_eq hti₂ hx))
+          (primrec_decide_eq htc₁ hc₁))
+        (primrec_decide_eq hti₁ hy₂))
+      (primrec_decide_eq hy hy₁)
+  have hprec0_br : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool =>
+      p.1.2 &&
+        decide (traceCode (tracePayload p.1.1.2).unpair.1 = ((traceCode p.1.1.2 - 5) / 4).unpair.1) &&
+        decide (traceInput (tracePayload p.1.1.2).unpair.1 = (traceInput p.1.1.2).unpair.1) &&
+        decide ((tracePayload p.1.1.2).unpair.2 = 0) &&
+        decide (traceOutput p.1.1.2 = traceOutput (tracePayload p.1.1.2).unpair.1)) :=
+    primrec_bool_and
+      (primrec_bool_and
+        (primrec_bool_and
+          (primrec_bool_and hb₁ (primrec_decide_eq htc₁ hc₁))
+          (primrec_decide_eq hti₁ hx₁))
+        (primrec_decide_eq ht₂ (Primrec.const 0)))
+      (primrec_decide_eq hy hy₁)
+  let hxm : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool => (traceInput p.1.1.2).unpair.2 - 1) :=
+    Primrec.nat_sub.comp hx₂ (Primrec.const 1)
+  have hprecS_br : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool =>
+      p.1.2 && p.2 &&
+        decide (traceCode (tracePayload p.1.1.2).unpair.1 = traceCode p.1.1.2) &&
+        decide (traceInput (tracePayload p.1.1.2).unpair.1 =
+          Nat.pair (traceInput p.1.1.2).unpair.1 ((traceInput p.1.1.2).unpair.2 - 1)) &&
+        decide (traceCode (tracePayload p.1.1.2).unpair.2 = ((traceCode p.1.1.2 - 5) / 4).unpair.2) &&
+        decide (traceInput (tracePayload p.1.1.2).unpair.2 =
+          Nat.pair (traceInput p.1.1.2).unpair.1
+            (Nat.pair ((traceInput p.1.1.2).unpair.2 - 1)
+              (traceOutput (tracePayload p.1.1.2).unpair.1))) &&
+        decide (traceOutput p.1.1.2 = traceOutput (tracePayload p.1.1.2).unpair.2)) :=
+    primrec_bool_and
+      (primrec_bool_and
+        (primrec_bool_and
+          (primrec_bool_and
+            (primrec_bool_and
+              (primrec_bool_and hb₁ hb₂)
+              (primrec_decide_eq htc₁ hcode))
+            (primrec_decide_eq hti₁ (Primrec₂.natPair.comp hx₁ hxm)))
+          (primrec_decide_eq htc₂ hc₂))
+        (primrec_decide_eq hti₂ (Primrec₂.natPair.comp hx₁ (Primrec₂.natPair.comp hxm hy₁))))
+      (primrec_decide_eq hy hy₂)
+  have hprec_br := Primrec.ite (Primrec.eq.comp hx₂ (Primrec.const 0)) hprec0_br hprecS_br
+  have hrf0_br : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool =>
+      p.1.2 &&
+        decide (traceCode (tracePayload p.1.1.2).unpair.1 = (traceCode p.1.1.2 - 5) / 4) &&
+        decide (traceInput (tracePayload p.1.1.2).unpair.1 = traceInput p.1.1.2) &&
+        decide ((tracePayload p.1.1.2).unpair.2 = 0) &&
+        decide (traceOutput p.1.1.2 = (traceInput p.1.1.2).unpair.2)) :=
+    primrec_bool_and
+      (primrec_bool_and
+        (primrec_bool_and
+          (primrec_bool_and hb₁ (primrec_decide_eq htc₁ hcpay))
+          (primrec_decide_eq hti₁ hx))
+        (primrec_decide_eq ht₂ (Primrec.const 0)))
+      (primrec_decide_eq hy hx₂)
+  have hrfS_br : Primrec (fun p : ((ℕ × ℕ) × Bool) × Bool =>
+      p.1.2 && p.2 &&
+        decide (traceCode (tracePayload p.1.1.2).unpair.1 = (traceCode p.1.1.2 - 5) / 4) &&
+        decide (traceInput (tracePayload p.1.1.2).unpair.1 = traceInput p.1.1.2) &&
+        decide (traceCode (tracePayload p.1.1.2).unpair.2 = traceCode p.1.1.2) &&
+        decide (traceInput (tracePayload p.1.1.2).unpair.2 =
+          Nat.pair (traceInput p.1.1.2).unpair.1 ((traceInput p.1.1.2).unpair.2 + 1)) &&
+        decide (traceOutput p.1.1.2 = traceOutput (tracePayload p.1.1.2).unpair.2)) :=
+    primrec_bool_and
+      (primrec_bool_and
+        (primrec_bool_and
+          (primrec_bool_and
+            (primrec_bool_and
+              (primrec_bool_and hb₁ hb₂)
+              (primrec_decide_eq htc₁ hcpay))
+            (primrec_decide_eq hti₁ hx))
+          (primrec_decide_eq htc₂ hcode))
+        (primrec_decide_eq hti₂ (Primrec₂.natPair.comp hx₁ (Primrec.succ.comp hx₂))))
+      (primrec_decide_eq hy hy₂)
+  have hrf_br := Primrec.ite (Primrec.eq.comp hy₁ (Primrec.const 0)) hrf0_br hrfS_br
+  have hcomp_all :=
+    Primrec.ite (Primrec.eq.comp htag (Primrec.const 0)) hpair_br <|
+    Primrec.ite (Primrec.eq.comp htag (Primrec.const 1)) hcomp_br <|
+    Primrec.ite (Primrec.eq.comp htag (Primrec.const 2)) hprec_br hrf_br
+  have hzero_br := primrec_bool_and (primrec_decide_eq hy (Primrec.const 0))
+    (primrec_decide_eq hpay (Primrec.const 0))
+  have hsucc_br := primrec_bool_and (primrec_decide_eq hy (Primrec.succ.comp hx))
+    (primrec_decide_eq hpay (Primrec.const 0))
+  have hleft_br := primrec_bool_and (primrec_decide_eq hy hx₁)
+    (primrec_decide_eq hpay (Primrec.const 0))
+  have hright_br := primrec_bool_and (primrec_decide_eq hy hx₂)
+    (primrec_decide_eq hpay (Primrec.const 0))
+  have horacle_br := primrec_bool_and (primrec_decide_eq hy hbit)
+    (primrec_decide_eq hpay (Primrec.const 0))
+  have hmain :=
+    Primrec.ite (Primrec.eq.comp ht (Primrec.const 0)) (Primrec.const false) <|
+    Primrec.ite (Primrec.eq.comp hcode (Primrec.const 0)) hzero_br <|
+    Primrec.ite (Primrec.eq.comp hcode (Primrec.const 1)) hsucc_br <|
+    Primrec.ite (Primrec.eq.comp hcode (Primrec.const 2)) hleft_br <|
+    Primrec.ite (Primrec.eq.comp hcode (Primrec.const 3)) hright_br <|
+    Primrec.ite (Primrec.eq.comp hcode (Primrec.const 4)) horacle_br hcomp_all
+  exact hmain.of_eq fun _ => rfl
+
+/-- The Kleene derivation-tree `T`-predicate `isValidTrace` is primitive recursive in `(mask, t)`. -/
+theorem primrec₂_isValidTrace : Primrec₂ isValidTrace := by
+  let step : ℕ → List Bool → Option Bool := fun mask hist =>
+    let t := hist.length
+    let pay := tracePayload t
+    let b₁ := decide (hist[pay.unpair.1]? = some true)
+    let b₂ := decide (hist[pay.unpair.2]? = some true)
+    some (checkTraceNode mask t b₁ b₂)
+  have hmask : Primrec (fun p : ℕ × List Bool => p.1) := Primrec.fst
+  have hhist : Primrec (fun p : ℕ × List Bool => p.2) := Primrec.snd
+  have ht : Primrec (fun p : ℕ × List Bool => p.2.length) := Primrec.list_length.comp hhist
+  have hpay : Primrec (fun p : ℕ × List Bool => tracePayload p.2.length) :=
+    primrec_tracePayload.comp ht
+  have ht₁ : Primrec (fun p : ℕ × List Bool => (tracePayload p.2.length).unpair.1) :=
+    Primrec.fst.comp (Primrec.unpair.comp hpay)
+  have ht₂ : Primrec (fun p : ℕ × List Bool => (tracePayload p.2.length).unpair.2) :=
+    Primrec.snd.comp (Primrec.unpair.comp hpay)
+  have hb₁ : Primrec (fun p : ℕ × List Bool =>
+      decide (p.2[(tracePayload p.2.length).unpair.1]? = some true)) :=
+    primrec_decide_eq (Primrec.list_getElem?.comp hhist ht₁) (Primrec.const (some true))
+  have hb₂ : Primrec (fun p : ℕ × List Bool =>
+      decide (p.2[(tracePayload p.2.length).unpair.2]? = some true)) :=
+    primrec_decide_eq (Primrec.list_getElem?.comp hhist ht₂) (Primrec.const (some true))
+  have hstep : Primrec₂ step :=
+    Primrec₂.mk <|
+      Primrec.option_some.comp (primrec_checkTraceNode.comp (((hmask.pair ht).pair hb₁).pair hb₂))
+  refine Primrec₂.mk (Primrec.nat_strong_rec (f := isValidTrace) (g := step) hstep ?_)
+  intro mask t
+  change some (checkTraceNode mask ((List.range t).map (isValidTrace mask)).length
+      (decide (((List.range t).map (isValidTrace mask))[(tracePayload ((List.range t).map (isValidTrace mask)).length).unpair.1]? = some true))
+      (decide (((List.range t).map (isValidTrace mask))[(tracePayload ((List.range t).map (isValidTrace mask)).length).unpair.2]? = some true))) =
+    some (isValidTrace mask t)
+  rw [List.length_map, List.length_range]
+  apply congrArg some
+  rw [isValidTrace_eq_checkTraceNode]
+  by_cases ht0 : t = 0
+  · subst ht0; unfold checkTraceNode; simp
+  · have hpos : 0 < t := Nat.pos_of_ne_zero ht0
+    have h₁ : (tracePayload t).unpair.1 < t := tracePayload_left_lt hpos
+    have h₂ : (tracePayload t).unpair.2 < t := tracePayload_right_lt hpos
+    have hg₁ : ((List.range t).map (isValidTrace mask))[(tracePayload t).unpair.1]? =
+        some (isValidTrace mask (tracePayload t).unpair.1) := by
+      simp [List.getElem?_map, List.getElem?_range h₁]
+    have hg₂ : ((List.range t).map (isValidTrace mask))[(tracePayload t).unpair.2]? =
+        some (isValidTrace mask (tracePayload t).unpair.2) := by
+      simp [List.getElem?_map, List.getElem?_range h₂]
+    rw [hg₁, hg₂]
+    cases isValidTrace mask (tracePayload t).unpair.1 <;>
+      cases isValidTrace mask (tracePayload t).unpair.2 <;> rfl
+
+/-- **Use Principle for Kleene traces**: `isValidTrace mask t` depends only on the bits of `mask`
+at positions strictly below `t`. -/
+theorem isValidTrace_congr_mask {mask₁ mask₂ t : ℕ}
+    (h : ∀ q < t, Nat.testBit mask₁ q = Nat.testBit mask₂ q) :
+    isValidTrace mask₁ t = isValidTrace mask₂ t := by
+  induction t using Nat.strongRecOn with
+  | ind t ih =>
+    by_cases ht0 : t = 0
+    · subst ht0; simp [isValidTrace_zero]
+    · have hpos : 0 < t := Nat.pos_of_ne_zero ht0
+      have h₁ : (tracePayload t).unpair.1 < t := tracePayload_left_lt hpos
+      have h₂ : (tracePayload t).unpair.2 < t := tracePayload_right_lt hpos
+      have hx : traceInput t < t := traceInput_lt hpos
+      conv_lhs => rw [isValidTrace_eq_checkTraceNode]
+      conv_rhs => rw [isValidTrace_eq_checkTraceNode]
+      rw [ih _ h₁ (fun q hq => h q (lt_trans hq h₁)),
+          ih _ h₂ (fun q hq => h q (lt_trans hq h₂))]
+      unfold checkTraceNode
+      simp only [ht0, ↓reduceIte, h (traceInput t) hx]
+
+/-- Bounded oracle evaluation relative to a natural-number bitmask `mask`: searches all Kleene
+derivation trace codes `t < k` and returns the output of the first valid trace for `(c, n)`. -/
 def evalnBitmask (k mask : ℕ) (c : OracleCode) (n : ℕ) : Option ℕ :=
-  evalnOracle k (fun q => some (if Nat.testBit mask q then 1 else 0)) c n
+  match k with
+  | 0 => none
+  | k + 1 =>
+    match evalnBitmask k mask c n with
+    | some y => some y
+    | none =>
+      if isValidTrace mask k && decide (traceCode k = OracleCode.encodeCode c) &&
+          decide (traceInput k = n)
+      then some (traceOutput k)
+      else none
 
 theorem evalnBitmask_use {k mask₁ mask₂ : ℕ} {c : OracleCode} {n : ℕ}
     (h : ∀ q < k, Nat.testBit mask₁ q = Nat.testBit mask₂ q) :
-    evalnBitmask k mask₁ c n = evalnBitmask k mask₂ c n :=
-  evalnOracle_use fun q hq => by simp [h q hq]
+    evalnBitmask k mask₁ c n = evalnBitmask k mask₂ c n := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    unfold evalnBitmask
+    rw [ih (fun q hq => h q (Nat.lt_succ_of_lt hq))]
+    rw [isValidTrace_congr_mask (fun q hq => h q (lt_trans hq (Nat.lt_succ_self k)))]
+
+private theorem evalnBitmask_mono_k {k₁ k₂ mask : ℕ} {c : OracleCode} {n x : ℕ}
+    (hk : k₁ ≤ k₂) (hx : x ∈ evalnBitmask k₁ mask c n) :
+    x ∈ evalnBitmask k₂ mask c n := by
+  induction hk with
+  | refl => exact hx
+  | @step m _ ih =>
+    unfold evalnBitmask
+    have hEq : evalnBitmask m mask c n = some x := ih
+    simp [hEq]
 
 theorem evalnBitmask_mono {k₁ k₂ mask₁ mask₂ : ℕ} {c : OracleCode} {n x : ℕ}
     (hk : k₁ ≤ k₂) (h : ∀ q < k₁, Nat.testBit mask₁ q = Nat.testBit mask₂ q)
     (hx : x ∈ evalnBitmask k₁ mask₁ c n) :
-    x ∈ evalnBitmask k₂ mask₂ c n :=
-  evalnOracle_mono hk (fun q hq v hv => by simpa [h q hq] using hv) hx
+    x ∈ evalnBitmask k₂ mask₂ c n := by
+  rw [evalnBitmask_use h] at hx
+  exact evalnBitmask_mono_k hk hx
 
-section PrimrecEvalnBitmask
+private theorem exists_validTrace_of_mem_evalnBitmask {k mask : ℕ} {c : OracleCode} {n x : ℕ}
+    (hx : x ∈ evalnBitmask k mask c n) :
+    ∃ t < k, isValidTrace mask t = true ∧ traceCode t = OracleCode.encodeCode c ∧
+      traceInput t = n ∧ traceOutput t = x := by
+  induction k with
+  | zero => simp [evalnBitmask] at hx
+  | succ k ih =>
+    unfold evalnBitmask at hx
+    cases hprev : evalnBitmask k mask c n with
+    | some y =>
+      rw [hprev] at hx
+      have hxy : y = x := Option.some.inj hx
+      subst hxy
+      obtain ⟨t, htk, hval, htc, hti, hto⟩ := ih hprev
+      exact ⟨t, Nat.lt_succ_of_lt htk, hval, htc, hti, hto⟩
+    | none =>
+      rw [hprev] at hx
+      by_cases hcond :
+          (isValidTrace mask k && decide (traceCode k = OracleCode.encodeCode c) &&
+            decide (traceInput k = n)) = true
+      · simp only [hcond, ↓reduceIte, Option.mem_def, Option.some.injEq] at hx
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at hcond
+        exact ⟨k, Nat.lt_succ_self k, hcond.1.1, hcond.1.2, hcond.2, hx⟩
+      · simp [hcond] at hx
 
-private def lupBitmask (L : List (List (Option ℕ))) (p : ℕ × OracleCode) (n : ℕ) : Option ℕ := do
-  let l ← L[encode p]?
-  let o ← l[n]?
-  o
+private theorem evalnBitmask_isSome_of_validTrace {k mask t : ℕ} {c : OracleCode} {n : ℕ}
+    (htk : t < k) (hval : isValidTrace mask t = true)
+    (htc : traceCode t = OracleCode.encodeCode c) (hti : traceInput t = n) :
+    (evalnBitmask k mask c n).isSome = true := by
+  induction k with
+  | zero => exact absurd htk (Nat.not_lt_zero _)
+  | succ k ih =>
+    unfold evalnBitmask
+    cases hprev : evalnBitmask k mask c n with
+    | some y => simp
+    | none =>
+      rcases Nat.lt_succ_iff_lt_or_eq.1 htk with hlt | rfl
+      · have hsome := ih hlt
+        simp [hprev] at hsome
+      · simp [hval, htc, hti]
 
-private theorem hlupBitmask :
-    Primrec fun p : List (List (Option ℕ)) × (ℕ × OracleCode) × ℕ =>
-      lupBitmask p.1 p.2.1 p.2.2 :=
-  Primrec.option_bind
-    (Primrec.list_getElem?.comp Primrec.fst (Primrec.encode.comp <| Primrec.fst.comp Primrec.snd))
-    (Primrec.option_bind
-      (Primrec.list_getElem?.comp Primrec.snd <| Primrec.snd.comp <| Primrec.snd.comp Primrec.fst)
-      Primrec.snd)
-
-private abbrev BitmaskCtx := ((ℕ × List (List (Option ℕ))) × ℕ) × ℕ
-
-private def evalnBitmaskStep (mask : ℕ) (L : List (List (Option ℕ))) : Option (List (Option ℕ)) :=
-  Option.some <|
-    let a := ofNat (ℕ × OracleCode) L.length
-    let k := a.1
-    let c := a.2
-    (List.range k).map fun n =>
-      k.casesOn Option.none fun k' =>
-        OracleCode.recOn c
-          (some 0)
-          (some (Nat.succ n))
-          (some n.unpair.1)
-          (some n.unpair.2)
-          (some (cond (Nat.testBit mask n) 1 0))
-          (fun cf cg _ _ => do
-            let x ← lupBitmask L (k, cf) n
-            let y ← lupBitmask L (k, cg) n
-            some (Nat.pair x y))
-          (fun cf cg _ _ => do
-            let x ← lupBitmask L (k, cg) n
-            lupBitmask L (k, cf) x)
-          (fun cf cg _ _ =>
-            let z := n.unpair.1
-            n.unpair.2.casesOn (lupBitmask L (k, cf) z) fun y => do
-              let i ← lupBitmask L (k', c) (Nat.pair z y)
-              lupBitmask L (k, cg) (Nat.pair z (Nat.pair y i)))
-          (fun cf _ =>
-            let z := n.unpair.1
-            let m := n.unpair.2
-            do
-              let x ← lupBitmask L (k, cf) (Nat.pair z m)
-              x.casesOn (some m) fun _ => lupBitmask L (k', c) (Nat.pair z (m + 1)))
-
-private theorem hBitmaskCtx_L : Primrec (fun p : BitmaskCtx => p.1.1.2) :=
-  Primrec.snd.comp <| Primrec.fst.comp Primrec.fst
-
-private theorem hBitmaskCtx_mask : Primrec (fun p : BitmaskCtx => p.1.1.1) :=
-  Primrec.fst.comp <| Primrec.fst.comp Primrec.fst
-
-private theorem hBitmaskCtx_n : Primrec (fun p : BitmaskCtx => p.1.2) :=
-  Primrec.snd.comp Primrec.fst
-
-private theorem hBitmaskCtx_k' : Primrec (fun p : BitmaskCtx => p.2) :=
-  Primrec.snd
-
-private theorem hBitmaskCtx_a :
-    Primrec (fun p : BitmaskCtx => ofNat (ℕ × OracleCode) p.1.1.2.length) :=
-  (Primrec.ofNat (ℕ × OracleCode)).comp (Primrec.list_length.comp hBitmaskCtx_L)
-
-private theorem hBitmaskCtx_k :
-    Primrec (fun p : BitmaskCtx => (ofNat (ℕ × OracleCode) p.1.1.2.length).1) :=
-  Primrec.fst.comp hBitmaskCtx_a
-
-private theorem hBitmaskCtx_c :
-    Primrec (fun p : BitmaskCtx => (ofNat (ℕ × OracleCode) p.1.1.2.length).2) :=
-  Primrec.snd.comp hBitmaskCtx_a
-
-private theorem hBitmask_pair :
-    Primrec (fun p : BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ => do
-      let x ← lupBitmask p.1.1.1.2 ((ofNat (ℕ × OracleCode) p.1.1.1.2.length).1, p.2.1) p.1.1.2
-      let y ← lupBitmask p.1.1.1.2 ((ofNat (ℕ × OracleCode) p.1.1.1.2.length).1, p.2.2.1) p.1.1.2
-      some (Nat.pair x y)) := by
-  have hL : Primrec (fun p : BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ =>
-      p.1.1.1.2) := hBitmaskCtx_L.comp Primrec.fst
-  have hk : Primrec (fun p : BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ =>
-      (ofNat (ℕ × OracleCode) p.1.1.1.2.length).1) := hBitmaskCtx_k.comp Primrec.fst
-  have hn : Primrec (fun p : BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ =>
-      p.1.1.2) := hBitmaskCtx_n.comp Primrec.fst
-  have hcf : Primrec (fun p : BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ =>
-      p.2.1) := Primrec.fst.comp Primrec.snd
-  have hcg : Primrec (fun p : BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ =>
-      p.2.2.1) := Primrec.fst.comp <| Primrec.snd.comp Primrec.snd
-  refine Primrec.option_bind (hlupBitmask.comp <| hL.pair <| (hk.pair hcf).pair hn) ?_
-  refine Primrec₂.mk ?_
-  have hstep : Primrec (fun q : (BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ) × ℕ =>
-      (lupBitmask q.1.1.1.1.2 ((ofNat (ℕ × OracleCode) q.1.1.1.1.2.length).1, q.1.2.2.1)
-        q.1.1.1.2).map fun y => Nat.pair q.2 y) :=
-    Primrec.option_map ((hlupBitmask.comp <| hL.pair <| (hk.pair hcg).pair hn).comp Primrec.fst)
-      (Primrec₂.mk <| Primrec₂.natPair.comp (Primrec.snd.comp Primrec.fst) Primrec.snd)
-  exact hstep.of_eq fun q => by cases lupBitmask q.1.1.1.1.2 _ _ <;> rfl
-
-private theorem hBitmask_comp :
-    Primrec (fun p : BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ => do
-      let x ← lupBitmask p.1.1.1.2 ((ofNat (ℕ × OracleCode) p.1.1.1.2.length).1, p.2.2.1) p.1.1.2
-      lupBitmask p.1.1.1.2 ((ofNat (ℕ × OracleCode) p.1.1.1.2.length).1, p.2.1) x) := by
-  have hL : Primrec (fun p : BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ =>
-      p.1.1.1.2) := hBitmaskCtx_L.comp Primrec.fst
-  have hk : Primrec (fun p : BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ =>
-      (ofNat (ℕ × OracleCode) p.1.1.1.2.length).1) := hBitmaskCtx_k.comp Primrec.fst
-  have hn : Primrec (fun p : BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ =>
-      p.1.1.2) := hBitmaskCtx_n.comp Primrec.fst
-  have hcf : Primrec (fun p : BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ =>
-      p.2.1) := Primrec.fst.comp Primrec.snd
-  have hcg : Primrec (fun p : BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ =>
-      p.2.2.1) := Primrec.fst.comp <| Primrec.snd.comp Primrec.snd
-  refine Primrec.option_bind (hlupBitmask.comp <| hL.pair <| (hk.pair hcg).pair hn) ?_
-  exact Primrec₂.mk <| hlupBitmask.comp <|
-    (hL.comp Primrec.fst).pair <| ((hk.pair hcf).comp Primrec.fst).pair Primrec.snd
-
-private abbrev PrecCtx := BitmaskCtx × OracleCode × OracleCode × Option ℕ × Option ℕ
-private abbrev PrecSmall := (List (List (Option ℕ)) × ℕ × ℕ) × (OracleCode × OracleCode × OracleCode) × ℕ
-
-private theorem hBitmask_prec_small :
-    Primrec (fun q : PrecSmall =>
-      let L := q.1.1
-      let k := q.1.2.1
-      let k' := q.1.2.2
-      let c := q.2.1.1
-      let cf := q.2.1.2.1
-      let cg := q.2.1.2.2
-      let z := q.2.2.unpair.1
-      (Nat.casesOn (motive := fun _ => Option ℕ) q.2.2.unpair.2
-        (lupBitmask L (k, cf) z)
-        fun y => do
-          let i ← lupBitmask L (k', c) (Nat.pair z y)
-          lupBitmask L (k, cg) (Nat.pair z (Nat.pair y i)))) := by
-  have hL : Primrec (fun q : PrecSmall => q.1.1) := Primrec.fst.comp Primrec.fst
-  have hk : Primrec (fun q : PrecSmall => q.1.2.1) := Primrec.fst.comp <| Primrec.snd.comp Primrec.fst
-  have hk' : Primrec (fun q : PrecSmall => q.1.2.2) := Primrec.snd.comp <| Primrec.snd.comp Primrec.fst
-  have hc : Primrec (fun q : PrecSmall => q.2.1.1) := Primrec.fst.comp <| Primrec.fst.comp Primrec.snd
-  have hcf : Primrec (fun q : PrecSmall => q.2.1.2.1) :=
-    Primrec.fst.comp <| Primrec.snd.comp <| Primrec.fst.comp Primrec.snd
-  have hcg : Primrec (fun q : PrecSmall => q.2.1.2.2) :=
-    Primrec.snd.comp <| Primrec.snd.comp <| Primrec.fst.comp Primrec.snd
-  have hn : Primrec (fun q : PrecSmall => q.2.2) := Primrec.snd.comp Primrec.snd
-  have hz : Primrec (fun q : PrecSmall => q.2.2.unpair.1) := Primrec.fst.comp (Primrec.unpair.comp hn)
-  refine Primrec.nat_casesOn (Primrec.snd.comp (Primrec.unpair.comp hn))
-    (hlupBitmask.comp <| hL.pair <| (hk.pair hcf).pair hz) ?_
-  refine Primrec₂.mk ?_
-  refine Primrec.option_bind
-    (hlupBitmask.comp <| (hL.comp Primrec.fst).pair <|
-      ((hk'.pair hc).comp Primrec.fst).pair (Primrec₂.natPair.comp (hz.comp Primrec.fst) Primrec.snd)) ?_
-  refine Primrec₂.mk ?_
-  exact hlupBitmask.comp <|
-    ((hL.comp Primrec.fst).comp Primrec.fst).pair <|
-      (((hk.pair hcg).comp Primrec.fst).comp Primrec.fst).pair <|
-        Primrec₂.natPair.comp ((hz.comp Primrec.fst).comp Primrec.fst) <|
-          Primrec₂.natPair.comp (Primrec.snd.comp Primrec.fst) Primrec.snd
-
-private theorem hBitmask_prec :
-    Primrec (fun p : PrecCtx =>
-      let z := p.1.1.2.unpair.1
-      (Nat.casesOn (motive := fun _ => Option ℕ) p.1.1.2.unpair.2
-        (lupBitmask p.1.1.1.2 ((ofNat (ℕ × OracleCode) p.1.1.1.2.length).1, p.2.1) z)
-        fun y => do
-          let i ← lupBitmask p.1.1.1.2
-            (p.1.2, (ofNat (ℕ × OracleCode) p.1.1.1.2.length).2) (Nat.pair z y)
-          lupBitmask p.1.1.1.2 ((ofNat (ℕ × OracleCode) p.1.1.1.2.length).1, p.2.2.1)
-            (Nat.pair z (Nat.pair y i)))) := by
-  have hproj : Primrec (fun p : PrecCtx =>
-      ((p.1.1.1.2, (ofNat (ℕ × OracleCode) p.1.1.1.2.length).1, p.1.2),
-       ((ofNat (ℕ × OracleCode) p.1.1.1.2.length).2, p.2.1, p.2.2.1),
-       p.1.1.2)) :=
-    ((hBitmaskCtx_L.comp Primrec.fst).pair <|
-      (hBitmaskCtx_k.comp Primrec.fst).pair (hBitmaskCtx_k'.comp Primrec.fst)).pair <|
-      ((hBitmaskCtx_c.comp Primrec.fst).pair <|
-        (Primrec.fst.comp Primrec.snd).pair
-          (Primrec.fst.comp <| Primrec.snd.comp Primrec.snd)).pair
-      (hBitmaskCtx_n.comp Primrec.fst)
-  exact hBitmask_prec_small.comp hproj
-
-private abbrev RfindCtx := BitmaskCtx × OracleCode × Option ℕ
-
-private theorem hBitmask_rfind'_step :
-    Primrec (fun q : RfindCtx × ℕ =>
-      Nat.casesOn (motive := fun _ => Option ℕ) q.2 (some q.1.1.1.2.unpair.2) fun _ =>
-        lupBitmask q.1.1.1.1.2
-          (q.1.1.2, (ofNat (ℕ × OracleCode) q.1.1.1.1.2.length).2)
-          (Nat.pair q.1.1.1.2.unpair.1 (q.1.1.1.2.unpair.2 + 1))) := by
-  have hL : Primrec (fun q : RfindCtx × ℕ => q.1.1.1.1.2) :=
-    (hBitmaskCtx_L.comp Primrec.fst).comp Primrec.fst
-  have hk' : Primrec (fun q : RfindCtx × ℕ => q.1.1.2) :=
-    (hBitmaskCtx_k'.comp Primrec.fst).comp Primrec.fst
-  have hc : Primrec (fun q : RfindCtx × ℕ => (ofNat (ℕ × OracleCode) q.1.1.1.1.2.length).2) :=
-    (hBitmaskCtx_c.comp Primrec.fst).comp Primrec.fst
-  have hn : Primrec (fun q : RfindCtx × ℕ => q.1.1.1.2) :=
-    (hBitmaskCtx_n.comp Primrec.fst).comp Primrec.fst
-  have hz : Primrec (fun q : RfindCtx × ℕ => q.1.1.1.2.unpair.1) :=
-    Primrec.fst.comp (Primrec.unpair.comp hn)
-  have hm : Primrec (fun q : RfindCtx × ℕ => q.1.1.1.2.unpair.2) :=
-    Primrec.snd.comp (Primrec.unpair.comp hn)
-  have hnext : Primrec (fun q : RfindCtx × ℕ =>
-      lupBitmask q.1.1.1.1.2
-        (q.1.1.2, (ofNat (ℕ × OracleCode) q.1.1.1.1.2.length).2)
-        (Nat.pair q.1.1.1.2.unpair.1 (q.1.1.1.2.unpair.2 + 1))) :=
-    hlupBitmask.comp <| hL.pair <| (hk'.pair hc).pair <|
-      Primrec₂.natPair.comp hz (Primrec.succ.comp hm)
-  exact Primrec.nat_casesOn Primrec.snd (Primrec.option_some.comp hm)
-    (Primrec₂.mk <| hnext.comp Primrec.fst)
-
-private theorem hBitmask_rfind' :
-    Primrec (fun p : RfindCtx =>
-      let z := p.1.1.2.unpair.1
-      let m := p.1.1.2.unpair.2
-      do
-        let x ← lupBitmask p.1.1.1.2
-          ((ofNat (ℕ × OracleCode) p.1.1.1.2.length).1, p.2.1) (Nat.pair z m)
-        Nat.casesOn (motive := fun _ => Option ℕ) x (some m) fun _ =>
-          lupBitmask p.1.1.1.2
-            (p.1.2, (ofNat (ℕ × OracleCode) p.1.1.1.2.length).2) (Nat.pair z (m + 1))) := by
-  have hL : Primrec (fun p : RfindCtx => p.1.1.1.2) := hBitmaskCtx_L.comp Primrec.fst
-  have hk : Primrec (fun p : RfindCtx => (ofNat (ℕ × OracleCode) p.1.1.1.2.length).1) :=
-    hBitmaskCtx_k.comp Primrec.fst
-  have hn : Primrec (fun p : RfindCtx => p.1.1.2) := hBitmaskCtx_n.comp Primrec.fst
-  have hcf : Primrec (fun p : RfindCtx => p.2.1) := Primrec.fst.comp Primrec.snd
-  have hz : Primrec (fun p : RfindCtx => p.1.1.2.unpair.1) :=
-    Primrec.fst.comp (Primrec.unpair.comp hn)
-  have hm : Primrec (fun p : RfindCtx => p.1.1.2.unpair.2) :=
-    Primrec.snd.comp (Primrec.unpair.comp hn)
-  exact Primrec.option_bind
-    (hlupBitmask.comp <| hL.pair <| (hk.pair hcf).pair (Primrec₂.natPair.comp hz hm))
-    (Primrec₂.mk hBitmask_rfind'_step)
-
-private theorem hEvalnBitmaskStep : Primrec₂ evalnBitmaskStep := by
-  unfold Primrec₂
-  have hk₀ : Primrec (fun p : ℕ × List (List (Option ℕ)) =>
-      (ofNat (ℕ × OracleCode) p.2.length).1) :=
-    Primrec.fst.comp <| (Primrec.ofNat (ℕ × OracleCode)).comp (Primrec.list_length.comp Primrec.snd)
-  refine Primrec.option_some.comp (Primrec.list_map (Primrec.list_range.comp hk₀) ?_)
-  refine Primrec₂.mk ?_
-  refine Primrec.nat_casesOn (hk₀.comp Primrec.fst) (Primrec.const Option.none) ?_
-  refine Primrec₂.mk ?_
-  exact OracleCode.primrec_recOn hBitmaskCtx_c
-    (Primrec.const (some 0))
-    (Primrec.option_some.comp (Primrec.succ.comp hBitmaskCtx_n))
-    (Primrec.option_some.comp (Primrec.fst.comp <| Primrec.unpair.comp hBitmaskCtx_n))
-    (Primrec.option_some.comp (Primrec.snd.comp <| Primrec.unpair.comp hBitmaskCtx_n))
-    (Primrec.option_some.comp
-      (Primrec.cond (primrec₂_testBit.comp hBitmaskCtx_mask hBitmaskCtx_n)
-        (Primrec.const 1) (Primrec.const 0)))
-    hBitmask_pair hBitmask_comp hBitmask_prec hBitmask_rfind'
-
-private theorem evalnBitmask_map (k mask : ℕ) (c : OracleCode) (n : ℕ) :
-    ((List.range k).map (evalnBitmask k mask c))[n]?.join = evalnBitmask k mask c n := by
-  by_cases hn : n < k
-  · simp [hn]
-  · rw [List.getElem?_eq_none (by simp; omega)]
-    symm
-    cases h : evalnBitmask k mask c n with
-    | none => rfl
-    | some x => exact absurd (evalnOracle_bound h) hn
-
-/-- `evalnBitmask` is primitive recursive in `(k, mask, c, n)`. -/
+/-- Primitive recursiveness of the bitmask-bounded oracle evaluator `evalnBitmask`. -/
 theorem primrec_evalnBitmask :
-    Primrec fun p : ((ℕ × ℕ) × OracleCode) × ℕ =>
-      evalnBitmask p.1.1.1 p.1.1.2 p.1.2 p.2 := by
-  have hrec :
-      Primrec₂ fun (mask : ℕ) (p : ℕ) =>
-        (List.range p.unpair.1).map (evalnBitmask p.unpair.1 mask (ofNat OracleCode p.unpair.2)) := by
-    refine Primrec.nat_strong_rec _ hEvalnBitmaskStep fun mask p => ?_
-    simp only [evalnBitmaskStep, List.length_map, List.length_range, Option.some.injEq]
-    have hofNat : ofNat (ℕ × OracleCode) p = (p.unpair.1, ofNat OracleCode p.unpair.2) := rfl
-    rw [hofNat]
-    refine List.map_congr_left fun n hn => ?_
-    have hpeq : p = Nat.pair p.unpair.1 (encode (ofNat OracleCode p.unpair.2)) := by simp
-    conv_lhs => rw [hpeq]
-    generalize p.unpair.1 = k at hn ⊢
-    generalize ofNat OracleCode p.unpair.2 = c
-    rcases k with - | k'
-    · simp at hn
-    let k := k' + 1
-    simp only [List.mem_range, Nat.lt_succ_iff] at hn
-    have hg : ∀ {k₁ c₁ n₁},
-        Nat.pair k₁ (encode c₁) < Nat.pair k (encode c) →
-          lupBitmask ((List.range (Nat.pair k (encode c))).map fun q =>
-            (List.range q.unpair.1).map (evalnBitmask q.unpair.1 mask (ofNat OracleCode q.unpair.2)))
-            (k₁, c₁) n₁ = evalnBitmask k₁ mask c₁ n₁ := by
-      intro k₁ c₁ n₁ hl
-      have henc : encode (k₁, c₁) = Nat.pair k₁ (encode c₁) := rfl
-      simp only [lupBitmask, henc, bind, List.getElem?_map,
-        List.getElem?_range hl, Option.map_some, Option.bind_some, Nat.unpair_pair,
-        Denumerable.ofNat_encode]
-      simpa [Option.join] using evalnBitmask_map k₁ mask c₁ n₁
-    simp only [Nat.unpair_pair, Denumerable.ofNat_encode]
-    obtain - | - | - | - | - | ⟨cf, cg⟩ | ⟨cf, cg⟩ | ⟨cf, cg⟩ | cf := c
-    · simp [evalnBitmask, evalnOracle, hn]
-    · simp [evalnBitmask, evalnOracle, hn]
-    · simp [evalnBitmask, evalnOracle, hn]
-    · simp [evalnBitmask, evalnOracle, hn]
-    · simp [evalnBitmask, evalnOracle, hn, Bool.cond_eq_ite]
-    · obtain ⟨lf, lg⟩ := OracleCode.encode_lt_pair cf cg
-      dsimp only
-      rw [hg (Nat.pair_lt_pair_right _ lf), hg (Nat.pair_lt_pair_right _ lg)]
-      simp only [evalnBitmask, evalnOracle, bind, hn, guard_true, pure, Option.bind_some]
-      cases evalnOracle k (fun q => some (if Nat.testBit mask q then 1 else 0)) cf n
-      · rfl
-      cases evalnOracle k (fun q => some (if Nat.testBit mask q then 1 else 0)) cg n <;> rfl
-    · obtain ⟨lf, lg⟩ := OracleCode.encode_lt_comp cf cg
-      dsimp only
-      rw [hg (Nat.pair_lt_pair_right _ lg)]
-      simp only [evalnBitmask, evalnOracle, bind, hn, guard_true, pure, Option.bind_some]
-      cases evalnOracle k (fun q => some (if Nat.testBit mask q then 1 else 0)) cg n with
-      | none => rfl
-      | some x => exact hg (Nat.pair_lt_pair_right _ lf)
-    · obtain ⟨lf, lg⟩ := OracleCode.encode_lt_prec cf cg
-      dsimp only
-      rw [hg (Nat.pair_lt_pair_right _ lf)]
-      simp only [evalnBitmask, evalnOracle, Nat.unpaired, bind, hn, guard_true, pure, Option.bind_some]
-      cases n.unpair.2 with
-      | zero => rfl
-      | succ y =>
-        dsimp only
-        rw [hg (Nat.pair_lt_pair_left _ k'.lt_succ_self)]
-        simp only [evalnBitmask]
-        cases evalnOracle k' (fun q => some (if Nat.testBit mask q then 1 else 0))
-            (.prec cf cg) (Nat.pair n.unpair.1 y) with
-        | none => rfl
-        | some i => exact hg (Nat.pair_lt_pair_right _ lg)
-    · have lf := OracleCode.encode_lt_rfind' cf
-      dsimp only
-      rw [hg (Nat.pair_lt_pair_right _ lf)]
-      simp only [evalnBitmask, evalnOracle, Nat.unpaired, bind, hn, guard_true, pure, Option.bind_some]
-      cases evalnOracle k (fun q => some (if Nat.testBit mask q then 1 else 0)) cf
-          (Nat.pair n.unpair.1 n.unpair.2) with
-      | none => rfl
-      | some x =>
-        cases x with
-        | zero => rfl
-        | succ _ => exact hg (Nat.pair_lt_pair_left _ k'.lt_succ_self)
-  refine (Primrec.option_bind
-    (Primrec.list_getElem?.comp
-      (hrec.comp (Primrec.snd.comp <| Primrec.fst.comp Primrec.fst)
-        (Primrec₂.natPair.comp (Primrec.fst.comp <| Primrec.fst.comp Primrec.fst)
-          (Primrec.encode.comp <| Primrec.snd.comp Primrec.fst)))
-      Primrec.snd)
-    Primrec.snd.to₂).of_eq fun ⟨⟨⟨k, mask⟩, c⟩, n⟩ => ?_
-  simpa [Option.join] using evalnBitmask_map k mask c n
-
-end PrimrecEvalnBitmask
+    Primrec (fun p : ((ℕ × ℕ) × OracleCode) × ℕ => evalnBitmask p.1.1.1 p.1.1.2 p.1.2 p.2) := by
+  let step : ((ℕ × OracleCode) × ℕ) → ℕ × Option ℕ → Option ℕ := fun q s =>
+    match s.2 with
+    | some y => some y
+    | none =>
+      if isValidTrace q.1.1 s.1 &&
+          decide (traceCode s.1 = OracleCode.encodeCode q.1.2) &&
+          decide (traceInput s.1 = q.2)
+      then some (traceOutput s.1)
+      else none
+  have hstep : Primrec₂ step := by
+    refine Primrec₂.mk ?_
+    let hmask : Primrec (fun p : (((ℕ × OracleCode) × ℕ) × ℕ × Option ℕ) => p.1.1.1) :=
+      Primrec.fst.comp (Primrec.fst.comp Primrec.fst)
+    let hc : Primrec (fun p : (((ℕ × OracleCode) × ℕ) × ℕ × Option ℕ) => p.1.1.2) :=
+      Primrec.snd.comp (Primrec.fst.comp Primrec.fst)
+    let hn : Primrec (fun p : (((ℕ × OracleCode) × ℕ) × ℕ × Option ℕ) => p.1.2) :=
+      Primrec.snd.comp Primrec.fst
+    let hk : Primrec (fun p : (((ℕ × OracleCode) × ℕ) × ℕ × Option ℕ) => p.2.1) :=
+      Primrec.fst.comp Primrec.snd
+    let hacc : Primrec (fun p : (((ℕ × OracleCode) × ℕ) × ℕ × Option ℕ) => p.2.2) :=
+      Primrec.snd.comp Primrec.snd
+    have hcond : Primrec (fun p : (((ℕ × OracleCode) × ℕ) × ℕ × Option ℕ) =>
+        isValidTrace p.1.1.1 p.2.1 &&
+          decide (traceCode p.2.1 = OracleCode.encodeCode p.1.1.2) &&
+          decide (traceInput p.2.1 = p.1.2)) :=
+      primrec_bool_and
+        (primrec_bool_and
+          (primrec₂_isValidTrace.comp hmask hk)
+          (primrec_decide_eq (primrec_traceCode.comp hk) (Primrec.encode.comp hc)))
+        (primrec_decide_eq (primrec_traceInput.comp hk) hn)
+    have hnone_br : Primrec (fun p : (((ℕ × OracleCode) × ℕ) × ℕ × Option ℕ) =>
+        if isValidTrace p.1.1.1 p.2.1 &&
+            decide (traceCode p.2.1 = OracleCode.encodeCode p.1.1.2) &&
+            decide (traceInput p.2.1 = p.1.2)
+        then some (traceOutput p.2.1)
+        else none) :=
+      (Primrec.cond hcond (Primrec.option_some.comp (primrec_traceOutput.comp hk))
+        (Primrec.const none)).of_eq fun p => by simp [Bool.cond_eq_ite]
+    refine (Primrec.option_casesOn hacc hnone_br
+      (Primrec.option_some.comp₂ Primrec₂.right)).of_eq fun p => ?_
+    cases h : p.2.2 <;> simp [step, h]
+  have hF := Primrec.nat_rec (Primrec.const (none : Option ℕ)) hstep
+  refine (hF.comp
+    (((Primrec.snd.comp (Primrec.fst.comp Primrec.fst)).pair
+        (Primrec.snd.comp Primrec.fst)).pair Primrec.snd)
+    (Primrec.fst.comp (Primrec.fst.comp Primrec.fst))).of_eq fun p => ?_
+  induction p.1.1.1 with
+  | zero => rfl
+  | succ k ih =>
+    change step _ (k, _) = evalnBitmask (k + 1) _ _ _
+    rw [ih]
+    rfl
 
 /-! ### Characteristic partial functions of predicates -/
 
@@ -1458,20 +1321,486 @@ theorem testBit_prefixMask (P : ℕ → Prop) :
           · simp only [hm, ↓reduceIte]
             exact ih r (by omega)
 
+/-! ### Soundness and completeness of Kleene derivation traces -/
+
+private theorem ofNatCode_compound_cases {code : ℕ} (hge : ¬ code < 5) :
+    let tag := (code - 5) % 4
+    let cpay := (code - 5) / 4
+    (tag = 0 → OracleCode.ofNatCode code =
+      OracleCode.pair (OracleCode.ofNatCode cpay.unpair.1) (OracleCode.ofNatCode cpay.unpair.2)) ∧
+    (tag = 1 → OracleCode.ofNatCode code =
+      OracleCode.comp (OracleCode.ofNatCode cpay.unpair.1) (OracleCode.ofNatCode cpay.unpair.2)) ∧
+    (tag = 2 → OracleCode.ofNatCode code =
+      OracleCode.prec (OracleCode.ofNatCode cpay.unpair.1) (OracleCode.ofNatCode cpay.unpair.2)) ∧
+    (tag = 3 → OracleCode.ofNatCode code =
+      OracleCode.rfind' (OracleCode.ofNatCode cpay)) := by
+  dsimp only
+  refine ⟨fun h0 => ?_, fun h1 => ?_, fun h2 => ?_, fun h3 => ?_⟩
+  · conv_lhs => unfold OracleCode.ofNatCode
+    simp [hge, h0]
+  · conv_lhs => unfold OracleCode.ofNatCode
+    simp [hge, h1]
+  · conv_lhs => unfold OracleCode.ofNatCode
+    simp [hge, h2]
+  · conv_lhs => unfold OracleCode.ofNatCode
+    simp [hge, h3]
+
+/-- **Soundness of Kleene traces**: every valid derivation trace `t` relative to a bitmask
+agreeing with `P` below `t` witnesses genuine oracle evaluation `evalOracle (charPart P)`. -/
+theorem isValidTrace_sound_charPart {P : ℕ → Prop} {mask t : ℕ}
+    (hagree : ∀ q < t, Nat.testBit mask q = true ↔ P q)
+    (hval : isValidTrace mask t = true) :
+    traceOutput t ∈ evalOracle (charPart P) (OracleCode.ofNatCode (traceCode t)) (traceInput t) := by
+  induction t using Nat.strongRecOn with
+  | ind t ih =>
+    by_cases ht0 : t = 0
+    · subst ht0; simp [isValidTrace_zero] at hval
+    have hpos : 0 < t := Nat.pos_of_ne_zero ht0
+    have h₁lt : (tracePayload t).unpair.1 < t := tracePayload_left_lt hpos
+    have h₂lt : (tracePayload t).unpair.2 < t := tracePayload_right_lt hpos
+    have hxlt : traceInput t < t := traceInput_lt hpos
+    rw [isValidTrace_eq_checkTraceNode] at hval
+    unfold checkTraceNode at hval
+    simp only [ht0, ↓reduceIte] at hval
+    set code := traceCode t
+    set x := traceInput t
+    set y := traceOutput t
+    set pay := tracePayload t
+    set t₁ := pay.unpair.1
+    set t₂ := pay.unpair.2
+    have hih₁ : isValidTrace mask t₁ = true →
+        traceOutput t₁ ∈ evalOracle (charPart P) (OracleCode.ofNatCode (traceCode t₁)) (traceInput t₁) :=
+      fun hv => ih t₁ h₁lt (fun q hq => hagree q (lt_trans hq h₁lt)) hv
+    have hih₂ : isValidTrace mask t₂ = true →
+        traceOutput t₂ ∈ evalOracle (charPart P) (OracleCode.ofNatCode (traceCode t₂)) (traceInput t₂) :=
+      fun hv => ih t₂ h₂lt (fun q hq => hagree q (lt_trans hq h₂lt)) hv
+    by_cases hc0 : code = 0
+    · simp only [hc0, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
+      rw [hc0]
+      have hof : OracleCode.ofNatCode 0 = .zero := by unfold OracleCode.ofNatCode; simp
+      rw [hof, evalOracle, hval.1]; exact Part.mem_some 0
+    simp only [hc0, ↓reduceIte] at hval
+    by_cases hc1 : code = 1
+    · simp only [hc1, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
+      rw [hc1]
+      have hof : OracleCode.ofNatCode 1 = .succ := by unfold OracleCode.ofNatCode; simp
+      rw [hof, evalOracle, hval.1]; exact Part.mem_some (x + 1)
+    simp only [hc1, ↓reduceIte] at hval
+    by_cases hc2 : code = 2
+    · simp only [hc2, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
+      rw [hc2]
+      have hof : OracleCode.ofNatCode 2 = .left := by unfold OracleCode.ofNatCode; simp
+      rw [hof, evalOracle, hval.1]; exact Part.mem_some x.unpair.1
+    simp only [hc2, ↓reduceIte] at hval
+    by_cases hc3 : code = 3
+    · simp only [hc3, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
+      rw [hc3]
+      have hof : OracleCode.ofNatCode 3 = .right := by unfold OracleCode.ofNatCode; simp
+      rw [hof, evalOracle, hval.1]; exact Part.mem_some x.unpair.2
+    simp only [hc3, ↓reduceIte] at hval
+    by_cases hc4 : code = 4
+    · simp only [hc4, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
+      rw [hc4]
+      have hof : OracleCode.ofNatCode 4 = .oracle := by unfold OracleCode.ofNatCode; simp
+      rw [hof, evalOracle, hval.1]
+      by_cases hb : mask.testBit x = true
+      · simp only [hb, ↓reduceIte]
+        exact one_mem_charPart ((hagree x hxlt).1 hb)
+      · simp only [hb, Bool.false_eq_true, ↓reduceIte]
+        exact zero_mem_charPart (fun hp => hb ((hagree x hxlt).2 hp))
+    have hge : ¬ code < 5 := by omega
+    simp only [hc4, ↓reduceIte] at hval
+    have ⟨hT0, hT1, hT2, hT3⟩ := ofNatCode_compound_cases hge
+    have hcases : (code - 5) % 4 = 0 ∨ (code - 5) % 4 = 1 ∨
+        (code - 5) % 4 = 2 ∨ (code - 5) % 4 = 3 := by omega
+    rcases hcases with htag | htag | htag | htag
+    · -- pair
+      simp only [htag, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
+      obtain ⟨⟨⟨⟨⟨⟨hv₁, hv₂⟩, htc₁⟩, hti₁⟩, htc₂⟩, hti₂⟩, hy⟩ := hval
+      have he₁ := hih₁ hv₁; rw [htc₁, hti₁] at he₁
+      have he₂ := hih₂ hv₂; rw [htc₂, hti₂] at he₂
+      rw [hT0 htag, evalOracle, hy]
+      simp only [Seq.seq, Part.map_eq_map, Part.mem_bind_iff, Part.mem_map_iff]
+      exact ⟨Nat.pair (traceOutput t₁), ⟨traceOutput t₁, he₁, rfl⟩, traceOutput t₂, he₂, rfl⟩
+    · -- comp
+      simp only [htag, Nat.one_ne_zero, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
+      obtain ⟨⟨⟨⟨⟨⟨hv₂, hv₁⟩, htc₂⟩, hti₂⟩, htc₁⟩, hti₁⟩, hy⟩ := hval
+      have he₂ := hih₂ hv₂; rw [htc₂, hti₂] at he₂
+      have he₁ := hih₁ hv₁; rw [htc₁, hti₁] at he₁
+      rw [hT1 htag, evalOracle, hy]
+      exact Part.mem_bind he₂ he₁
+    · -- prec
+      simp only [htag, OfNat.ofNat_ne_zero, Nat.reduceEqDiff, ↓reduceIte] at hval
+      rw [hT2 htag, evalOracle]
+      dsimp only [Nat.unpaired]
+      by_cases hx2 : x.unpair.2 = 0
+      · simp only [hx2, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
+        obtain ⟨⟨⟨⟨hv₁, htc₁⟩, hti₁⟩, _⟩, hy⟩ := hval
+        have he₁ := hih₁ hv₁; rw [htc₁, hti₁] at he₁
+        rw [hx2, hy]; exact he₁
+      · simp only [hx2, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
+        obtain ⟨⟨⟨⟨⟨⟨hv₁, hv₂⟩, htc₁⟩, hti₁⟩, htc₂⟩, hti₂⟩, hy⟩ := hval
+        have he₁ := hih₁ hv₁; rw [htc₁, hti₁, hT2 htag] at he₁
+        have he₂ := hih₂ hv₂; rw [htc₂, hti₂] at he₂
+        obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hx2
+        rw [hm]
+        have hm' : x.unpair.2 - 1 = m := by omega
+        rw [hm'] at he₁ he₂
+        simp only [evalOracle, Nat.unpaired, Nat.unpair_pair] at he₁
+        rw [hy]
+        exact Part.mem_bind he₁ he₂
+    · -- rfind'
+      simp only [htag, OfNat.ofNat_ne_zero, Nat.reduceEqDiff, ↓reduceIte] at hval
+      rw [hT3 htag, evalOracle]
+      dsimp only [Nat.unpaired]
+      by_cases hy1 : traceOutput t₁ = 0
+      · simp only [hy1, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
+        obtain ⟨⟨⟨⟨hv₁, htc₁⟩, hti₁⟩, _⟩, hy⟩ := hval
+        have he₁ := hih₁ hv₁; rw [htc₁, hti₁] at he₁
+        rw [hy]
+        have h0 : 0 ∈ evalOracle (charPart P) (OracleCode.ofNatCode ((code - 5) / 4))
+            (Nat.pair x.unpair.1 x.unpair.2) := by
+          simpa [hy1, Nat.pair_unpair] using he₁
+        let p : ℕ →. Bool := fun i =>
+          (fun k => decide (k = 0)) <$> evalOracle (charPart P) (OracleCode.ofNatCode ((code - 5) / 4))
+            (Nat.pair x.unpair.1 (i + x.unpair.2))
+        have hzero : 0 ∈ Nat.rfind p := by
+          rw [Nat.mem_rfind]
+          refine ⟨?_, fun {m} hm => absurd hm (Nat.not_lt_zero _)⟩
+          simp only [p, Part.map_eq_map, Part.mem_map_iff, Nat.zero_add]
+          exact ⟨0, h0, rfl⟩
+        exact (Part.mem_map_iff _).2 ⟨0, hzero, Nat.zero_add _⟩
+      · simp only [hy1, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hval
+        obtain ⟨⟨⟨⟨⟨⟨hv₁, hv₂⟩, htc₁⟩, hti₁⟩, htc₂⟩, hti₂⟩, hy⟩ := hval
+        have he₁ := hih₁ hv₁; rw [htc₁, hti₁] at he₁
+        have he₂ := hih₂ hv₂; rw [htc₂, hti₂, hT3 htag] at he₂
+        simp only [evalOracle, Nat.unpaired, Nat.unpair_pair, Part.mem_map_iff] at he₂
+        obtain ⟨j, hj, hjEq⟩ := he₂
+        let p' : ℕ →. Bool := fun i =>
+          (fun k => decide (k = 0)) <$> evalOracle (charPart P) (OracleCode.ofNatCode ((code - 5) / 4))
+            (Nat.pair x.unpair.1 (i + (x.unpair.2 + 1)))
+        have hj' : j ∈ Nat.rfind p' := hj
+        rw [Nat.mem_rfind] at hj'
+        obtain ⟨hjT, hjF⟩ := hj'
+        let p : ℕ →. Bool := fun i =>
+          (fun k => decide (k = 0)) <$> evalOracle (charPart P) (OracleCode.ofNatCode ((code - 5) / 4))
+            (Nat.pair x.unpair.1 (i + x.unpair.2))
+        have hstep : j + 1 ∈ Nat.rfind p := by
+          rw [Nat.mem_rfind]
+          refine ⟨?_, fun {m} hm => ?_⟩
+          · have hadd : j + 1 + x.unpair.2 = j + (x.unpair.2 + 1) := by omega
+            simpa only [p, p', hadd] using hjT
+          · cases m with
+            | zero =>
+              simp only [p, Nat.zero_add, Part.map_eq_map, Part.mem_map_iff]
+              exact ⟨traceOutput t₁, by simpa [Nat.pair_unpair] using he₁,
+                decide_eq_false hy1⟩
+            | succ m =>
+              have hm' : m < j := Nat.lt_of_succ_lt_succ hm
+              have hadd : m + 1 + x.unpair.2 = m + (x.unpair.2 + 1) := by omega
+              simpa only [p, p', hadd] using hjF hm'
+        rw [hy, ← hjEq]
+        exact (Part.mem_map_iff _).2 ⟨j + 1, hstep, by omega⟩
+
+/-- **Completeness of Kleene traces**: every halting evaluation `x ∈ evalOracle (charPart P) c n`
+admits a natural-number derivation trace `t` valid for every bitmask agreeing with `P` below `t`. -/
+theorem exists_isValidTrace_of_evalOracle_charPart {P : ℕ → Prop} :
+    ∀ {c : OracleCode} {n x : ℕ},
+      x ∈ evalOracle (charPart P) c n →
+      ∃ t : ℕ, traceCode t = OracleCode.encodeCode c ∧ traceInput t = n ∧ traceOutput t = x ∧
+        ∀ mask, (∀ q < t, Nat.testBit mask q = true ↔ P q) → isValidTrace mask t = true := by
+  intro c
+  induction c with
+  | zero =>
+    intro n x hx
+    simp only [evalOracle, pure, PFun.pure, Part.mem_some_iff] at hx
+    subst hx
+    refine ⟨packTrace .zero n 0 0, traceCode_packTrace .., traceInput_packTrace ..,
+      traceOutput_packTrace .., fun mask _ => ?_⟩
+    rw [isValidTrace_eq_checkTraceNode]
+    unfold checkTraceNode
+    simp [packTrace, traceCode, traceOutput, tracePayload, OracleCode.encodeCode]
+  | succ =>
+    intro n x hx
+    simp only [evalOracle, PFun.coe_val, Part.mem_some_iff] at hx
+    subst hx
+    refine ⟨packTrace .succ n (n + 1) 0, traceCode_packTrace .., traceInput_packTrace ..,
+      traceOutput_packTrace .., fun mask _ => ?_⟩
+    rw [isValidTrace_eq_checkTraceNode]
+    unfold checkTraceNode
+    simp [packTrace, traceCode, traceInput, traceOutput, tracePayload, OracleCode.encodeCode]
+  | left =>
+    intro n x hx
+    simp only [evalOracle, PFun.coe_val, Part.mem_some_iff] at hx
+    subst hx
+    refine ⟨packTrace .left n n.unpair.1 0, traceCode_packTrace .., traceInput_packTrace ..,
+      traceOutput_packTrace .., fun mask _ => ?_⟩
+    rw [isValidTrace_eq_checkTraceNode]
+    unfold checkTraceNode
+    simp [packTrace, traceCode, traceInput, traceOutput, tracePayload, OracleCode.encodeCode]
+  | right =>
+    intro n x hx
+    simp only [evalOracle, PFun.coe_val, Part.mem_some_iff] at hx
+    subst hx
+    refine ⟨packTrace .right n n.unpair.2 0, traceCode_packTrace .., traceInput_packTrace ..,
+      traceOutput_packTrace .., fun mask _ => ?_⟩
+    rw [isValidTrace_eq_checkTraceNode]
+    unfold checkTraceNode
+    simp [packTrace, traceCode, traceInput, traceOutput, tracePayload, OracleCode.encodeCode]
+  | oracle =>
+    intro n x hx
+    simp only [evalOracle, mem_charPart_iff] at hx
+    refine ⟨packTrace .oracle n x 0, traceCode_packTrace .., traceInput_packTrace ..,
+      traceOutput_packTrace .., fun mask hagree => ?_⟩
+    have hnlt : n < packTrace .oracle n x 0 := by
+      simpa [traceInput_packTrace] using traceInput_lt (packTrace_pos .oracle n x 0)
+    rw [isValidTrace_eq_checkTraceNode]
+    unfold checkTraceNode
+    simp only [Nat.ne_of_gt (packTrace_pos ..), ↓reduceIte, traceCode_packTrace,
+      traceInput_packTrace, traceOutput_packTrace, tracePayload_packTrace, OracleCode.encodeCode]
+    rcases hx with ⟨hp, rfl⟩ | ⟨hnp, rfl⟩
+    · simp [(hagree n hnlt).2 hp]
+    · have hf : mask.testBit n = false := Bool.eq_false_iff.2 fun hb => hnp ((hagree n hnlt).1 hb)
+      simp [hf]
+  | pair cf cg ihf ihg =>
+    intro n x hx
+    simp only [evalOracle, Seq.seq, Part.map_eq_map, Part.mem_bind_iff, Part.mem_map_iff] at hx
+    obtain ⟨f, ⟨y₁, hy₁, rfl⟩, y₂, hy₂, rfl⟩ := hx
+    obtain ⟨t₁, htc₁, hti₁, hto₁, hv₁⟩ := ihf hy₁
+    obtain ⟨t₂, htc₂, hti₂, hto₂, hv₂⟩ := ihg hy₂
+    let t := packTrace (.pair cf cg) n (Nat.pair y₁ y₂) (Nat.pair t₁ t₂)
+    refine ⟨t, traceCode_packTrace .., traceInput_packTrace .., traceOutput_packTrace ..,
+      fun mask hagree => ?_⟩
+    have h₁lt : t₁ < t := by
+      simpa [t, tracePayload_packTrace] using
+        tracePayload_left_lt (packTrace_pos (.pair cf cg) n (Nat.pair y₁ y₂) (Nat.pair t₁ t₂))
+    have h₂lt : t₂ < t := by
+      simpa [t, tracePayload_packTrace] using
+        tracePayload_right_lt (packTrace_pos (.pair cf cg) n (Nat.pair y₁ y₂) (Nat.pair t₁ t₂))
+    rw [isValidTrace_eq_checkTraceNode]
+    unfold checkTraceNode
+    have hc : OracleCode.encodeCode (.pair cf cg) =
+        4 * Nat.pair (OracleCode.encodeCode cf) (OracleCode.encodeCode cg) + 5 := rfl
+    have hne0 : OracleCode.encodeCode (.pair cf cg) ≠ 0 := by omega
+    have hne1 : OracleCode.encodeCode (.pair cf cg) ≠ 1 := by omega
+    have hne2 : OracleCode.encodeCode (.pair cf cg) ≠ 2 := by omega
+    have hne3 : OracleCode.encodeCode (.pair cf cg) ≠ 3 := by omega
+    have hne4 : OracleCode.encodeCode (.pair cf cg) ≠ 4 := by omega
+    have hmod : (OracleCode.encodeCode (.pair cf cg) - 5) % 4 = 0 := by omega
+    have hdiv : (OracleCode.encodeCode (.pair cf cg) - 5) / 4 =
+        Nat.pair (OracleCode.encodeCode cf) (OracleCode.encodeCode cg) := by omega
+    simp only [t, Nat.ne_of_gt (packTrace_pos ..), ↓reduceIte, traceCode_packTrace,
+      traceInput_packTrace, traceOutput_packTrace, tracePayload_packTrace, Nat.unpair_pair,
+      hne0, hne1, hne2, hne3, hne4, hmod, hdiv,
+      hv₁ mask (fun q hq => hagree q (lt_trans hq h₁lt)),
+      hv₂ mask (fun q hq => hagree q (lt_trans hq h₂lt)),
+      htc₁, hti₁, hto₁, htc₂, hti₂, hto₂, decide_true, Bool.and_true]
+  | comp cf cg ihf ihg =>
+    intro n x hx
+    simp only [evalOracle] at hx
+    obtain ⟨y₂, hy₂, hy₁⟩ := Part.mem_bind_iff.1 hx
+    obtain ⟨t₂, htc₂, hti₂, hto₂, hv₂⟩ := ihg hy₂
+    obtain ⟨t₁, htc₁, hti₁, hto₁, hv₁⟩ := ihf hy₁
+    let t := packTrace (.comp cf cg) n x (Nat.pair t₁ t₂)
+    refine ⟨t, traceCode_packTrace .., traceInput_packTrace .., traceOutput_packTrace ..,
+      fun mask hagree => ?_⟩
+    have h₁lt : t₁ < t := by
+      simpa [t, tracePayload_packTrace] using
+        tracePayload_left_lt (packTrace_pos (.comp cf cg) n x (Nat.pair t₁ t₂))
+    have h₂lt : t₂ < t := by
+      simpa [t, tracePayload_packTrace] using
+        tracePayload_right_lt (packTrace_pos (.comp cf cg) n x (Nat.pair t₁ t₂))
+    rw [isValidTrace_eq_checkTraceNode]
+    unfold checkTraceNode
+    have hc : OracleCode.encodeCode (.comp cf cg) =
+        4 * Nat.pair (OracleCode.encodeCode cf) (OracleCode.encodeCode cg) + 6 := rfl
+    have hne0 : OracleCode.encodeCode (.comp cf cg) ≠ 0 := by omega
+    have hne1 : OracleCode.encodeCode (.comp cf cg) ≠ 1 := by omega
+    have hne2 : OracleCode.encodeCode (.comp cf cg) ≠ 2 := by omega
+    have hne3 : OracleCode.encodeCode (.comp cf cg) ≠ 3 := by omega
+    have hne4 : OracleCode.encodeCode (.comp cf cg) ≠ 4 := by omega
+    have hmod : (OracleCode.encodeCode (.comp cf cg) - 5) % 4 = 1 := by omega
+    have hdiv : (OracleCode.encodeCode (.comp cf cg) - 5) / 4 =
+        Nat.pair (OracleCode.encodeCode cf) (OracleCode.encodeCode cg) := by omega
+    simp only [t, Nat.ne_of_gt (packTrace_pos ..), ↓reduceIte, traceCode_packTrace,
+      traceInput_packTrace, traceOutput_packTrace, tracePayload_packTrace, Nat.unpair_pair,
+      hne0, hne1, hne2, hne3, hne4, hmod, hdiv, Nat.one_ne_zero,
+      hv₁ mask (fun q hq => hagree q (lt_trans hq h₁lt)),
+      hv₂ mask (fun q hq => hagree q (lt_trans hq h₂lt)),
+      htc₁, hti₁, hto₁, htc₂, hti₂, hto₂, decide_true, Bool.and_true]
+  | prec cf cg ihf ihg =>
+    intro n x hx
+    have hpair : ∀ a m x, x ∈ evalOracle (charPart P) (.prec cf cg) (Nat.pair a m) →
+        ∃ t : ℕ, traceCode t = OracleCode.encodeCode (.prec cf cg) ∧
+          traceInput t = Nat.pair a m ∧ traceOutput t = x ∧
+          ∀ mask, (∀ q < t, Nat.testBit mask q = true ↔ P q) → isValidTrace mask t = true := by
+      intro a m
+      induction m with
+      | zero =>
+        intro x hx
+        simp only [evalOracle, Nat.unpaired, Nat.unpair_pair] at hx
+        obtain ⟨t₁, htc₁, hti₁, hto₁, hv₁⟩ := ihf hx
+        let t := packTrace (.prec cf cg) (Nat.pair a 0) x (Nat.pair t₁ 0)
+        refine ⟨t, traceCode_packTrace .., traceInput_packTrace .., traceOutput_packTrace ..,
+          fun mask hagree => ?_⟩
+        have h₁lt : t₁ < t := by
+          simpa [t, tracePayload_packTrace] using
+            tracePayload_left_lt (packTrace_pos (.prec cf cg) (Nat.pair a 0) x (Nat.pair t₁ 0))
+        rw [isValidTrace_eq_checkTraceNode]
+        unfold checkTraceNode
+        have hc : OracleCode.encodeCode (.prec cf cg) =
+            4 * Nat.pair (OracleCode.encodeCode cf) (OracleCode.encodeCode cg) + 7 := rfl
+        have hne0 : OracleCode.encodeCode (.prec cf cg) ≠ 0 := by omega
+        have hne1 : OracleCode.encodeCode (.prec cf cg) ≠ 1 := by omega
+        have hne2 : OracleCode.encodeCode (.prec cf cg) ≠ 2 := by omega
+        have hne3 : OracleCode.encodeCode (.prec cf cg) ≠ 3 := by omega
+        have hne4 : OracleCode.encodeCode (.prec cf cg) ≠ 4 := by omega
+        have hmod : (OracleCode.encodeCode (.prec cf cg) - 5) % 4 = 2 := by omega
+        have hdiv : (OracleCode.encodeCode (.prec cf cg) - 5) / 4 =
+            Nat.pair (OracleCode.encodeCode cf) (OracleCode.encodeCode cg) := by omega
+        simp only [t, Nat.ne_of_gt (packTrace_pos ..), ↓reduceIte, traceCode_packTrace,
+          traceInput_packTrace, traceOutput_packTrace, tracePayload_packTrace, Nat.unpair_pair,
+          hne0, hne1, hne2, hne3, hne4, hmod, hdiv, OfNat.ofNat_ne_zero, Nat.reduceEqDiff,
+          hv₁ mask (fun q hq => hagree q (lt_trans hq h₁lt)),
+          htc₁, hti₁, hto₁, decide_true, Bool.and_true]
+      | succ m ihm =>
+        intro x hx
+        simp only [evalOracle, Nat.unpaired, Nat.unpair_pair] at hx
+        obtain ⟨y₁, hy₁, hy₂⟩ := Part.mem_bind_iff.1 hx
+        have hy₁' : y₁ ∈ evalOracle (charPart P) (.prec cf cg) (Nat.pair a m) := by
+          simpa [evalOracle, Nat.unpaired, Nat.unpair_pair] using hy₁
+        obtain ⟨t₁, htc₁, hti₁, hto₁, hv₁⟩ := ihm y₁ hy₁'
+        obtain ⟨t₂, htc₂, hti₂, hto₂, hv₂⟩ := ihg hy₂
+        let t := packTrace (.prec cf cg) (Nat.pair a (m + 1)) x (Nat.pair t₁ t₂)
+        refine ⟨t, traceCode_packTrace .., traceInput_packTrace .., traceOutput_packTrace ..,
+          fun mask hagree => ?_⟩
+        have h₁lt : t₁ < t := by
+          simpa [t, tracePayload_packTrace] using
+            tracePayload_left_lt (packTrace_pos (.prec cf cg) (Nat.pair a (m + 1)) x (Nat.pair t₁ t₂))
+        have h₂lt : t₂ < t := by
+          simpa [t, tracePayload_packTrace] using
+            tracePayload_right_lt (packTrace_pos (.prec cf cg) (Nat.pair a (m + 1)) x (Nat.pair t₁ t₂))
+        rw [isValidTrace_eq_checkTraceNode]
+        unfold checkTraceNode
+        have hc : OracleCode.encodeCode (.prec cf cg) =
+            4 * Nat.pair (OracleCode.encodeCode cf) (OracleCode.encodeCode cg) + 7 := rfl
+        have hne0 : OracleCode.encodeCode (.prec cf cg) ≠ 0 := by omega
+        have hne1 : OracleCode.encodeCode (.prec cf cg) ≠ 1 := by omega
+        have hne2 : OracleCode.encodeCode (.prec cf cg) ≠ 2 := by omega
+        have hne3 : OracleCode.encodeCode (.prec cf cg) ≠ 3 := by omega
+        have hne4 : OracleCode.encodeCode (.prec cf cg) ≠ 4 := by omega
+        have hmod : (OracleCode.encodeCode (.prec cf cg) - 5) % 4 = 2 := by omega
+        have hdiv : (OracleCode.encodeCode (.prec cf cg) - 5) / 4 =
+            Nat.pair (OracleCode.encodeCode cf) (OracleCode.encodeCode cg) := by omega
+        simp only [t, Nat.ne_of_gt (packTrace_pos ..), ↓reduceIte, traceCode_packTrace,
+          traceInput_packTrace, traceOutput_packTrace, tracePayload_packTrace, Nat.unpair_pair,
+          hne0, hne1, hne2, hne3, hne4, hmod, hdiv, OfNat.ofNat_ne_zero, Nat.reduceEqDiff,
+          Nat.succ_ne_zero, Nat.add_sub_cancel,
+          hv₁ mask (fun q hq => hagree q (lt_trans hq h₁lt)),
+          hv₂ mask (fun q hq => hagree q (lt_trans hq h₂lt)),
+          htc₁, hti₁, hto₁, htc₂, hti₂, hto₂, decide_true, Bool.and_true]
+    simpa [Nat.pair_unpair] using hpair n.unpair.1 n.unpair.2 x (by simpa [Nat.pair_unpair] using hx)
+  | rfind' cf ihf =>
+    intro n x hx
+    simp only [evalOracle, Nat.unpaired, Part.mem_map_iff] at hx
+    obtain ⟨j, hj, rfl⟩ := hx
+    have haux : ∀ j m,
+        j ∈ Nat.rfind (p := fun i =>
+          (fun k => decide (k = 0)) <$> evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + m))) →
+        ∃ t : ℕ, traceCode t = OracleCode.encodeCode (.rfind' cf) ∧
+          traceInput t = Nat.pair n.unpair.1 m ∧ traceOutput t = j + m ∧
+          ∀ mask, (∀ q < t, Nat.testBit mask q = true ↔ P q) → isValidTrace mask t = true := by
+      intro j
+      induction j with
+      | zero =>
+        intro m hm
+        obtain ⟨hm0, _⟩ := (Nat.mem_rfind (p := fun i =>
+          (fun k => decide (k = 0)) <$> evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + m)))).1 hm
+        simp only [Nat.zero_add, Part.map_eq_map, Part.mem_map_iff] at hm0
+        obtain ⟨v, hv, hv0⟩ := hm0
+        have hvEq : v = 0 := of_decide_eq_true hv0
+        subst hvEq
+        obtain ⟨t₁, htc₁, hti₁, hto₁, hv₁⟩ := ihf hv
+        let t := packTrace (.rfind' cf) (Nat.pair n.unpair.1 m) m (Nat.pair t₁ 0)
+        refine ⟨t, traceCode_packTrace .., traceInput_packTrace ..,
+          by simp [t, traceOutput_packTrace], fun mask hagree => ?_⟩
+        have h₁lt : t₁ < t := by
+          simpa [t, tracePayload_packTrace] using
+            tracePayload_left_lt (packTrace_pos (.rfind' cf) (Nat.pair n.unpair.1 m) m (Nat.pair t₁ 0))
+        rw [isValidTrace_eq_checkTraceNode]
+        unfold checkTraceNode
+        have hc : OracleCode.encodeCode (.rfind' cf) = 4 * OracleCode.encodeCode cf + 8 := rfl
+        have hne0 : OracleCode.encodeCode (.rfind' cf) ≠ 0 := by omega
+        have hne1 : OracleCode.encodeCode (.rfind' cf) ≠ 1 := by omega
+        have hne2 : OracleCode.encodeCode (.rfind' cf) ≠ 2 := by omega
+        have hne3 : OracleCode.encodeCode (.rfind' cf) ≠ 3 := by omega
+        have hne4 : OracleCode.encodeCode (.rfind' cf) ≠ 4 := by omega
+        have hmod : (OracleCode.encodeCode (.rfind' cf) - 5) % 4 = 3 := by omega
+        have hdiv : (OracleCode.encodeCode (.rfind' cf) - 5) / 4 = OracleCode.encodeCode cf := by omega
+        simp only [t, Nat.ne_of_gt (packTrace_pos ..), ↓reduceIte, traceCode_packTrace,
+          traceInput_packTrace, traceOutput_packTrace, tracePayload_packTrace, Nat.unpair_pair,
+          hne0, hne1, hne2, hne3, hne4, hmod, hdiv, OfNat.ofNat_ne_zero, Nat.reduceEqDiff,
+          hv₁ mask (fun q hq => hagree q (lt_trans hq h₁lt)),
+          htc₁, hti₁, hto₁, decide_true, Bool.and_true]
+      | succ j ihj =>
+        intro m hm
+        obtain ⟨hmT, hmF⟩ := (Nat.mem_rfind (p := fun i =>
+          (fun k => decide (k = 0)) <$> evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + m)))).1 hm
+        have h0F := hmF (Nat.zero_lt_succ j)
+        simp only [Nat.zero_add, Part.map_eq_map, Part.mem_map_iff] at h0F
+        obtain ⟨v, hv, hvF⟩ := h0F
+        have hvne : v ≠ 0 := of_decide_eq_false hvF
+        obtain ⟨t₁, htc₁, hti₁, hto₁, hv₁⟩ := ihf hv
+        have hj' : j ∈ Nat.rfind (p := fun i =>
+            (fun k => decide (k = 0)) <$> evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + (m + 1)))) := by
+          refine (Nat.mem_rfind (p := fun i =>
+            (fun k => decide (k = 0)) <$> evalOracle (charPart P) cf (Nat.pair n.unpair.1 (i + (m + 1))))).2 ?_
+          refine ⟨?_, fun {k} hk => ?_⟩
+          · have hadd : j + (m + 1) = j + 1 + m := by omega
+            simpa only [hadd] using hmT
+          · have hadd : k + (m + 1) = k + 1 + m := by omega
+            simpa only [hadd] using hmF (Nat.succ_lt_succ hk)
+        obtain ⟨t₂, htc₂, hti₂, hto₂, hv₂⟩ := ihj (m + 1) hj'
+        let t := packTrace (.rfind' cf) (Nat.pair n.unpair.1 m) (j + 1 + m) (Nat.pair t₁ t₂)
+        refine ⟨t, traceCode_packTrace .., traceInput_packTrace .., traceOutput_packTrace ..,
+          fun mask hagree => ?_⟩
+        have h₁lt : t₁ < t := by
+          simpa [t, tracePayload_packTrace] using
+            tracePayload_left_lt (packTrace_pos (.rfind' cf) (Nat.pair n.unpair.1 m) (j + 1 + m) (Nat.pair t₁ t₂))
+        have h₂lt : t₂ < t := by
+          simpa [t, tracePayload_packTrace] using
+            tracePayload_right_lt (packTrace_pos (.rfind' cf) (Nat.pair n.unpair.1 m) (j + 1 + m) (Nat.pair t₁ t₂))
+        rw [isValidTrace_eq_checkTraceNode]
+        unfold checkTraceNode
+        have hc : OracleCode.encodeCode (.rfind' cf) = 4 * OracleCode.encodeCode cf + 8 := rfl
+        have hne0 : OracleCode.encodeCode (.rfind' cf) ≠ 0 := by omega
+        have hne1 : OracleCode.encodeCode (.rfind' cf) ≠ 1 := by omega
+        have hne2 : OracleCode.encodeCode (.rfind' cf) ≠ 2 := by omega
+        have hne3 : OracleCode.encodeCode (.rfind' cf) ≠ 3 := by omega
+        have hne4 : OracleCode.encodeCode (.rfind' cf) ≠ 4 := by omega
+        have hmod : (OracleCode.encodeCode (.rfind' cf) - 5) % 4 = 3 := by omega
+        have hdiv : (OracleCode.encodeCode (.rfind' cf) - 5) / 4 = OracleCode.encodeCode cf := by omega
+        have hout : j + 1 + m = j + (m + 1) := by omega
+        simp only [t, Nat.ne_of_gt (packTrace_pos ..), ↓reduceIte, traceCode_packTrace,
+          traceInput_packTrace, traceOutput_packTrace, tracePayload_packTrace, Nat.unpair_pair,
+          hne0, hne1, hne2, hne3, hne4, hmod, hdiv, OfNat.ofNat_ne_zero, Nat.reduceEqDiff,
+          hv₁ mask (fun q hq => hagree q (lt_trans hq h₁lt)),
+          hv₂ mask (fun q hq => hagree q (lt_trans hq h₂lt)),
+          htc₁, hti₁, hto₁, htc₂, hti₂, hto₂, hvne, hout, decide_true, Bool.and_true]
+    simpa [Nat.pair_unpair] using haux j n.unpair.2 hj
+
 /-- Soundness bridge from `evalnBitmask` to `evalOracle (charPart P)` whenever `mask` agrees with
 `P` on all queries `< k`. -/
 theorem evalnBitmask_sound_charPart {P : ℕ → Prop} {k mask : ℕ} {c : OracleCode} {n x : ℕ}
     (h : ∀ q < k, Nat.testBit mask q = true ↔ P q)
     (hx : x ∈ evalnBitmask k mask c n) :
     x ∈ evalOracle (charPart P) c n := by
-  refine evalnOracle_sound (fun q hq v hv => ?_) hx
-  simp only [Option.some.injEq] at hv
-  rw [← hv]
-  by_cases hb : Nat.testBit mask q = true
-  · simp only [hb, ↓reduceIte]
-    exact one_mem_charPart ((h q hq).1 hb)
-  · simp only [hb, Bool.false_eq_true, ↓reduceIte]
-    exact zero_mem_charPart (fun hp => hb ((h q hq).2 hp))
+  obtain ⟨t, htk, hval, htc, hti, hto⟩ := exists_validTrace_of_mem_evalnBitmask hx
+  have hsound := isValidTrace_sound_charPart (fun q hq => h q (lt_trans hq htk)) hval
+  have hof : OracleCode.ofNatCode (OracleCode.encodeCode c) = c := by
+    rw [← OracleCode.ofNatCode_eq, ← OracleCode.encodeCode_eq, Denumerable.ofNat_encode]
+  rw [htc, hof, hti, hto] at hsound
+  exact hsound
 
 /-- Completeness and soundness characterization of `evalOracle (charPart P)` via finite-bitmask
 bounded evaluation. -/
@@ -1480,26 +1809,19 @@ theorem evalOracle_charPart_iff_exists_evalnBitmask {P : ℕ → Prop} {c : Orac
       ∃ k mask, (∀ q < k, Nat.testBit mask q = true ↔ P q) ∧ x ∈ evalnBitmask k mask c n := by
   constructor
   · intro hx
-    classical
-    have hx' : x ∈ evalOracle (fun q => Part.some (if P q then 1 else 0)) c n := by
-      have heq : charPart P = fun q => Part.some (if P q then 1 else 0) := by
-        funext q; exact charPart_eq_some P q
-      rwa [← heq]
-    obtain ⟨k, hk⟩ := (evalnOracle_complete (fun q => if P q then 1 else 0)).1 hx'
-    refine ⟨k, prefixMask P k, fun q hq => testBit_prefixMask P hq, ?_⟩
-    unfold evalnBitmask
-    have heq := evalnOracle_use (k := k) (c := c) (n := n)
-      (σ₁ := fun q => some (if P q then 1 else 0))
-      (σ₂ := fun q => some (if Nat.testBit (prefixMask P k) q then 1 else 0))
-      (fun q hq => by
-        by_cases hp : P q
-        · simp [hp, (testBit_prefixMask P hq).2 hp]
-        · have hf : Nat.testBit (prefixMask P k) q = false := by
-            cases hbit : Nat.testBit (prefixMask P k) q
-            · rfl
-            · exact absurd ((testBit_prefixMask P hq).1 hbit) hp
-          simp [hp, hf])
-    rwa [← heq]
+    obtain ⟨t, htc, hti, _, hval⟩ := exists_isValidTrace_of_evalOracle_charPart hx
+    refine ⟨t + 1, prefixMask P (t + 1), fun q hq => testBit_prefixMask P hq, ?_⟩
+    have hvt : isValidTrace (prefixMask P (t + 1)) t = true :=
+      hval _ fun q hq => testBit_prefixMask P (lt_trans hq (Nat.lt_succ_self t))
+    have hsome := evalnBitmask_isSome_of_validTrace (Nat.lt_succ_self t) hvt htc hti
+    cases hev : evalnBitmask (t + 1) (prefixMask P (t + 1)) c n with
+    | none => simp [hev] at hsome
+    | some y =>
+      have hy : y ∈ evalOracle (charPart P) c n :=
+        evalnBitmask_sound_charPart (fun q hq => testBit_prefixMask P hq) hev
+      have hxy : y = x := Part.mem_unique hy hx
+      subst hxy
+      rfl
   · rintro ⟨k, mask, hagree, hx⟩
     exact evalnBitmask_sound_charPart hagree hx
 

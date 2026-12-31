@@ -302,19 +302,19 @@ theorem rePred_fmSetB : REPred fmSetB :=
 /-! ### Helper lemmas for `actingIdx` and stagewise monotonicity -/
 
 /-- The `i`-th requirement record at stage `s`. -/
-def fmReq (s i : ℕ) : FMReq := (fmStage s).reqs.getD i (0, 0, false)
+private def fmReq (s i : ℕ) : FMReq := (fmStage s).reqs.getD i (0, 0, false)
 
 /-- Current witness of requirement `i` at stage `s`. -/
-def fmW (s i : ℕ) : ℕ := (fmReq s i).1
+private def fmW (s i : ℕ) : ℕ := (fmReq s i).1
 
 /-- Current restraint stage of requirement `i` at stage `s`. -/
-def fmR (s i : ℕ) : ℕ := (fmReq s i).2.1
+private def fmR (s i : ℕ) : ℕ := (fmReq s i).2.1
 
 /-- Current satisfaction flag of requirement `i` at stage `s`. -/
-def fmSat (s i : ℕ) : Bool := (fmReq s i).2.2
+private def fmSat (s i : ℕ) : Bool := (fmReq s i).2.2
 
 /-- Requirement `i` acts at stage `s`. -/
-def actsAt (s i : ℕ) : Prop := actingIdx s (fmStage s) = i ∧ i < s
+private def actsAt (s i : ℕ) : Prop := actingIdx s (fmStage s) = i ∧ i < s
 
 private theorem list_getD_eq_getElem {α : Type*} (l : List α) (i : ℕ) (d : α) (h : i < l.length) :
     l.getD i d = l[i] := by
@@ -364,13 +364,13 @@ private theorem maskB_step_mono (s x : ℕ) (h : Nat.testBit (fmStage s).maskB x
   · exact h
   · exact h
 
-theorem maskA_mono {s₁ s₂ x : ℕ} (hs : s₁ ≤ s₂) (h : Nat.testBit (fmStage s₁).maskA x = true) :
+private theorem maskA_mono {s₁ s₂ x : ℕ} (hs : s₁ ≤ s₂) (h : Nat.testBit (fmStage s₁).maskA x = true) :
     Nat.testBit (fmStage s₂).maskA x = true := by
   induction hs with
   | refl => exact h
   | step _ ih => exact maskA_step_mono _ x ih
 
-theorem maskB_mono {s₁ s₂ x : ℕ} (hs : s₁ ≤ s₂) (h : Nat.testBit (fmStage s₁).maskB x = true) :
+private theorem maskB_mono {s₁ s₂ x : ℕ} (hs : s₁ ≤ s₂) (h : Nat.testBit (fmStage s₁).maskB x = true) :
     Nat.testBit (fmStage s₂).maskB x = true := by
   induction hs with
   | refl => exact h
@@ -391,7 +391,7 @@ private theorem nextW_step_le (s : ℕ) : (fmStage s).nextW ≤ (fmStage (s + 1)
 /-! ### Stagewise invariants of the priority construction -/
 
 /-- Complete stagewise invariant package for stage `s`. -/
-structure FMInv (s : ℕ) : Prop where
+private structure FMInv (s : ℕ) : Prop where
   len : (fmStage s).reqs.length = s
   maskA_lt : ∀ x, Nat.testBit (fmStage s).maskA x = true → x < (fmStage s).nextW
   maskB_lt : ∀ x, Nat.testBit (fmStage s).maskB x = true → x < (fmStage s).nextW
@@ -440,7 +440,7 @@ private theorem fmReq_succ_of_idle {s j : ℕ} (hlen : (fmStage s).reqs.length =
     simp [hlen]
 
 /-- All priority invariants hold at every stage `s : ℕ`. -/
-theorem fmInv (s : ℕ) : FMInv s := by
+private theorem fmInv (s : ℕ) : FMInv s := by
   induction s with
   | zero =>
     refine ⟨rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -735,7 +735,7 @@ private theorem sat_preserved_of_no_higher_act {s i : ℕ} (his : i < s)
 /-- **Finite Injury Stabilization Lemma**: by strong induction on priority `i`, every requirement
 `i` acts only finitely many times (in fact, at most once after all higher-priority requirements
 `k < i` have stopped acting). -/
-theorem exists_no_act_after (i : ℕ) : ∃ s₀, ∀ t ≥ s₀, ¬ actsAt t i := by
+private theorem exists_no_act_after (i : ℕ) : ∃ s₀, ∀ t ≥ s₀, ¬ actsAt t i := by
   induction i using Nat.strong_induction_on with
   | h i ih =>
     have hbound : ∃ B, i < B ∧ ∀ k < i, ∀ t ≥ B, ¬ actsAt t k := by

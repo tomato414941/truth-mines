@@ -23,7 +23,7 @@ and `TuringDegree`:
    `not_turingJump_turingReducible`, `turingJump_mono`, `turingDegreeJump`,
    `lt_turingDegreeJump`, `turingDegreeJump_mono`):
    for every partial function `f : ℕ →. ℕ`, `f ≤ᵀ f'`, `¬ (f' ≤ᵀ f)`, and `f ≤ᵀ g → f' ≤ᵀ g'`.
-5. **Completeness of `0'` for R.E. Sets** (`rePred_turingReducible_jump_zero`,
+5. **Upper Bound `0'` for R.E. Predicates** (`rePred_turingReducible_jump_zero`,
    `rePred_turingDegree_le_jump_zero`): every recursively enumerable predicate `REPred P`
    satisfies `charPart P ≤ᵀ turingJump (fun _ => Part.some 0)`.
 
@@ -519,7 +519,7 @@ theorem lt_turingDegreeJump (d : TuringDegree) : d < turingDegreeJump d :=
       ⟨turingDegree_le_iff.2 (turingReducible_turingJump f),
         fun h => not_turingJump_turingReducible f (turingDegree_le_iff.1 h)⟩
 
-/-! ### Completeness of `0'` for recursively enumerable predicates -/
+/-! ### Upper bound `0'` for recursively enumerable predicates -/
 
 /-- Every recursively enumerable predicate `P : ℕ → Prop` is Turing reducible to `0'`, i.e.,
 `charPart P ≤ᵀ turingJump (fun _ => Part.some 0)`. -/
