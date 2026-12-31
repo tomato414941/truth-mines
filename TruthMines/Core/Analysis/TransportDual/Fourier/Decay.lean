@@ -18,7 +18,7 @@ noncomputable section
 namespace TruthMines.Core.Analysis.FourierTransport
 
 open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
-open scoped InnerProductSpace
+open scoped InnerProductSpace SchwartzMap
 
 variable {d : ℕ} {p : ℝ}
 
