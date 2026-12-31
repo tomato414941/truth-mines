@@ -3,6 +3,8 @@ module
 public import TruthMines.Core.LinearAlgebra.Matrix.SplitPair
 public import TruthMines.Core.Combinatorics.FractionalHaemers.Definitions
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.Positivity
 

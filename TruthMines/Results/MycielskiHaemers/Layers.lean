@@ -103,7 +103,7 @@ def row (i : Fin (r+1)) (v : V) : Matrix (Fin (c i)) (Slot c) K :=
 theorem row_col_edge (i : Fin (r+1)) (hi : i.val < r) {v w : V} (h : G.Adj v w) :
     L.row z i v * L.col z i w = 0 := by
   unfold row col
-  rw [← Matrix.mul_assoc, Matrix.mul_assoc _ ((1 : Matrix (Slot c) (Slot c) K).submatrix (cover c i) id), identitySubmatrix_self (cover_inj c i),
+  rw [← Matrix.mul_assoc, Matrix.mul_assoc _ ((1 : Matrix (Slot c) (Slot c) K).submatrix (cover c i) id), identitySubmatrix_mul_transpose, Matrix.submatrix_one _ (cover_inj c i),
     Matrix.mul_one, Matrix.mul_assoc, ← Matrix.mul_assoc _ _ (L.X i w),
     adjugate_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul, L.edge i hi h, smul_zero]
 
@@ -125,7 +125,7 @@ theorem aligned (v : V) :
       L.col z i v = ((1 : Matrix (Slot c) (Slot c) K).submatrix (slot c i) id)ᵀ ∧ L.row z i v = a i • ((1 : Matrix (Slot c) (Slot c) K).submatrix (slot c i) id) := by
   choose M hM hx hy using
     fun i => align (L.X i v) (L.Y i v) (L.self i v)
-      ((1 : Matrix (Band c i) (Band c i) K).submatrix (home c i) id)ᵀ ((1 : Matrix (Band c i) (Band c i) K).submatrix (home c i) id) (identitySubmatrix_self (home_inj c i))
+      ((1 : Matrix (Band c i) (Band c i) K).submatrix (home c i) id)ᵀ ((1 : Matrix (Band c i) (Band c i) K).submatrix (home c i) id) (by rw [identitySubmatrix_mul_transpose, Matrix.submatrix_one _ (home_inj c i)])
   let z : Param c → K := fun p => M p.1 p.2.1 p.2.2
   have hm (i) : change K c z i = M i := rfl
   refine ⟨z, fun i => (M i).det, fun i => ⟨hM i, ?_, ?_⟩⟩

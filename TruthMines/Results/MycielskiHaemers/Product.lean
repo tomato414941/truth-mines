@@ -62,7 +62,7 @@ def apexY : Matrix (Fin (c 0) × A) (Slot c × B) K :=
   ((1 : Matrix (Slot c) (Slot c) K).submatrix (slot c 0) id) ⊗ₖ P.Y none
 
 theorem apex_self (c : Fin (r+1) → ℕ) : apexY c P * apexX c P = 1 := by
-  rw [apexY, apexX, ← mul_kronecker_mul, identitySubmatrix_self (slot_inj c 0), P.self, one_kronecker_one]
+  rw [apexY, apexX, ← mul_kronecker_mul, identitySubmatrix_mul_transpose, Matrix.submatrix_one _ (slot_inj c 0), P.self, one_kronecker_one]
 
 theorem unused (v : V) : L.rows P z v * apexX c P = 0 := by
   ext ⟨⟨i,a⟩,u⟩ ⟨b,t⟩

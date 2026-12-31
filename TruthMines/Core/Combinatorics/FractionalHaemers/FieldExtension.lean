@@ -4,7 +4,6 @@ public import TruthMines.Core.Combinatorics.FractionalHaemers.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.Data.Matrix.Composition
-import Mathlib.Tactic.FieldSimp
 
 /-! A finite representation over the algebraic closure costs no more
 over the original field. Its entries lie in a finite extension and

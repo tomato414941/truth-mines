@@ -62,7 +62,7 @@ theorem make_layers [Nonempty V] (R : Rep G K A B) (r : ℕ) :
       let P := (R.copies (Fin m)).relabel f g
       exact ⟨P.X, P.Y, P.self, fun _ _ _ e => P.edge e⟩
     · exact ⟨fun _ => ((1 : Matrix (Band c i) (Band c i) K).submatrix (home c i) id)ᵀ, fun _ => ((1 : Matrix (Band c i) (Band c i) K).submatrix (home c i) id),
-        fun _ => identitySubmatrix_self (home_inj c i), fun e => (hi e).elim⟩
+        fun _ => by rw [identitySubmatrix_mul_transpose, Matrix.submatrix_one _ (home_inj c i)], fun e => (hi e).elim⟩
   choose X Y h h' using aux
   exact ⟨⟨X, Y, h, h'⟩⟩
 
