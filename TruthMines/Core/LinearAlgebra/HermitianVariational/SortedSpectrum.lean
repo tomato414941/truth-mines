@@ -337,12 +337,6 @@ theorem sortedEigenvalues_zero (i : Fin (Module.finrank 𝕜 E)) :
     (le_refl (0 : ℝ)) i
   simpa using h
 
-omit [FiniteDimensional 𝕜 E] in
-/-- For a symmetric operator `T`, `RCLike.re ⟪T x, x⟫_𝕜 = RCLike.re ⟪x, T x⟫_𝕜`. -/
-theorem re_inner_apply_self_eq_re_inner_self {T : E →ₗ[𝕜] E} (hT : T.IsSymmetric) (x : E) :
-    RCLike.re ⟪T x, x⟫_𝕜 = RCLike.re ⟪x, T x⟫_𝕜 := by
-  rw [hT x x]
-
 /-- Spectral quadratic-form expansion in the sorted orthonormal eigenbasis:
 `RCLike.re ⟪x, T x⟫_𝕜 = ∑ i, λ_i * ‖c_i‖ ^ 2`. -/
 theorem re_inner_self_eq_sum_sortedEigenvalues {T : E →ₗ[𝕜] E} (hT : T.IsSymmetric) (x : E) :
@@ -368,15 +362,15 @@ theorem rayleighQuotient_eq_re_inner_div (T : E →ₗ[𝕜] E) (x : E) :
     rayleighQuotient T x = RCLike.re ⟪T x, x⟫_𝕜 / ‖x‖ ^ 2 :=
   rfl
 
-theorem rayleighQuotient_eq_re_inner_right_div {T : E →ₗ[𝕜] E} (hT : T.IsSymmetric) (x : E) :
+theorem rayleighQuotient_eq_re_inner_right_div (T : E →ₗ[𝕜] E) (x : E) :
     rayleighQuotient T x = RCLike.re ⟪x, T x⟫_𝕜 / ‖x‖ ^ 2 := by
-  rw [rayleighQuotient_eq_re_inner_div, re_inner_apply_self_eq_re_inner_self hT]
+  rw [rayleighQuotient_eq_re_inner_div, inner_re_symm]
 
 theorem rayleighQuotient_eq_sum_sortedEigenvalues {T : E →ₗ[𝕜] E} (hT : T.IsSymmetric) (x : E) :
     rayleighQuotient T x =
       (∑ i, sortedEigenvalues hT i * ‖(sortedEigenvectorBasis hT).repr x i‖ ^ 2) /
         (∑ i, ‖(sortedEigenvectorBasis hT).repr x i‖ ^ 2) := by
-  rw [rayleighQuotient_eq_re_inner_right_div hT, re_inner_self_eq_sum_sortedEigenvalues hT]
+  rw [rayleighQuotient_eq_re_inner_right_div T, re_inner_self_eq_sum_sortedEigenvalues hT]
   congr 1
   have hnorm := (sortedEigenvectorBasis hT).sum_sq_norm_inner_right x
   simpa only [OrthonormalBasis.repr_apply_apply] using hnorm.symm
@@ -385,7 +379,7 @@ theorem rayleighQuotient_eq_sum_sortedEigenvalues {T : E →ₗ[𝕜] E} (hT : T
 theorem rayleighQuotient_sortedEigenvectorBasis {T : E →ₗ[𝕜] E} (hT : T.IsSymmetric)
     (i : Fin (Module.finrank 𝕜 E)) :
     rayleighQuotient T (sortedEigenvectorBasis hT i) = sortedEigenvalues hT i := by
-  rw [rayleighQuotient_eq_re_inner_right_div hT, apply_sortedEigenvectorBasis, inner_smul_right,
+  rw [rayleighQuotient_eq_re_inner_right_div T, apply_sortedEigenvectorBasis, inner_smul_right,
     inner_self_eq_norm_sq_to_K, (sortedEigenvectorBasis hT).orthonormal.1 i]
   simp
 
@@ -424,7 +418,7 @@ theorem rayleighQuotient_le_of_mem_span_le {T : E →ₗ[𝕜] E} (hT : T.IsSymm
       · intro a u _ hu; simp [inner_smul_right, hu]
     exact horth x hx
   have hnorm_pos : 0 < ‖x‖ ^ 2 := by positivity
-  rw [rayleighQuotient_eq_re_inner_right_div hT, div_le_iff₀ hnorm_pos,
+  rw [rayleighQuotient_eq_re_inner_right_div T, div_le_iff₀ hnorm_pos,
     re_inner_self_eq_sum_sortedEigenvalues hT]
   have hnorm : ‖x‖ ^ 2 = ∑ j, ‖b.repr x j‖ ^ 2 := by
     simpa only [OrthonormalBasis.repr_apply_apply] using (b.sum_sq_norm_inner_right x).symm
@@ -457,7 +451,7 @@ theorem le_rayleighQuotient_of_mem_span_ge {T : E →ₗ[𝕜] E} (hT : T.IsSymm
       · intro a u _ hu; simp [inner_smul_right, hu]
     exact horth x hx
   have hnorm_pos : 0 < ‖x‖ ^ 2 := by positivity
-  rw [rayleighQuotient_eq_re_inner_right_div hT, le_div_iff₀ hnorm_pos,
+  rw [rayleighQuotient_eq_re_inner_right_div T, le_div_iff₀ hnorm_pos,
     re_inner_self_eq_sum_sortedEigenvalues hT]
   have hnorm : ‖x‖ ^ 2 = ∑ j, ‖b.repr x j‖ ^ 2 := by
     simpa only [OrthonormalBasis.repr_apply_apply] using (b.sum_sq_norm_inner_right x).symm

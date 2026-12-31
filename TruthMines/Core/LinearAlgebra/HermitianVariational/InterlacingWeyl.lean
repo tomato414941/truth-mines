@@ -13,7 +13,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 This module proves three cornerstone spectral theorems for symmetric operators on
 finite-dimensional inner product spaces over `𝕜 ∈ {ℝ, ℂ}` (`[RCLike 𝕜]`) and their Hermitian
 matrix specializations (R. A. Horn & C. R. Johnson, *Matrix Analysis*, 2nd ed., Cambridge Univ.
-Press, 2012, Theorems 4.3.1, 4.3.17, 4.3.21, and Corollary 4.3.37; R. Bhatia, *Matrix Analysis*,
+Press, 2012, Theorems 4.3.1, 4.3.17, 4.3.28, and Corollary 4.3.37; R. Bhatia, *Matrix Analysis*,
 GTM 169, Springer, 1997, Chapter III):
 
 1. **Poincaré Separation / Isometric Compression Interlacing** (`poincare_separation`,
@@ -172,14 +172,6 @@ section CauchyInterlacing
 variable {𝕜 : Type*} [RCLike 𝕜]
 variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
-omit [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] in
-/-- A principal submatrix `A.submatrix f f` of a Hermitian matrix `A` is Hermitian. -/
-theorem isHermitian_submatrix {A : Matrix n n 𝕜} (hA : A.IsHermitian) (f : m → n) :
-    (A.submatrix f f).IsHermitian := by
-  ext i j
-  simpa [Matrix.conjTranspose_apply, Matrix.submatrix_apply] using
-    congrFun (congrFun hA.eq (f i)) (f j)
-
 /-- The coordinate isometric embedding `EuclideanSpace 𝕜 m →ₗᵢ[𝕜] EuclideanSpace 𝕜 n` induced by
 an injection `f : m ↪ n`, mapping the `i`-th standard basis vector to the `f i`-th standard basis
 vector. -/
@@ -269,7 +261,7 @@ theorem compressOperator_toEuclideanLin_eq_submatrix (A : Matrix n n 𝕜) (f : 
     Matrix.submatrix_apply]
 
 /-- **Cauchy Interlacing Theorem for Principal Submatrices**
-(Horn–Johnson Theorem 4.3.17 & Corollary 4.3.21):
+(Horn–Johnson Theorem 4.3.28):
 for any Hermitian matrix `A : Matrix n n 𝕜` and any injection `f : m ↪ n`, the principal submatrix
 `B = A.submatrix f f` is Hermitian and its sorted eigenvalues satisfy
 `λ_k(A) ≤ λ_k(B) ≤ λ_{k + |n| - |m|}(A)` for every `k : Fin (Fintype.card m)`. -/
@@ -277,8 +269,8 @@ theorem cauchy_interlacing {A : Matrix n n 𝕜} (hA : A.IsHermitian) (f : m ↪
     (k : Fin (Fintype.card m)) :
     matrixSortedEigenvalues hA
           ⟨k.val, lt_of_lt_of_le k.isLt (Fintype.card_le_of_injective f f.injective)⟩ ≤
-        matrixSortedEigenvalues (isHermitian_submatrix hA f) k ∧
-      matrixSortedEigenvalues (isHermitian_submatrix hA f) k ≤
+        matrixSortedEigenvalues (hA.submatrix f) k ∧
+      matrixSortedEigenvalues (hA.submatrix f) k ≤
         matrixSortedEigenvalues hA
           ⟨k.val + (Fintype.card n - Fintype.card m), by
             have := k.isLt
@@ -286,7 +278,7 @@ theorem cauchy_interlacing {A : Matrix n n 𝕜} (hA : A.IsHermitian) (f : m ↪
             omega⟩ := by
   let V := coordEmbeddingIsometry (𝕜 := 𝕜) f
   have hsymA := Matrix.isSymmetric_toEuclideanLin_iff.mpr hA
-  have hB := isHermitian_submatrix hA f
+  have hB := hA.submatrix f
   have hsymB := Matrix.isSymmetric_toEuclideanLin_iff.mpr hB
   have hpoinc := poincare_separation hsymA V (k.cast finrank_euclideanSpace.symm)
   have hcomp := compressOperator_toEuclideanLin_eq_submatrix A f
@@ -314,8 +306,8 @@ Horn–Johnson Theorem 4.3.17): when `|n| = |m| + 1`,
 theorem cauchy_interlacing_codim_one {A : Matrix n n 𝕜} (hA : A.IsHermitian) (f : m ↪ n)
     (hcard : Fintype.card n = Fintype.card m + 1) (k : Fin (Fintype.card m)) :
     matrixSortedEigenvalues hA ⟨k.val, by omega⟩ ≤
-        matrixSortedEigenvalues (isHermitian_submatrix hA f) k ∧
-      matrixSortedEigenvalues (isHermitian_submatrix hA f) k ≤
+        matrixSortedEigenvalues (hA.submatrix f) k ∧
+      matrixSortedEigenvalues (hA.submatrix f) k ≤
         matrixSortedEigenvalues hA ⟨k.val + 1, by omega⟩ := by
   have h := cauchy_interlacing hA f k
   refine ⟨h.1, ?_⟩
@@ -418,7 +410,7 @@ theorem weyl_monotone {A B : E →ₗ[𝕜] E} (hA : A.IsSymmetric) (hB : B.IsSy
   have hlow := weyl_lower hA hB (i := k) (j := ⟨0, hk0⟩) (by simp)
   have hB0 : 0 ≤ sortedEigenvalues hB ⟨0, hk0⟩ := by
     rw [← rayleighQuotient_sortedEigenvectorBasis hB ⟨0, hk0⟩,
-      rayleighQuotient_eq_re_inner_right_div hB]
+      rayleighQuotient_eq_re_inner_right_div B]
     exact div_nonneg (hB_psd _) (sq_nonneg _)
   have hidx : (⟨k.val + 0, by simp⟩ : Fin (Module.finrank 𝕜 E)) = k := by
     ext; simp

@@ -167,7 +167,7 @@ theorem kyFan_min {T : E →ₗ[𝕜] E} (hT : T.IsSymmetric) {k : ℕ}
         r = ∑ i : Fin k, RCLike.re ⟪u i, T (u i)⟫_𝕜 } :=
   (kyFan_min_isLeast hT hk).csInf_eq.symm
 
-/-- **Ky Fan Maximum Inequality** (Horn–Johnson Corollary 4.3.39 / Bhatia Theorem III.1.2):
+/-- **Ky Fan Maximum Inequality** (Horn–Johnson Corollary 4.3.39 / Bhatia Chapter III):
 for any symmetric operator `T : E →ₗ[𝕜] E` and any orthonormal `k`-tuple `u : Fin k → E`
 (`k ≤ finrank E`), `∑ i, re ⟪u i, T (u i)⟫` is at most the sum of the `k` largest eigenvalues
 `∑_{i < k} λ_{n - 1 - i}(T)`. -/
@@ -222,7 +222,7 @@ theorem exists_orthonormal_kyFan_max {T : E →ₗ[𝕜] E} (hT : T.IsSymmetric)
   simp [f]
 
 /-- **Ky Fan Maximum Principle** (`IsGreatest` form, Horn–Johnson Corollary 4.3.39 /
-Bhatia Theorem III.1.2). -/
+Bhatia Chapter III). -/
 theorem kyFan_max_isGreatest {T : E →ₗ[𝕜] E} (hT : T.IsSymmetric) {k : ℕ}
     (hk : k ≤ Module.finrank 𝕜 E) :
     IsGreatest
@@ -237,7 +237,7 @@ theorem kyFan_max_isGreatest {T : E →ₗ[𝕜] E} (hT : T.IsSymmetric) {k : �
     exact le_kyFan_max hT hk hu
 
 /-- **Ky Fan Maximum Principle** (`sSup` equation, Horn–Johnson Corollary 4.3.39 /
-Bhatia Theorem III.1.2). -/
+Bhatia Chapter III). -/
 theorem kyFan_max {T : E →ₗ[𝕜] E} (hT : T.IsSymmetric) {k : ℕ}
     (hk : k ≤ Module.finrank 𝕜 E) :
     ∑ i : Fin k, sortedEigenvalues hT
@@ -267,7 +267,7 @@ theorem kyFan_sum_bottom_superadditive {A B : E →ₗ[𝕜] E} (hA : A.IsSymmet
   linarith
 
 /-- **Ky Fan Subadditivity of Top-`k` Eigenvalue Sums** (Horn–Johnson Corollary 4.3.39 /
-Bhatia Corollary III.1.5):
+Bhatia Chapter III):
 for symmetric operators `A, B : E →ₗ[𝕜] E` and `k ≤ finrank E`,
 `∑_{i < k} λ_{n - 1 - i}(A + B) ≤ ∑_{i < k} λ_{n - 1 - i}(A) + ∑_{i < k} λ_{n - 1 - i}(B)`. -/
 theorem kyFan_sum_top_subadditive {A B : E →ₗ[𝕜] E} (hA : A.IsSymmetric)
