@@ -52,9 +52,9 @@ matrix spectral theory.
 
 | Declaration | Module | Reference | Summary |
 |---|---|---|---|
-| `pow_one_add_pos_of_isIrreducible` | `CollatzWielandt` | Horn–Johnson Lem. 8.4.1; Seneta Lem. 1.1 | For irreducible $A$, every entry of $(I + A)^{|n|}$ is strictly positive. |
+| `pow_one_add_pos_of_isIrreducible` | `CollatzWielandt` | Horn–Johnson Lem. 8.4.1; Seneta Lem. 1.1 | For irreducible $A$, every entry of $(I + A)^{|n|}$ is strictly positive (using exponent $|n|$; sharp threshold is $|n|-1$). |
 | `pos_of_mulVec_le_smul` | `CollatzWielandt` | Horn–Johnson §8.4; Seneta Thm. 1.5 | Every nonzero nonnegative sub-eigenvector $Ax \le \mu x$ of irreducible $A$ is strictly positive. |
-| `collatzWielandt`, `perronRoot` | `CollatzWielandt` | Horn–Johnson §8.1, §8.4; Seneta §1.5 | Collatz–Wielandt functional $r(x) = \sup\{t \mid tx \le Ax\}$ and Perron root $\rho(A) = \sup_{x > 0} r(x)$. |
+| `collatzWielandt`, `perronRoot` | `CollatzWielandt` | Horn–Johnson §8.1, §8.4; Seneta §1.5 | Collatz–Wielandt functional $r(x) = \sup\{t \mid tx \le Ax\}$ and Perron root $\rho(A) = \sup_{x \ge 0,\, x \ne 0} r(x)$. |
 | `exists_pos_eigenvector_of_isIrreducible`, `exists_pos_left_eigenvector_of_isIrreducible` | `CollatzWielandt` | Horn–Johnson Thm. 8.4.4; Seneta Thm. 1.5 | Existence of strictly positive right and left eigenvectors for $\rho(A) > 0$. |
 | `perronRoot_pos_of_isIrreducible`, `perronRoot_transpose` | `CollatzWielandt` | Horn–Johnson Thm. 8.4.4 | Positivity $\rho(A) > 0$ and transpose invariance $\rho(A^\top) = \rho(A)$. |
 | `perronRoot_le_of_mulVec_le_smul`, `perronRoot_lt_of_mulVec_le_smul_ne`, `le_perronRoot_of_smul_le_mulVec`, `lt_perronRoot_of_smul_le_mulVec_ne` | `CollatzWielandt` | Horn–Johnson Cor. 8.1.29, Thm. 8.4.4 | Weak and strict sub- and super-eigenvector bounds for $\rho(A)$. |

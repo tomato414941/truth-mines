@@ -20,7 +20,7 @@ irreducible nonnegative real matrices, building directly on Mathlib's `Matrix.Is
 
 * `collatzWielandt`: The lower Collatz–Wielandt functional
   `r(x) = sup {t : ℝ | ∀ i, t * x i ≤ (A *ᵥ x) i}` on nonnegative nonzero vectors.
-* `perronRoot`: The Perron root `ρ(A) = sup_{x > 0} collatzWielandt A x`.
+* `perronRoot`: The Perron root `ρ(A) = sup_{x ≥ 0, x ≠ 0} collatzWielandt A x`.
 * `pow_one_add_pos_of_isIrreducible`: For an irreducible matrix `A : Matrix n n ℝ`, every entry of
   `(1 + A) ^ Fintype.card n` is strictly positive.
 * `exists_pos_eigenvector_of_isIrreducible`, `exists_pos_left_eigenvector_of_isIrreducible`:
@@ -258,9 +258,11 @@ noncomputable def collatzWielandt (A : Matrix n n ℝ) (x : n → ℝ) : ℝ :=
   sSup {t : ℝ | ∀ i, t * x i ≤ (A *ᵥ x) i}
 
 /-- The Perron root of a matrix `A : Matrix n n ℝ`, defined as the supremum of the Collatz–Wielandt
-functional over strictly positive vectors. -/
+functional over all nonzero nonnegative vectors `{x : n → ℝ | (∀ i, 0 ≤ x i) ∧ x ≠ 0}`.
+This matches the spectral radius for all nonnegative matrices (including reducible ones) and agrees
+with the supremum over strictly positive vectors when `A` is irreducible. -/
 noncomputable def perronRoot (A : Matrix n n ℝ) : ℝ :=
-  sSup (collatzWielandt A '' {x : n → ℝ | ∀ i, 0 < x i})
+  sSup (collatzWielandt A '' {x : n → ℝ | (∀ i, 0 ≤ x i) ∧ x ≠ 0})
 
 private lemma collatzWielandt_set_nonempty {A : Matrix n n ℝ} (hA : ∀ i j, 0 ≤ A i j)
     {x : n → ℝ} (hx : ∀ i, 0 ≤ x i) :
@@ -534,12 +536,13 @@ theorem exists_pos_eigenvector_of_isIrreducible [DecidableEq n] [Nonempty n]
     rw [hfun, Finset.inf'_const]
   have hρ_eq : perronRoot A = ρ := by
     unfold perronRoot
-    have hmem : ρ ∈ collatzWielandt A '' {x : n → ℝ | ∀ i, 0 < x i} := ⟨v, hv_pos, hcw_v⟩
-    have hub : ∀ r ∈ collatzWielandt A '' {x : n → ℝ | ∀ i, 0 < x i}, r ≤ ρ := by
-      rintro r ⟨x, hx_pos, rfl⟩
-      have hx0 : x ≠ 0 := by
-        intro h0; obtain ⟨i₀⟩ := ‹Nonempty n›; have := hx_pos i₀; simp [h0] at this
-      exact hmax x (fun i => le_of_lt (hx_pos i)) hx0
+    have hv0 : v ≠ 0 := by
+      intro h0; obtain ⟨i₀⟩ := ‹Nonempty n›; have := hv_pos i₀; simp [h0] at this
+    have hmem : ρ ∈ collatzWielandt A '' {x : n → ℝ | (∀ i, 0 ≤ x i) ∧ x ≠ 0} :=
+      ⟨v, ⟨fun i => le_of_lt (hv_pos i), hv0⟩, hcw_v⟩
+    have hub : ∀ r ∈ collatzWielandt A '' {x : n → ℝ | (∀ i, 0 ≤ x i) ∧ x ≠ 0}, r ≤ ρ := by
+      rintro r ⟨x, ⟨hx_nn, hx0⟩, rfl⟩
+      exact hmax x hx_nn hx0
     exact le_antisymm (csSup_le ⟨ρ, hmem⟩ hub) (le_csSup ⟨ρ, hub⟩ hmem)
   exact ⟨v, hv_pos, hρ_eq.symm ▸ heig⟩
 
