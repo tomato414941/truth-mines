@@ -9,11 +9,11 @@ theorem and Hermitian spectral theory together with
 
 * **Reused from Mathlib v4.35.0**:
   * `Mathlib.Analysis.Convex.Birkhoff` (`doublyStochastic`, `doublyStochastic_eq_convexHull_permMatrix`,
-    `doublyStochastic_eq_sum_permMatrix`) — this package fills the majorization–doubly-stochastic
-    equivalence noted in `Mathlib/Analysis/Convex/Birkhoff.lean:27`.
+    `exists_eq_sum_perm_of_mem_doublyStochastic`) — this package fills the majorization–doubly-stochastic
+    equivalence TODO noted in `Mathlib/Analysis/Convex/Birkhoff.lean:27`.
   * `Mathlib.Analysis.Matrix.Spectrum` (`Matrix.IsHermitian.spectral_theorem`, `eigenvalues`,
-    `eigenvalues₀`, `eigenvectorUnitary`) — this package fills the Schur–Horn theorem noted in
-    `Mathlib/Analysis/InnerProductSpace/Spectrum.lean:46–47`.
+    `eigenvalues₀`, `eigenvectorUnitary`) — establishes the Schur–Horn theorem cited as motivation
+    for eigenvalue ordering in `Mathlib/Analysis/InnerProductSpace/Spectrum.lean`.
   * `Mathlib.Data.Fin.Tuple.Sort` (`Tuple.sort`, `Tuple.monotone_sort`),
     `Mathlib.Analysis.Convex.Function` / `Jensen`, and `Module.End.exists_eigenvalue` over `ℂ`.
 * **Reused from `TruthMines.Core.LinearAlgebra.HermitianVariational`**:
@@ -21,7 +21,16 @@ theorem and Hermitian spectral theory together with
     `sortedEigenvalues_eq_of_orthonormalBasis`, `sortedEigenvalues_eq_of_charpoly_eq`,
     `trace_eq_sum_sortedEigenvalues`),
   * `InterlacingWeyl` (`weyl_monotone`),
-  * `KyFan` (`kyFan_sum_top_subadditive`).
+  * `KyFan` (`kyFan_sum_top_subadditive`; cf. `matrix_schur_diag_sum_bounds`, which proves the
+    ordered top-`k` diagonal-sum inequality directly, whereas `schur_diag_isMajorizedBy_eigenvalues`
+    here establishes full `IsMajorizedBy` via `unitaryStochastic` and bridges into Horn's converse).
+* **Reused from `TruthMines.Core.LinearAlgebra.PlaneRotations`**:
+  * `Plane` (`planeRotation`, `planeRotation_mem_SO`) — directly reused for the 2×2 real Givens
+    rotations in the constructive inductive proof of Horn's theorem (`SchurHorn.lean`).
+* **Related `TruthMines/Core` modules**:
+  * `TruthMines.Core.LinearAlgebra.UnitarySpectrum` (`unitary_spectral_diagonalization`,
+    `permUnitary`) — `normal_exists_unitary_diagonalization` in `LidskiiWielandt.lean` extends
+    unitary diagonalization from unitary matrices to arbitrary normal complex matrices.
 * **Missing from Mathlib v4.35.0 and `TruthMines/Core`**:
   vector majorization and weak submajorization (`x ≺ y`, `x ≺_w y`), Hardy–Littlewood–Pólya
   equivalence, Rado's permutohedron characterization, Karamata's inequality, Schur–Horn theorem,
@@ -41,7 +50,7 @@ theorem and Hermitian spectral theory together with
 
 * **License**: Pure MIT files (`/- SPDX-License-Identifier: MIT -/`) with zero Apache-2.0
   `TruthMines/Core/` imports (all external imports are standard Mathlib modules and pure-MIT
-  `TruthMines/Core/LinearAlgebra/HermitianVariational`).
+  `TruthMines/Core/LinearAlgebra/{HermitianVariational,PlaneRotations}`).
 * **Axioms**: Every theorem is kernel-checked in Lean 4.35 with `0 sorry`, `0` custom axioms,
   `0 native_decide`, `0 set_option maxHeartbeats`, and `0` warnings, depending only on the
   standard Lean axioms `[propext, Classical.choice, Quot.sound]`.

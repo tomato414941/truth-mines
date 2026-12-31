@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Matrix.Spectrum
 public import TruthMines.Core.LinearAlgebra.HermitianVariational.SortedSpectrum
 public import TruthMines.Core.LinearAlgebra.Majorization.Basic
 
+import TruthMines.Core.LinearAlgebra.PlaneRotations.Plane
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Data.Fintype.Option
 import Mathlib.Logic.Equiv.Fin.Basic
@@ -15,8 +16,8 @@ import Mathlib.Tactic.Ring
 # The Schur–Horn Theorem
 
 This module proves the full **Schur–Horn Theorem** (Schur 1923; Horn 1954) for Hermitian matrices
-over `𝕜 ∈ {ℝ, ℂ}` (`[RCLike 𝕜]`) and real symmetric matrices, filling the Schur–Horn TODO noted
-in `Mathlib/Analysis/InnerProductSpace/Spectrum.lean`.
+over `𝕜 ∈ {ℝ, ℂ}` (`[RCLike 𝕜]`) and real symmetric matrices (cf. the Schur–Horn motivation
+for eigenvalue ordering noted in `Mathlib/Analysis/InnerProductSpace/Spectrum.lean`).
 
 * **Schur's Theorem** (`schur_diag_isMajorizedBy_eigenvalues`): for every Hermitian matrix
   `A : Matrix ι ι 𝕜`, the diagonal `fun i => RCLike.re (A i i)` equals
@@ -258,89 +259,46 @@ end UnitaryHelpers
 
 section HornConstruction
 
-/-- A 2×2 real **Givens rotation** matrix on `Fin m` acting on coordinates `a` and `b`
-with parameters `c, s : ℝ` (`c ^ 2 + s ^ 2 = 1`). -/
-private def givensMatrix {m : ℕ} (a b : Fin m) (c s : ℝ) : Matrix (Fin m) (Fin m) ℝ :=
-  Matrix.of fun i j =>
-    if i = a then (if j = a then c else if j = b then -s else 0)
-    else if i = b then (if j = a then s else if j = b then c else 0)
-    else if i = j then 1 else 0
-
-private lemma givensMatrix_mem_unitaryGroup {m : ℕ} {a b : Fin m} (hab : a ≠ b)
+private lemma planeRotation_mem_unitaryGroup {m : ℕ} {a b : Fin m} (hab : a ≠ b)
     {c s : ℝ} (hcs : c ^ 2 + s ^ 2 = 1) :
-    givensMatrix a b c s ∈ Matrix.unitaryGroup (Fin m) ℝ := by
-  rw [Matrix.mem_unitaryGroup_iff]
-  ext i k
-  simp only [Matrix.mul_apply, Matrix.star_apply, star_trivial, Matrix.one_apply, givensMatrix,
-    Matrix.of_apply]
-  by_cases hia : i = a
-  · rw [hia]
-    rw [Finset.sum_eq_add a b hab
-      (fun j _ hj => by simp [hj.1, hj.2])
-      (fun h => absurd (Finset.mem_univ _) h)
-      (fun h => absurd (Finset.mem_univ _) h)]
-    by_cases hka : k = a
-    · rw [hka]; simp [hab.symm]; linarith
-    · by_cases hkb : k = b
-      · rw [hkb]; simp [hab, hab.symm]; ring
-      · simp [hab.symm, hka, hkb, Ne.symm hka]
-  · by_cases hib : i = b
-    · rw [hib]
-      rw [Finset.sum_eq_add a b hab
-        (fun j _ hj => by simp [hj.1, hj.2])
-        (fun h => absurd (Finset.mem_univ _) h)
-        (fun h => absurd (Finset.mem_univ _) h)]
-      by_cases hka : k = a
-      · rw [hka]; simp [hab.symm]; ring
-      · by_cases hkb : k = b
-        · rw [hkb]; simp [hab.symm]; linarith
-        · simp [hab.symm, hka, hkb, Ne.symm hkb]
-    · rw [Finset.sum_eq_single i
-        (fun j _ hji => by simp [hia, hib, hji.symm])
-        (fun h => absurd (Finset.mem_univ _) h)]
-      by_cases hik : i = k
-      · rw [← hik]; simp [hia, hib]
-      · by_cases hka : k = a
-        · rw [hka]; simp [hia, hib]
-        · by_cases hkb : k = b
-          · rw [hkb]; simp [hia, hib]
-          · simp [hia, hib, hka, hkb, hik, Ne.symm hik]
+    PlaneRotations.planeRotation a b c s ∈ Matrix.unitaryGroup (Fin m) ℝ :=
+  (Matrix.mem_specialOrthogonalGroup_iff.mp (PlaneRotations.planeRotation_mem_SO hab hcs)).1
 
 private lemma givens_conj_diagonal_apply {m : ℕ} {a b : Fin m} (hab : a ≠ b)
     {c s : ℝ} (μ : Fin m → ℝ) :
-    (givensMatrix a b c s * Matrix.diagonal μ * star (givensMatrix a b c s)) a a =
+    (PlaneRotations.planeRotation a b c s * Matrix.diagonal μ * star (PlaneRotations.planeRotation a b c s)) a a =
       c ^ 2 * μ a + s ^ 2 * μ b ∧
-    (givensMatrix a b c s * Matrix.diagonal μ * star (givensMatrix a b c s)) b b =
+    (PlaneRotations.planeRotation a b c s * Matrix.diagonal μ * star (PlaneRotations.planeRotation a b c s)) b b =
       s ^ 2 * μ a + c ^ 2 * μ b ∧
     (∀ i, i ≠ a → i ≠ b →
-      (givensMatrix a b c s * Matrix.diagonal μ * star (givensMatrix a b c s)) i i = μ i) ∧
+      (PlaneRotations.planeRotation a b c s * Matrix.diagonal μ * star (PlaneRotations.planeRotation a b c s)) i i = μ i) ∧
     (∀ i k, i ≠ a → k ≠ a → i ≠ k →
-      (givensMatrix a b c s * Matrix.diagonal μ * star (givensMatrix a b c s)) i k = 0) := by
+      (PlaneRotations.planeRotation a b c s * Matrix.diagonal μ * star (PlaneRotations.planeRotation a b c s)) i k = 0) := by
   have hM : ∀ i k,
-      (givensMatrix a b c s * Matrix.diagonal μ * star (givensMatrix a b c s)) i k =
-        ∑ j : Fin m, givensMatrix a b c s i j * μ j * givensMatrix a b c s k j := by
+      (PlaneRotations.planeRotation a b c s * Matrix.diagonal μ * star (PlaneRotations.planeRotation a b c s)) i k =
+        ∑ j : Fin m, PlaneRotations.planeRotation a b c s i j * μ j * PlaneRotations.planeRotation a b c s k j := by
     intro i k
     rw [Matrix.mul_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Matrix.mul_diagonal, Matrix.star_apply, star_trivial]
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [hM, Finset.sum_eq_add a b hab
-      (fun j _ hj => by simp [givensMatrix, hj.1, hj.2])
+      (fun j _ hj => by simp [PlaneRotations.planeRotation, hj.1, hj.2])
       (fun h => absurd (Finset.mem_univ _) h)
       (fun h => absurd (Finset.mem_univ _) h)]
-    simp [givensMatrix, hab.symm]
+    simp [PlaneRotations.planeRotation, hab.symm]
     ring
   · rw [hM, Finset.sum_eq_add a b hab
-      (fun j _ hj => by simp [givensMatrix, hj.1, hj.2])
+      (fun j _ hj => by simp [PlaneRotations.planeRotation, hj.1, hj.2])
       (fun h => absurd (Finset.mem_univ _) h)
       (fun h => absurd (Finset.mem_univ _) h)]
-    simp [givensMatrix, hab.symm]
+    simp [PlaneRotations.planeRotation, hab.symm]
     ring
   · intro i hia hib
     rw [hM, Finset.sum_eq_single i
-      (fun j _ hji => by simp [givensMatrix, hia, hib, hji.symm])
+      (fun j _ hji => by simp [PlaneRotations.planeRotation, hia, hib, hji.symm])
       (fun h => absurd (Finset.mem_univ _) h)]
-    simp [givensMatrix, hia, hib]
+    simp [PlaneRotations.planeRotation, hia, hib]
   · intro i k hia hka hik
     rw [hM]
     refine Finset.sum_eq_zero fun j _ => ?_
@@ -349,15 +307,15 @@ private lemma givens_conj_diagonal_apply {m : ℕ} {a b : Fin m} (hab : a ≠ b)
       have hkb : k ≠ b := fun h => hik (hib.trans h.symm)
       by_cases hkj : k = j
       · rw [← hkj]
-        simp [givensMatrix, hka, hkb, hab.symm]
-      · simp [givensMatrix, hka, hkb, hkj]
+        simp [PlaneRotations.planeRotation, hka, hkb, hab.symm]
+      · simp [PlaneRotations.planeRotation, hka, hkb, hkj]
     · by_cases hij : i = j
       · rw [← hij]
         by_cases hkb : k = b
         · rw [hkb]
-          simp [givensMatrix, hia, hib, hab.symm]
-        · simp [givensMatrix, hka, hkb, hik.symm]
-      · simp [givensMatrix, hia, hib, hij]
+          simp [PlaneRotations.planeRotation, hia, hib, hab.symm]
+        · simp [PlaneRotations.planeRotation, hka, hkb, hik.symm]
+      · simp [PlaneRotations.planeRotation, hia, hib, hij]
 
 /-- Block-diagonal embedding of an `n × n` real matrix `Q'` into `Fin (n + 1)`, fixing
 coordinate `a` with `1` and acting by `Q'` on the remaining coordinates `a.succAbove`. -/
@@ -559,9 +517,9 @@ private theorem horn_real_symmetric_antitone :
       have hs2 : s ^ 2 = 1 - t := Real.sq_sqrt (sub_nonneg.mpr ht1)
       have hcs : c ^ 2 + s ^ 2 = 1 := by linarith
       let G : Matrix.unitaryGroup (Fin (n + 1)) ℝ :=
-        ⟨givensMatrix a k c s, givensMatrix_mem_unitaryGroup hab hcs⟩
+        ⟨PlaneRotations.planeRotation a k c s, planeRotation_mem_unitaryGroup hab hcs⟩
       let M₁ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
-        givensMatrix a k c s * Matrix.diagonal μ * star (givensMatrix a k c s)
+        PlaneRotations.planeRotation a k c s * Matrix.diagonal μ * star (PlaneRotations.planeRotation a k c s)
       have hM₁ := givens_conj_diagonal_apply hab (c := c) (s := s) μ
       have hM₁_aa : M₁ a a = d 0 := by
         have h1 : M₁ a a = c ^ 2 * μ a + s ^ 2 * μ k := hM₁.1
