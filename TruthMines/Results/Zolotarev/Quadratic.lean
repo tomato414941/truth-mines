@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.Zolotarev.Windows
+import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # Derivatives of a quadratic argument
