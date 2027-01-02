@@ -639,16 +639,16 @@ private def isConceptStatement (modName : Name) : Bool :=
 -- Lean's parser is authoritative for visibility, including in private proof files.
 private def conceptHeaderErrors (modName : Name) (header : Elab.HeaderSyntax) : Array String := Id.run do
   let src := nameToStringComponents modName
-  if src.size < 3 || src[0]! != "TruthMines" then return #[]
+  if src.size < 4 || src[0]! != "TruthMines" then return #[]
   let legacy := src[1]! == "Core" || src[1]! == "Results"
-  if !legacy && (src.size < 4 || !header.isModule) then
+  if !legacy && !header.isModule then
     return #[s!"Expected a concept module header in {modName}"]
   let mut ownStatement := false
   for imp in Elab.headerToImports header (includeInit := false) do
     let dst := nameToStringComponents imp.module
     let isLocal := dst.size > 0 && dst[0]! == "TruthMines"
     if legacy then
-      if isLocal && (dst.size < 2 || (dst[1]! != "Core" && dst[1]! != "Results")) then
+      if isLocal && dst.size >= 4 && dst[1]! != "Core" && dst[1]! != "Results" then
         return #[s!"Cross-layout import of {imp.module}"]
       continue
     if imp.isMeta || imp.importAll then return #[s!"Unsupported import of {imp.module}"]
@@ -1198,8 +1198,9 @@ private unsafe def runSingle
   let snap ← Language.Lean.process setup none ctx
   let snaps := Language.toSnapshotTree snap
 
-  let mut msgStrings := conceptHeaderErrors (moduleName?.getD Name.anonymous) header
-  let mut hasErrors := !msgStrings.isEmpty
+  let headerErrors := conceptHeaderErrors (moduleName?.getD Name.anonymous) header
+  let mut msgStrings : Array String := #[]
+  let mut hasErrors := !headerErrors.isEmpty
   let mut sorryWarning := false
   for s in snaps.getAll do
     for msg in s.diagnostics.msgLog.toList do
@@ -1272,7 +1273,7 @@ private unsafe def runSingle
   let payload := makePayload
     imports broadImports compileOk sorryWarning
     reportedTheorems missingRequested typeEntries axiomEntries localDisallowed msgStrings
-    [] claimBodyEntries claimDefinitions externalDepEntries specErrors
+    [] claimBodyEntries claimDefinitions externalDepEntries (headerErrors ++ specErrors)
   IO.FS.writeFile outPath (payload.compress ++ "\n")
   return if compileOk then 0 else 1
 
@@ -1404,12 +1405,12 @@ private unsafe def runCompiledBatch
     let mut sorryWarning := traceAudit.hasSorryWarning || directives.hasSorryDirective
     let headerErrors := conceptHeaderErrors modName header
     let mut hasErrors := traceAudit.hasErrors || directives.hasSkipKernelTC || !headerErrors.isEmpty
-    let mut messages := traceAudit.messages ++ directives.messages ++ headerErrors
+    let mut messages := traceAudit.messages ++ directives.messages
 
     if hasErrors then
       let payload := makePayload
         imports broadImports false sorryWarning #[] requestedTheorems [] [] [] messages
-        [("fallback_to_source", toJson false)]
+        [("fallback_to_source", toJson false)] [] #[] [] headerErrors
       resultsEntries := resultsEntries ++ [(filePath, payload)]
       continue
 
