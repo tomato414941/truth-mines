@@ -636,6 +636,44 @@ private def isConceptStatement (modName : Name) : Bool :=
   parts.size == 4 && parts[0]! == "TruthMines" && parts[1]! != "Results" &&
     parts[1]! != "Core" && parts[3]! == "Statement"
 
+-- Lean's parser is authoritative for visibility, including in private proof files.
+private def conceptHeaderErrors (modName : Name) (header : Elab.HeaderSyntax) : Array String := Id.run do
+  let src := nameToStringComponents modName
+  if src.size < 3 || src[0]! != "TruthMines" then return #[]
+  let legacy := src[1]! == "Core" || src[1]! == "Results"
+  if !legacy && (src.size < 4 || !header.isModule) then
+    return #[s!"Expected a concept module header in {modName}"]
+  let mut ownStatement := false
+  for imp in Elab.headerToImports header (includeInit := false) do
+    let dst := nameToStringComponents imp.module
+    let isLocal := dst.size > 0 && dst[0]! == "TruthMines"
+    if legacy then
+      if isLocal && (dst.size < 2 || (dst[1]! != "Core" && dst[1]! != "Results")) then
+        return #[s!"Cross-layout import of {imp.module}"]
+      continue
+    if imp.isMeta || imp.importAll then return #[s!"Unsupported import of {imp.module}"]
+    if !isLocal then
+      if dst.size < 2 || dst[0]! != "Mathlib" || (src[3]! == "Theorem" && imp.isExported) then
+        return #[s!"Unsupported external import of {imp.module}"]
+      continue
+    if dst.size < 4 || dst[1]! == "Core" || dst[1]! == "Results" then
+      return #[s!"Cross-layout import of {imp.module}"]
+    let same := src[1]! == dst[1]! && src[2]! == dst[2]!
+    let statement := dst.size == 4 && dst[3]! == "Statement"
+    let proof := dst.size >= 5 && dst[3]! == "Proof"
+    let gateway := dst.size == 4 && dst[3]! == "Theorem"
+    let allowed := match src[3]! with
+      | "Statement" => !same && statement && imp.isExported
+      | "Theorem" => if same then (statement && imp.isExported) || (proof && !imp.isExported)
+                     else (statement || gateway) && !imp.isExported
+      | "Proof" => statement || (!imp.isExported && (if same then proof else gateway))
+      | _ => false
+    if !allowed then return #[s!"Disallowed concept import of {imp.module} in {modName}"]
+    ownStatement := ownStatement || (same && statement && imp.isExported)
+  if !legacy && src[3]! == "Theorem" && !ownStatement then
+    return #[s!"Missing public Statement import in {modName}"]
+  return #[]
+
 private def checkExactUniverseBinding
     (claimParams thmParams : List Name) (appliedLevels : List Level) : Bool :=
   if appliedLevels.length != claimParams.length || thmParams.length != appliedLevels.length then
@@ -1160,8 +1198,8 @@ private unsafe def runSingle
   let snap ← Language.Lean.process setup none ctx
   let snaps := Language.toSnapshotTree snap
 
-  let mut msgStrings : Array String := #[]
-  let mut hasErrors := false
+  let mut msgStrings := conceptHeaderErrors (moduleName?.getD Name.anonymous) header
+  let mut hasErrors := !msgStrings.isEmpty
   let mut sorryWarning := false
   for s in snaps.getAll do
     for msg in s.diagnostics.msgLog.toList do
@@ -1364,8 +1402,9 @@ private unsafe def runCompiledBatch
 
     let directives := scanDisallowedDirectives input
     let mut sorryWarning := traceAudit.hasSorryWarning || directives.hasSorryDirective
-    let mut hasErrors := traceAudit.hasErrors || directives.hasSkipKernelTC
-    let mut messages := traceAudit.messages ++ directives.messages
+    let headerErrors := conceptHeaderErrors modName header
+    let mut hasErrors := traceAudit.hasErrors || directives.hasSkipKernelTC || !headerErrors.isEmpty
+    let mut messages := traceAudit.messages ++ directives.messages ++ headerErrors
 
     if hasErrors then
       let payload := makePayload
