@@ -168,6 +168,7 @@ class Readers(unittest.TestCase):
         bad = "TruthMines.Analysis.Wrong"
         self.write("TruthMines/Analysis/Wrong/Statement.lean",
                    f"module\n@[expose] public section\ndef {bad}.Claim.bound : Prop := True\n"
+                   f"def {bad}.hidden : {bad}.Claim.bound := trivial\n"
                    f"theorem {bad}.helper : True := trivial\n")
         self.write("TruthMines/Analysis/Wrong/Theorem.lean",
                    f"module\npublic import {bad}.Statement\npublic theorem {bad}.bound : True := trivial\n")
@@ -186,5 +187,6 @@ class Readers(unittest.TestCase):
                 self.assertIn(CLAIM, rows[0].claim_bodies)
                 self.assertIn(THM, rows[1].claim_bodies)
                 self.assertIn("Proof declaration", str(rows[2].errors))
+                self.assertIn("Proof-valued definition", str(rows[2].errors))
                 self.assertIn("exact type", str(rows[3].errors))
                 self.assertIn("Disallowed concept import", str(rows[4].errors))

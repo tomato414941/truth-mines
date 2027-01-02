@@ -353,6 +353,13 @@ private def formatExpr (env : Environment) (e : Expr) : IO String := do
   let (res, _) ← (action.run' {} {}).toIO coreCtx coreState
   return res
 
+-- A transparent definition of a proposition is vocabulary. A definition
+-- whose type *is* a proposition supplies a proof, regardless of its spelling.
+private def definitionProvesProp (env : Environment) (type : Expr) : IO Bool := do
+  let ctx : Core.Context := { fileName := "<audit>", fileMap := default }
+  let (result, _) ← ((Meta.isProp type).run' {} {}).toIO ctx { env }
+  return result
+
 private def formatDeclType (env : Environment) (c : ConstantInfo) : IO String :=
   formatExpr env c.type
 
@@ -894,6 +901,10 @@ private def auditSpecRole
     for (n, c) in localDecls do
       let userN := privateToUserName n
       if !userN.isInternalDetail then
+        if concept then
+          if let .defnInfo v := c then
+            if ← definitionProvesProp privateEnv v.type then
+              specErrors := specErrors.push s!"Proof-valued definition `{userN}` is disallowed in a concept Statement"
         if let .opaqueInfo _ := c then
           specErrors := specErrors.push s!"`opaque` declaration `{userN}` is disallowed in Statement.lean"
         if claimPrefix.isPrefixOf userN && userN != claimPrefix then
